@@ -105,9 +105,10 @@ pub(all) enum ResolveChoice {
 pub(all) enum Command {
   GitAdd(String)
   GitCommit(String)
-  GitBranchList
+  GitBranchList(Bool)
   GitBranchCreate(String, String?)
-  GitCheckout(String, Bool)
+  GitBranchDelete(String, Bool)
+  GitCheckout(String, Bool, String?)
   GitReset(ResetMode, String)
   GitMerge(String)
   GitMergeAbort
@@ -117,7 +118,7 @@ pub(all) enum Command {
   GitCherryPick(String)
   GitRevert(String)
   GitStatus
-  GitLog
+  GitLog(Bool)
   GitReflog
   GitFetch
   GitPush(Bool)

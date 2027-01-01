@@ -116,6 +116,13 @@ pub fn parse_command(input : String) -> Command {
   if tokens.length() == 0 {
     return ParseError("请输入一条 Git 命令，例如 git status。")
   }
+  for tok in tokens {
+    if tok == "&&" || tok == "||" || tok == ";" || tok == "|" {
+      return ParseError(
+        "每次请只输入一条 Git 命令（不支持 && / ; / | 串联执行），请拆分成单条命令依次运行。",
+      )
+    }
+  }
   let head = tokens[0]
   if head == "edit" {
     if tokens.length() < 3 {
@@ -172,7 +179,17 @@ pub fn parse_command(input : String) -> Command {
     }
     "branch" =>
       if tokens.length() == 2 {
-        GitBranchList
+        GitBranchList(false)
+      } else if tokens[2] == "-a" || tokens[2] == "--all" {
+        GitBranchList(true)
+      } else if tokens[2] == "-d" || tokens[2] == "-D" {
+        if tokens.length() < 4 {
+          ParseError("请指定要删除的分支名，例如 git branch -d feature。")
+        } else {
+          GitBranchDelete(tokens[3], tokens[2] == "-D")
+        }
+      } else if tokens[2].has_prefix("-") {
+        ParseError("不支持的分支选项 " + tokens[2] + "，且分支名称不能以 '-' 开头。")
       } else if tokens.length() == 3 {
         GitBranchCreate(tokens[2], None)
       } else {
@@ -184,11 +201,15 @@ pub fn parse_command(input : String) -> Command {
       } else if tokens[2] == "-b" {
         if tokens.length() < 4 {
           ParseError("请在 -b 后提供新分支名称。")
+        } else if tokens[3].has_prefix("-") {
+          ParseError("新分支名称不能以 '-' 开头。")
+        } else if tokens.length() >= 5 {
+          GitCheckout(tokens[3], true, Some(tokens[4]))
         } else {
-          GitCheckout(tokens[3], true)
+          GitCheckout(tokens[3], true, None)
         }
       } else {
-        GitCheckout(tokens[2], false)
+        GitCheckout(tokens[2], false, None)
       }
     "switch" =>
       if tokens.length() < 3 {
@@ -196,11 +217,15 @@ pub fn parse_command(input : String) -> Command {
       } else if tokens[2] == "-c" {
         if tokens.length() < 4 {
           ParseError("请在 -c 后提供新分支名称。")
+        } else if tokens[3].has_prefix("-") {
+          ParseError("新分支名称不能以 '-' 开头。")
+        } else if tokens.length() >= 5 {
+          GitCheckout(tokens[3], true, Some(tokens[4]))
         } else {
-          GitCheckout(tokens[3], true)
+          GitCheckout(tokens[3], true, None)
         }
       } else {
-        GitCheckout(tokens[2], false)
+        GitCheckout(tokens[2], false, None)
       }
     "reset" => {
       let mut mode = Mixed
@@ -253,7 +278,15 @@ pub fn parse_command(input : String) -> Command {
         GitRevert(tokens[2])
       }
     "status" => GitStatus
-    "log" => GitLog
+    "log" => {
+      let mut all = false
+      for i = 2; i < tokens.length(); i = i + 1 {
+        if tokens[i] == "--all" {
+          all = true
+        }
+      }
+      GitLog(all)
+    }
     "reflog" => GitReflog
     "fetch" => GitFetch
     "push" => {
@@ -367,6 +400,30 @@ pub fn resolve_ref(repo : Repo, ref_expr : String) -> String? {
     }
     match resolve_ref(repo, base_buf.to_string()) {
       Some(base_id) => return walk_first_parent(repo, base_id, caret_count)
+      None => return None
+    }
+  }
+  if chars.length() >= 8 &&
+    chars[0] == 'H' &&
+    chars[1] == 'E' &&
+    chars[2] == 'A' &&
+    chars[3] == 'D' &&
+    chars[4] == '@' &&
+    chars[5] == '{' &&
+    chars[chars.length() - 1] == '}' {
+    let num_buf = StringBuilder()
+    for i = 6; i < chars.length() - 1; i = i + 1 {
+      num_buf.write_char(chars[i])
+    }
+    match parse_uint(num_buf.to_string()) {
+      Some(n) => {
+        let total = repo.reflog.length()
+        if n >= 0 && n < total {
+          return Some(repo.reflog[total - 1 - n].commit_id)
+        } else {
+          return None
+        }
+      }
       None => return None
     }
   }

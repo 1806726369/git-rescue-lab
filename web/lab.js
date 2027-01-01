@@ -30,6 +30,11 @@ function _M0TP310180672636916git__rescue__lab3src11ReflogEntry(param0, param1) {
   this.commit_id = param0;
   this.action = param1;
 }
+function _M0TPC16string10StringView(param0, param1, param2) {
+  this.str = param0;
+  this.start = param1;
+  this.end = param2;
+}
 function _M0DTP310180672636916git__rescue__lab3src7Command6GitAdd(param0) {
   this._0 = param0;
 }
@@ -38,84 +43,92 @@ function _M0DTP310180672636916git__rescue__lab3src7Command9GitCommit(param0) {
   this._0 = param0;
 }
 _M0DTP310180672636916git__rescue__lab3src7Command9GitCommit.prototype.$tag = 1;
-function _M0DTP310180672636916git__rescue__lab3src7Command13GitBranchList() {}
+function _M0DTP310180672636916git__rescue__lab3src7Command13GitBranchList(param0) {
+  this._0 = param0;
+}
 _M0DTP310180672636916git__rescue__lab3src7Command13GitBranchList.prototype.$tag = 2;
-var _M0DTP310180672636916git__rescue__lab3src7Command13GitBranchList__ = new _M0DTP310180672636916git__rescue__lab3src7Command13GitBranchList();
 function _M0DTP310180672636916git__rescue__lab3src7Command15GitBranchCreate(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
 _M0DTP310180672636916git__rescue__lab3src7Command15GitBranchCreate.prototype.$tag = 3;
-function _M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout(param0, param1) {
+function _M0DTP310180672636916git__rescue__lab3src7Command15GitBranchDelete(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout.prototype.$tag = 4;
+_M0DTP310180672636916git__rescue__lab3src7Command15GitBranchDelete.prototype.$tag = 4;
+function _M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout(param0, param1, param2) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+}
+_M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout.prototype.$tag = 5;
 function _M0DTP310180672636916git__rescue__lab3src7Command8GitReset(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP310180672636916git__rescue__lab3src7Command8GitReset.prototype.$tag = 5;
+_M0DTP310180672636916git__rescue__lab3src7Command8GitReset.prototype.$tag = 6;
 function _M0DTP310180672636916git__rescue__lab3src7Command8GitMerge(param0) {
   this._0 = param0;
 }
-_M0DTP310180672636916git__rescue__lab3src7Command8GitMerge.prototype.$tag = 6;
+_M0DTP310180672636916git__rescue__lab3src7Command8GitMerge.prototype.$tag = 7;
 function _M0DTP310180672636916git__rescue__lab3src7Command13GitMergeAbort() {}
-_M0DTP310180672636916git__rescue__lab3src7Command13GitMergeAbort.prototype.$tag = 7;
+_M0DTP310180672636916git__rescue__lab3src7Command13GitMergeAbort.prototype.$tag = 8;
 var _M0DTP310180672636916git__rescue__lab3src7Command13GitMergeAbort__ = new _M0DTP310180672636916git__rescue__lab3src7Command13GitMergeAbort();
 function _M0DTP310180672636916git__rescue__lab3src7Command9GitRebase(param0) {
   this._0 = param0;
 }
-_M0DTP310180672636916git__rescue__lab3src7Command9GitRebase.prototype.$tag = 8;
+_M0DTP310180672636916git__rescue__lab3src7Command9GitRebase.prototype.$tag = 9;
 function _M0DTP310180672636916git__rescue__lab3src7Command14GitRebaseAbort() {}
-_M0DTP310180672636916git__rescue__lab3src7Command14GitRebaseAbort.prototype.$tag = 9;
+_M0DTP310180672636916git__rescue__lab3src7Command14GitRebaseAbort.prototype.$tag = 10;
 var _M0DTP310180672636916git__rescue__lab3src7Command14GitRebaseAbort__ = new _M0DTP310180672636916git__rescue__lab3src7Command14GitRebaseAbort();
 function _M0DTP310180672636916git__rescue__lab3src7Command17GitRebaseContinue() {}
-_M0DTP310180672636916git__rescue__lab3src7Command17GitRebaseContinue.prototype.$tag = 10;
+_M0DTP310180672636916git__rescue__lab3src7Command17GitRebaseContinue.prototype.$tag = 11;
 var _M0DTP310180672636916git__rescue__lab3src7Command17GitRebaseContinue__ = new _M0DTP310180672636916git__rescue__lab3src7Command17GitRebaseContinue();
 function _M0DTP310180672636916git__rescue__lab3src7Command13GitCherryPick(param0) {
   this._0 = param0;
 }
-_M0DTP310180672636916git__rescue__lab3src7Command13GitCherryPick.prototype.$tag = 11;
+_M0DTP310180672636916git__rescue__lab3src7Command13GitCherryPick.prototype.$tag = 12;
 function _M0DTP310180672636916git__rescue__lab3src7Command9GitRevert(param0) {
   this._0 = param0;
 }
-_M0DTP310180672636916git__rescue__lab3src7Command9GitRevert.prototype.$tag = 12;
+_M0DTP310180672636916git__rescue__lab3src7Command9GitRevert.prototype.$tag = 13;
 function _M0DTP310180672636916git__rescue__lab3src7Command9GitStatus() {}
-_M0DTP310180672636916git__rescue__lab3src7Command9GitStatus.prototype.$tag = 13;
+_M0DTP310180672636916git__rescue__lab3src7Command9GitStatus.prototype.$tag = 14;
 var _M0DTP310180672636916git__rescue__lab3src7Command9GitStatus__ = new _M0DTP310180672636916git__rescue__lab3src7Command9GitStatus();
-function _M0DTP310180672636916git__rescue__lab3src7Command6GitLog() {}
-_M0DTP310180672636916git__rescue__lab3src7Command6GitLog.prototype.$tag = 14;
-var _M0DTP310180672636916git__rescue__lab3src7Command6GitLog__ = new _M0DTP310180672636916git__rescue__lab3src7Command6GitLog();
+function _M0DTP310180672636916git__rescue__lab3src7Command6GitLog(param0) {
+  this._0 = param0;
+}
+_M0DTP310180672636916git__rescue__lab3src7Command6GitLog.prototype.$tag = 15;
 function _M0DTP310180672636916git__rescue__lab3src7Command9GitReflog() {}
-_M0DTP310180672636916git__rescue__lab3src7Command9GitReflog.prototype.$tag = 15;
+_M0DTP310180672636916git__rescue__lab3src7Command9GitReflog.prototype.$tag = 16;
 var _M0DTP310180672636916git__rescue__lab3src7Command9GitReflog__ = new _M0DTP310180672636916git__rescue__lab3src7Command9GitReflog();
 function _M0DTP310180672636916git__rescue__lab3src7Command8GitFetch() {}
-_M0DTP310180672636916git__rescue__lab3src7Command8GitFetch.prototype.$tag = 16;
+_M0DTP310180672636916git__rescue__lab3src7Command8GitFetch.prototype.$tag = 17;
 var _M0DTP310180672636916git__rescue__lab3src7Command8GitFetch__ = new _M0DTP310180672636916git__rescue__lab3src7Command8GitFetch();
 function _M0DTP310180672636916git__rescue__lab3src7Command7GitPush(param0) {
   this._0 = param0;
 }
-_M0DTP310180672636916git__rescue__lab3src7Command7GitPush.prototype.$tag = 17;
+_M0DTP310180672636916git__rescue__lab3src7Command7GitPush.prototype.$tag = 18;
 function _M0DTP310180672636916git__rescue__lab3src7Command7LabEdit(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP310180672636916git__rescue__lab3src7Command7LabEdit.prototype.$tag = 18;
+_M0DTP310180672636916git__rescue__lab3src7Command7LabEdit.prototype.$tag = 19;
 function _M0DTP310180672636916git__rescue__lab3src7Command10LabResolve(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP310180672636916git__rescue__lab3src7Command10LabResolve.prototype.$tag = 19;
+_M0DTP310180672636916git__rescue__lab3src7Command10LabResolve.prototype.$tag = 20;
 function _M0DTP310180672636916git__rescue__lab3src7Command11Unsupported(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP310180672636916git__rescue__lab3src7Command11Unsupported.prototype.$tag = 20;
+_M0DTP310180672636916git__rescue__lab3src7Command11Unsupported.prototype.$tag = 21;
 function _M0DTP310180672636916git__rescue__lab3src7Command10ParseError(param0) {
   this._0 = param0;
 }
-_M0DTP310180672636916git__rescue__lab3src7Command10ParseError.prototype.$tag = 21;
+_M0DTP310180672636916git__rescue__lab3src7Command10ParseError.prototype.$tag = 22;
 function $oob() {
   throw new Error("Index out of bounds");
 }
@@ -139,11 +152,6 @@ var _M0FPB12random__seed = () => {
   }
   return Math.floor(Math.random() * 0x100000000) | 0; // Fallback to Math.random
 };
-function _M0TPC16string10StringView(param0, param1, param2) {
-  this.str = param0;
-  this.start = param1;
-  this.end = param2;
-}
 var _M0FPB19int__to__string__js = (x, radix) => {
   return x.toString(radix);
 };
@@ -156,6 +164,14 @@ function $make_array_len_and_init(a, b) {
   arr.fill(b);
   return arr;
 }
+var _M0FPB13js__index__of = (s, start, end, p) => {
+  if (end - start < p.length) return -1;
+  if (end === s.length) return s.indexOf(p, start);
+  const i = s.substring(start, end).indexOf(p);
+  return i < 0 ? i : start + i;
+};
+var _M0FPB13js__substring = (s, start, end) => start === 0 && end === s.length ? s : s.substring(start, end);
+var _M0FPB22js__code__unit__string = (c) => String.fromCharCode(c);
 function _M0TPB3MapGssE(param0, param1, param2, param3, param4, param5, param6) {
   this.entries = param0;
   this.size = param1;
@@ -372,46 +388,58 @@ function _M0TPB5ArrayGiE(param0, param1) {
   this.len = param1;
 }
 var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
-var _M0MPB4Iter4nextN6constrS262GUssEE = 0;
-var _M0MPB4Iter4nextN6constrS263GUssEE = 0;
-var _M0MPB4Iter4IterN6constrS304GUssEE = 0;
+var _M0MPB4Iter4nextN6constrS268GUssEE = 0;
+var _M0MPB4Iter4nextN6constrS269GUssEE = 0;
+var _M0MPB4Iter4IterN6constrS310GUssEE = 0;
 var _M0FP410180672636916git__rescue__lab3cmd3web21session__scenario__id = new _M0TPC13ref3RefGsE("wrong-branch");
 var _M0FP410180672636916git__rescue__lab3cmd3web13session__repo = new _M0TPC13ref3RefGORP310180672636916git__rescue__lab3src4RepoE(undefined);
 var _M0FP410180672636916git__rescue__lab3cmd3web20session__undo__stack = new _M0TPC13ref3RefGRPB5ArrayGRP310180672636916git__rescue__lab3src4RepoEE(new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src4RepoE([], 0));
 var _M0FP410180672636916git__rescue__lab3cmd3web17session__cmd__log = new _M0TPC13ref3RefGRPB5ArrayGsEE(new _M0TPB5ArrayGsE([], 0));
 var _M0FPB4seed = _M0FPB12random__seed();
-var _M0MP310180672636916git__rescue__lab3src4Repo10new__basicN6constrS1303 = new _M0DTP310180672636916git__rescue__lab3src4Head8Attached("main");
-var _M0MP310180672636916git__rescue__lab3src4Repo10new__basicN6recordS1304 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C1", "commit (initial): 初始提交");
-var _M0FP310180672636916git__rescue__lab3src25scenario__merge__conflictN6recordS1372 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C2", "commit: main 修改端口为 8080");
-var _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1337 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C2", "commit: 基础框架");
-var _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1338 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C3", "commit: 核心功能 A");
-var _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1339 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C4", "commit: 核心功能 B");
-var _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1340 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C2", "reset: moving to HEAD~2");
-var _M0FP310180672636916git__rescue__lab3src23scenario__wrong__branchN6recordS1321 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C2", "commit: 稳定基线版本");
-var _M0FP310180672636916git__rescue__lab3src23scenario__wrong__branchN6recordS1322 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C3", "commit: 误提交到 main 的新功能");
-var _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1414 = new _M0DTP310180672636916git__rescue__lab3src4Head8Detached("C2");
-var _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1415 = "feature";
-var _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1416 = "C3";
-var _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1417 = "C3";
-var _M0FP310180672636916git__rescue__lab3src24scenario__detached__headN6constrS1384 = new _M0DTP310180672636916git__rescue__lab3src4Head8Detached("C3");
-var _M0FP310180672636916git__rescue__lab3src24scenario__detached__headN6recordS1385 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C3", "commit: 在游离态下的修复提交");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1935 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请输入一条 Git 命令，例如 git status。");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1936 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("用法：edit <文件名> <内容>");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1937 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("用法：resolve <文件名> ours|theirs|both");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1938 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("resolve 的策略只能是 ours、theirs 或 both。");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1939 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("命令前缀拼写有误，你是不是想输入 git ...？");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1940 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请在 git 后输入子命令，例如 git status 或 git log。");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1941 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定要暂存的文件，例如 git add app.txt 或 git add .");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1942 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请使用 -m 指定提交信息，例如 git commit -m \"修复问题\"。");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1943 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定目标分支或提交，例如 git checkout main 或 git checkout -b feature。");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1944 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请在 -b 后提供新分支名称。");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1945 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定目标分支，例如 git switch main 或 git switch -c feature。");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1946 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请在 -c 后提供新分支名称。");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1947 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定要合并的分支，例如 git merge feature 或 git merge --abort。");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1948 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定基底分支或选项，例如 git rebase main 或 git rebase --abort。");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1949 = new _M0DTP310180672636916git__rescue__lab3src7Command11Unsupported("git rebase -i", "本实验室不支持交互式 rebase 编辑器，请使用普通 rebase 或 --abort / --continue。");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1950 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定要复制的提交编号，例如 git cherry-pick C3。");
-var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1951 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定要反向撤销的提交编号，例如 git revert C3。");
+var _M0MP310180672636916git__rescue__lab3src4Repo10new__basicN6constrS1453 = new _M0DTP310180672636916git__rescue__lab3src4Head8Attached("main");
+var _M0MP310180672636916git__rescue__lab3src4Repo10new__basicN6recordS1454 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C1", "commit (initial): 初始提交");
+var _M0FP310180672636916git__rescue__lab3src25scenario__merge__conflictN6recordS1536 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C2", "commit: main 修改端口为 8080");
+var _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1497 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C2", "commit: 基础框架");
+var _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1498 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C3", "commit: 核心功能 A");
+var _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1499 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C4", "commit: 核心功能 B");
+var _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1500 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C2", "reset: moving to HEAD~2");
+var _M0FP310180672636916git__rescue__lab3src23scenario__wrong__branchN6recordS1471 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C2", "commit: 稳定基线版本");
+var _M0FP310180672636916git__rescue__lab3src23scenario__wrong__branchN6recordS1472 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C3", "commit: 误提交到 main 的新功能");
+var _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1580 = new _M0DTP310180672636916git__rescue__lab3src4Head8Detached("C2");
+var _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1581 = "feature";
+var _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1582 = "C3";
+var _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1583 = "C3";
+var _M0FP310180672636916git__rescue__lab3src24scenario__detached__headN6constrS1548 = new _M0DTP310180672636916git__rescue__lab3src4Head8Detached("C3");
+var _M0FP310180672636916git__rescue__lab3src24scenario__detached__headN6recordS1549 = new _M0TP310180672636916git__rescue__lab3src11ReflogEntry("C3", "commit: 在游离态下的修复提交");
+var _M0MPC16string10StringView4findN6constrS459 = 0;
+var _M0FP310180672636916git__rescue__lab3src22has__conflict__markersN6recordS2246 = new _M0TPC16string10StringView("<<<<<<<", 0, 7);
+var _M0FP310180672636916git__rescue__lab3src22has__conflict__markersN6recordS2247 = new _M0TPC16string10StringView(">>>>>>>", 0, 7);
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2169 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请输入一条 Git 命令，例如 git status。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2170 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("每次请只输入一条 Git 命令（不支持 && / ; / | 串联执行），请拆分成单条命令依次运行。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2171 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("用法：edit <文件名> <内容>");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2172 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("用法：resolve <文件名> ours|theirs|both");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2173 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("resolve 的策略只能是 ours、theirs 或 both。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2174 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("命令前缀拼写有误，你是不是想输入 git ...？");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2175 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请在 git 后输入子命令，例如 git status 或 git log。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2176 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定要暂存的文件，例如 git add app.txt 或 git add .");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2177 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请使用 -m 指定提交信息，例如 git commit -m \"修复问题\"。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2178 = new _M0DTP310180672636916git__rescue__lab3src7Command13GitBranchList(false);
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2179 = new _M0DTP310180672636916git__rescue__lab3src7Command13GitBranchList(true);
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2180 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定要删除的分支名，例如 git branch -d feature。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6recordS2181 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2182 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定目标分支或提交，例如 git checkout main 或 git checkout -b feature。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2183 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请在 -b 后提供新分支名称。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6recordS2184 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2185 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("新分支名称不能以 '-' 开头。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2186 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定目标分支，例如 git switch main 或 git switch -c feature。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2187 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请在 -c 后提供新分支名称。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6recordS2188 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2189 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("新分支名称不能以 '-' 开头。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2190 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定要合并的分支，例如 git merge feature 或 git merge --abort。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2191 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定基底分支或选项，例如 git rebase main 或 git rebase --abort。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2192 = new _M0DTP310180672636916git__rescue__lab3src7Command11Unsupported("git rebase -i", "本实验室不支持交互式 rebase 编辑器，请使用普通 rebase 或 --abort / --continue。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2193 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定要复制的提交编号，例如 git cherry-pick C3。");
+var _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2194 = new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError("请指定要反向撤销的提交编号，例如 git revert C3。");
 function _M0FPB13consume4__acc(acc, input) {
   const _p = (acc >>> 0) + ((Math.imul(input, -1028477379) | 0) >>> 0) | 0;
   return Math.imul(_p << 17 | (_p >>> 15 | 0), 668265263) | 0;
@@ -755,6 +783,12 @@ function _M0MPC16string6String28unsafe__clamp__start__offset(self, base, end_bou
     }
   }
 }
+function _M0IP016_24default__implPB2Eq10not__equalGORPB5ArrayGsEE(x, y) {
+  return !_M0IPC16option6OptionPB2Eq5equalGRPB5ArrayGsEE(x, y);
+}
+function _M0IP016_24default__implPB2Eq10not__equalGOsE(x, y) {
+  return !_M0IPC16option6OptionPB2Eq5equalGsE(x, y);
+}
 function _M0IP016_24default__implPB2Eq10not__equalGRP310180672636916git__rescue__lab3src4RepoE(x, y) {
   return !_M0IP310180672636916git__rescue__lab3src4RepoPB2Eq5equal(x, y);
 }
@@ -794,13 +828,13 @@ function _M0MPB4Iter4nextGUssEE(self) {
   const result = _func();
   const _bind = self.size_hint;
   if (result === undefined) {
-    self.size_hint = _M0MPB4Iter4nextN6constrS263GUssEE;
+    self.size_hint = _M0MPB4Iter4nextN6constrS269GUssEE;
   } else {
     if (_bind === undefined) {
     } else {
       const _Some = _bind;
       const _n = _Some;
-      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS262GUssEE;
+      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS268GUssEE;
     }
   }
   return result;
@@ -815,15 +849,227 @@ function _M0MPB4Iter4IterGUssEE(f, size_hint) {
   } else {
     const _Some = size_hint;
     const _n = _Some;
-    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS304GUssEE;
+    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS310GUssEE;
   }
   return new _M0TPB4IterGUssEE(f, size_hint$2);
 }
 function _M0MPC16string10StringView9to__owned(self) {
   return self.str.substring(self.start, self.end);
 }
+function _M0MPC16string6String20unsafe__range__equal(self, start, other, other_start, len) {
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < len) {
+      if (self.charCodeAt(start + i | 0) === other.charCodeAt(other_start + i | 0)) {
+      } else {
+        return false;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
 function _M0IPB13StringBuilderPB6Logger11write__view(self, str) {
   self.val = `${self.val}${_M0MPC16string10StringView9to__owned(str)}`;
+}
+function _M0FPB19kmp__failure__table(pattern) {
+  const m = pattern.end - pattern.start | 0;
+  const table = $make_array_len_and_init(m, 0);
+  let k = 0;
+  let _tmp = 1;
+  while (true) {
+    const i = _tmp;
+    if (i < m) {
+      const c = pattern.str.charCodeAt(pattern.start + i | 0);
+      while (true) {
+        if (k > 0 && c !== pattern.str.charCodeAt(pattern.start + k | 0)) {
+          const _tmp$2 = k - 1 | 0;
+          k = _tmp$2 >>> 0 < table.length ? table[_tmp$2] : $oob();
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (c === pattern.str.charCodeAt(pattern.start + k | 0)) {
+        k = k + 1 | 0;
+      }
+      if (i >>> 0 < table.length) {
+        table[i] = k;
+      } else {
+        $oob();
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return table;
+}
+function _M0FPB24find__pattern__kmp__from(target, pattern, start) {
+  const n = target.end - target.start | 0;
+  const m = pattern.end - pattern.start | 0;
+  const table = _M0FPB19kmp__failure__table(pattern);
+  let k = 0;
+  let _tmp = start;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      const c = target.str.charCodeAt(target.start + i | 0);
+      while (true) {
+        if (k > 0 && c !== pattern.str.charCodeAt(pattern.start + k | 0)) {
+          const _tmp$2 = k - 1 | 0;
+          k = _tmp$2 >>> 0 < table.length ? table[_tmp$2] : $oob();
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (c === pattern.str.charCodeAt(pattern.start + k | 0)) {
+        k = k + 1 | 0;
+      }
+      if (k === m) {
+        return (i - m | 0) + 1 | 0;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FPB36find__two__anchor__candidate__scalar(data, start, candidate_end, first, last_offset, last) {
+  let _tmp = start;
+  while (true) {
+    const pos = _tmp;
+    if (pos < candidate_end) {
+      if (data.charCodeAt(pos) === first && data.charCodeAt(pos + last_offset | 0) === last) {
+        return pos;
+      }
+      _tmp = pos + 1 | 0;
+      continue;
+    } else {
+      return -1;
+    }
+  }
+}
+function _M0FPB42find__two__anchor__candidate__from__string(data, start, candidate_end, first, last_offset, last) {
+  return _M0FPB36find__two__anchor__candidate__scalar(data, start, candidate_end, first, last_offset, last);
+}
+function _M0FPB21string__ranges__equal(left, left_start, right, right_start, length) {
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < length) {
+      if (left.charCodeAt(left_start + i | 0) !== right.charCodeAt(right_start + i | 0)) {
+        return false;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FPB22find__by__two__anchors(target, pattern) {
+  const target_len = target.end - target.start | 0;
+  const pattern_len = pattern.end - pattern.start | 0;
+  const target_start = target.start;
+  const pattern_start = pattern.start;
+  const last_offset = pattern_len - 1 | 0;
+  const candidate_end = ((target_start + target_len | 0) - pattern_len | 0) + 1 | 0;
+  const first = pattern.str.charCodeAt(pattern.start);
+  const last = pattern.str.charCodeAt(pattern.start + last_offset | 0);
+  const middle_len = last_offset - 1 | 0;
+  let _tmp = target_start;
+  let _tmp$2 = 0;
+  while (true) {
+    const pos = _tmp;
+    const failures = _tmp$2;
+    if (pos < candidate_end) {
+      const found = _M0FPB42find__two__anchor__candidate__from__string(target.str, pos, candidate_end, first, last_offset, last);
+      if (found < 0) {
+        return undefined;
+      }
+      if (_M0FPB21string__ranges__equal(target.str, found + 1 | 0, pattern.str, pattern_start + 1 | 0, middle_len)) {
+        return found - target_start | 0;
+      }
+      const failures$2 = failures + 1 | 0;
+      const scanned = found - target_start | 0;
+      if (failures$2 > 64 || failures$2 > (4 + (scanned / 8 | 0) | 0)) {
+        return _M0FPB24find__pattern__kmp__from(target, pattern, scanned + 1 | 0);
+      }
+      _tmp = found + 1 | 0;
+      _tmp$2 = failures$2;
+      continue;
+    } else {
+      return undefined;
+    }
+  }
+}
+function _M0FPB13find__pattern(target, pattern) {
+  if ((pattern.end - pattern.start | 0) <= 250) {
+    const target_start = target.start;
+    const pattern_start = pattern.start;
+    const found = _M0FPB13js__index__of(target.str, target_start, target_start + (target.end - target.start | 0) | 0, _M0FPB13js__substring(pattern.str, pattern_start, pattern_start + (pattern.end - pattern.start | 0) | 0));
+    return found < 0 ? undefined : found - target_start | 0;
+  } else {
+    return _M0FPB22find__by__two__anchors(target, pattern);
+  }
+}
+function _M0FPB24find__code__unit__scalar(data, start, end, code) {
+  let _tmp = start;
+  while (true) {
+    const pos = _tmp;
+    if (pos < end) {
+      if (data.charCodeAt(pos) === code) {
+        return pos;
+      }
+      _tmp = pos + 1 | 0;
+      continue;
+    } else {
+      return -1;
+    }
+  }
+}
+function _M0FPB30find__code__unit__from__string(data, start, end, code) {
+  return (end - start | 0) <= 8 ? _M0FPB24find__code__unit__scalar(data, start, end, code) : _M0FPB13js__index__of(data, start, end, _M0FPB22js__code__unit__string(code));
+}
+function _M0FPB28find__code__unit__from__view(target, start, end, code) {
+  const target_start = target.start;
+  const found = _M0FPB30find__code__unit__from__string(target.str, target_start + start | 0, target_start + end | 0, code);
+  return found < 0 ? -1 : found - target_start | 0;
+}
+function _M0MPC16string10StringView16find__code__unit(self, code) {
+  const found = _M0FPB28find__code__unit__from__view(self, 0, self.end - self.start | 0, code);
+  return found < 0 ? undefined : found;
+}
+function _M0MPC16string10StringView4find(self, str) {
+  const pattern_len = str.end - str.start | 0;
+  switch (pattern_len) {
+    case 0: {
+      return _M0MPC16string10StringView4findN6constrS459;
+    }
+    case 1: {
+      return _M0MPC16string10StringView16find__code__unit(self, str.str.charCodeAt(str.start));
+    }
+    default: {
+      return pattern_len > (self.end - self.start | 0) ? undefined : _M0FPB13find__pattern(self, str);
+    }
+  }
+}
+function _M0MPC16string10StringView11has__prefix(self, str) {
+  const str_len = str.end - str.start | 0;
+  return str_len <= (self.end - self.start | 0) ? (str_len === 0 || self.str.charCodeAt(self.start) === str.str.charCodeAt(str.start) ? _M0MPC16string6String20unsafe__range__equal(self.str, self.start, str.str, str.start, str_len) : false) : false;
+}
+function _M0MPC16string6String11has__prefix(self, str) {
+  return _M0MPC16string10StringView11has__prefix(new _M0TPC16string10StringView(self, 0, self.length), str);
 }
 function _M0FPB23array__growth__capacity(current, len, required) {
   if (required < len) {
@@ -916,6 +1162,46 @@ function _M0MPC15array5Array4pushGiE(self, value) {
   const length = self.len;
   self.buf[length] = value;
   self.len = length + 1 | 0;
+}
+function _M0FPB36string__contains__code__unit__scalar(str, start, end, code) {
+  let _tmp = start;
+  while (true) {
+    const i = _tmp;
+    if (i < end) {
+      if (str.charCodeAt(i) === code) {
+        return true;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return false;
+}
+function _M0FPB28string__contains__code__unit(str, start, end, code) {
+  return _M0FPB36string__contains__code__unit__scalar(str, start, end, code);
+}
+function _M0MPC16string10StringView20contains__code__unit(self, code) {
+  return _M0FPB28string__contains__code__unit(self.str, self.start, self.end, code);
+}
+function _M0MPC16string10StringView8contains(self, str) {
+  const _bind = str.end - str.start | 0;
+  switch (_bind) {
+    case 0: {
+      return true;
+    }
+    case 1: {
+      return _M0MPC16string10StringView20contains__code__unit(self, str.str.charCodeAt(str.start));
+    }
+    default: {
+      const _bind$2 = _M0MPC16string10StringView4find(self, str);
+      return !(_bind$2 === undefined);
+    }
+  }
+}
+function _M0MPC16string6String8contains(self, str) {
+  return _M0MPC16string10StringView8contains(new _M0TPC16string10StringView(self, 0, self.length), str);
 }
 function _M0IPC13int3IntPB4Show10to__string(self) {
   return _M0MPC13int3Int18to__string_2einner(self, 10);
@@ -1976,6 +2262,90 @@ function _M0MPB3Map12contains__kvGsRP310180672636916git__rescue__lab3src6CommitE
     }
   }
 }
+function _M0MPB3Map13remove__entryGssE(self, entry) {
+  const _bind = entry.prev;
+  if (_bind === -1) {
+    self.head = entry.next;
+  } else {
+    const _tmp = self.entries;
+    const _p = _bind >>> 0 < _tmp.length ? _tmp[_bind] : $oob();
+    let _tmp$2;
+    if (_p === undefined) {
+      _tmp$2 = $panic();
+    } else {
+      const _p$2 = _p;
+      _tmp$2 = _p$2;
+    }
+    _tmp$2.next = entry.next;
+  }
+  const _bind$2 = entry.next;
+  if (_bind$2 === undefined) {
+    self.tail = entry.prev;
+    return;
+  } else {
+    const _Some = _bind$2;
+    const _next = _Some;
+    _next.prev = entry.prev;
+    return;
+  }
+}
+function _M0MPB3Map11shift__backGssE(self, idx) {
+  let _tmp = idx;
+  while (true) {
+    const cur = _tmp;
+    const next = cur + 1 & self.capacity_mask;
+    _L: {
+      const _bind = self.entries[next];
+      if (_bind === undefined) {
+        break _L;
+      } else {
+        const _Some = _bind;
+        const _x = _Some;
+        const _x$2 = _x.psl;
+        if (_x$2 === 0) {
+          break _L;
+        } else {
+          _x.psl = _x.psl - 1 | 0;
+          _M0MPB3Map10set__entryGssE(self, _x, cur);
+          _tmp = next;
+          continue;
+        }
+      }
+    }
+    self.entries[cur] = undefined;
+    return;
+  }
+}
+function _M0MPB3Map18remove__with__hashGssE(self, key, hash) {
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const i = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      return;
+    } else {
+      const _Some = _bind;
+      const _entry = _Some;
+      if (_entry.hash === hash && _entry.key === key) {
+        _M0MPB3Map13remove__entryGssE(self, _entry);
+        _M0MPB3Map11shift__backGssE(self, idx);
+        self.size = self.size - 1 | 0;
+        return;
+      }
+      if (i > _entry.psl) {
+        return;
+      }
+      _tmp = i + 1 | 0;
+      _tmp$2 = idx + 1 & self.capacity_mask;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map6removeGssE(self, key) {
+  _M0MPB3Map18remove__with__hashGssE(self, key, _M0IPC16string6StringPB4Hash4hash(key));
+}
 function _M0MPC15array10FixedArray12fill_2einnerGORPB5EntryGsRPB5ArrayGsEEE(self, value, start, end) {
   const array_length = self.length;
   if (array_length > 0) {
@@ -2237,46 +2607,46 @@ function _M0IPC15array5ArrayPB2Eq5equalGsE(self, other) {
     return false;
   }
 }
-function _M0IP310180672636916git__rescue__lab3src4RepoPB2Eq5equal(_x_792, _x_793) {
-  return _M0IPB3MapPB2Eq5equalGsRP310180672636916git__rescue__lab3src6CommitE(_x_792.commits, _x_793.commits) && _x_792.next_commit_num === _x_793.next_commit_num && _M0IPB3MapPB2Eq5equalGssE(_x_792.branches, _x_793.branches) && _M0IP310180672636916git__rescue__lab3src4HeadPB2Eq5equal(_x_792.head, _x_793.head) && _M0IPB3MapPB2Eq5equalGsRPB5ArrayGsEE(_x_792.index, _x_793.index) && _M0IPB3MapPB2Eq5equalGsRPB5ArrayGsEE(_x_792.worktree, _x_793.worktree) && _M0IPC15array5ArrayPB2Eq5equalGRP310180672636916git__rescue__lab3src11ReflogEntryE(_x_792.reflog, _x_793.reflog) && _M0IPC16option6OptionPB2Eq5equalGRP310180672636916git__rescue__lab3src11RemoteStateE(_x_792.remote, _x_793.remote) && _M0IPC16option6OptionPB2Eq5equalGRP310180672636916git__rescue__lab3src10MergeStateE(_x_792.merging, _x_793.merging) && _M0IPC16option6OptionPB2Eq5equalGRP310180672636916git__rescue__lab3src11RebaseStateE(_x_792.rebasing, _x_793.rebasing);
+function _M0IP310180672636916git__rescue__lab3src4RepoPB2Eq5equal(_x_915, _x_916) {
+  return _M0IPB3MapPB2Eq5equalGsRP310180672636916git__rescue__lab3src6CommitE(_x_915.commits, _x_916.commits) && _x_915.next_commit_num === _x_916.next_commit_num && _M0IPB3MapPB2Eq5equalGssE(_x_915.branches, _x_916.branches) && _M0IP310180672636916git__rescue__lab3src4HeadPB2Eq5equal(_x_915.head, _x_916.head) && _M0IPB3MapPB2Eq5equalGsRPB5ArrayGsEE(_x_915.index, _x_916.index) && _M0IPB3MapPB2Eq5equalGsRPB5ArrayGsEE(_x_915.worktree, _x_916.worktree) && _M0IPC15array5ArrayPB2Eq5equalGRP310180672636916git__rescue__lab3src11ReflogEntryE(_x_915.reflog, _x_916.reflog) && _M0IPC16option6OptionPB2Eq5equalGRP310180672636916git__rescue__lab3src11RemoteStateE(_x_915.remote, _x_916.remote) && _M0IPC16option6OptionPB2Eq5equalGRP310180672636916git__rescue__lab3src10MergeStateE(_x_915.merging, _x_916.merging) && _M0IPC16option6OptionPB2Eq5equalGRP310180672636916git__rescue__lab3src11RebaseStateE(_x_915.rebasing, _x_916.rebasing);
 }
-function _M0IP310180672636916git__rescue__lab3src6CommitPB2Eq5equal(_x_786, _x_787) {
-  return _x_786.id === _x_787.id && _M0IPC15array5ArrayPB2Eq5equalGsE(_x_786.parents, _x_787.parents) && _x_786.message === _x_787.message && _M0IPB3MapPB2Eq5equalGsRPB5ArrayGsEE(_x_786.tree, _x_787.tree);
+function _M0IP310180672636916git__rescue__lab3src6CommitPB2Eq5equal(_x_909, _x_910) {
+  return _x_909.id === _x_910.id && _M0IPC15array5ArrayPB2Eq5equalGsE(_x_909.parents, _x_910.parents) && _x_909.message === _x_910.message && _M0IPB3MapPB2Eq5equalGsRPB5ArrayGsEE(_x_909.tree, _x_910.tree);
 }
-function _M0IP310180672636916git__rescue__lab3src4HeadPB2Eq5equal(_x_684, _x_685) {
-  if (_x_684.$tag === 0) {
-    const _Attached = _x_684;
-    const _$42$x0_686 = _Attached._0;
-    if (_x_685.$tag === 0) {
-      const _Attached$2 = _x_685;
-      const _$42$y0_687 = _Attached$2._0;
-      return _$42$x0_686 === _$42$y0_687;
+function _M0IP310180672636916git__rescue__lab3src4HeadPB2Eq5equal(_x_807, _x_808) {
+  if (_x_807.$tag === 0) {
+    const _Attached = _x_807;
+    const _$42$x0_809 = _Attached._0;
+    if (_x_808.$tag === 0) {
+      const _Attached$2 = _x_808;
+      const _$42$y0_810 = _Attached$2._0;
+      return _$42$x0_809 === _$42$y0_810;
     } else {
       return false;
     }
   } else {
-    const _Detached = _x_684;
-    const _$42$x0_688 = _Detached._0;
-    if (_x_685.$tag === 1) {
-      const _Detached$2 = _x_685;
-      const _$42$y0_689 = _Detached$2._0;
-      return _$42$x0_688 === _$42$y0_689;
+    const _Detached = _x_807;
+    const _$42$x0_811 = _Detached._0;
+    if (_x_808.$tag === 1) {
+      const _Detached$2 = _x_808;
+      const _$42$y0_812 = _Detached$2._0;
+      return _$42$x0_811 === _$42$y0_812;
     } else {
       return false;
     }
   }
 }
-function _M0IP310180672636916git__rescue__lab3src11RebaseStatePB2Eq5equal(_x_540, _x_541) {
-  return _M0IPC16option6OptionPB2Eq5equalGsE(_x_540.orig_branch, _x_541.orig_branch) && _x_540.orig_head === _x_541.orig_head && _x_540.onto === _x_541.onto && _M0IPC15array5ArrayPB2Eq5equalGsE(_x_540.todo, _x_541.todo) && _M0IPC16option6OptionPB2Eq5equalGsE(_x_540.current, _x_541.current) && _M0IPB3MapPB2Eq5equalGsRP310180672636916git__rescue__lab3src12ConflictFileE(_x_540.conflicts, _x_541.conflicts);
+function _M0IP310180672636916git__rescue__lab3src11RebaseStatePB2Eq5equal(_x_633, _x_634) {
+  return _M0IPC16option6OptionPB2Eq5equalGsE(_x_633.orig_branch, _x_634.orig_branch) && _x_633.orig_head === _x_634.orig_head && _x_633.onto === _x_634.onto && _M0IPC15array5ArrayPB2Eq5equalGsE(_x_633.todo, _x_634.todo) && _M0IPC16option6OptionPB2Eq5equalGsE(_x_633.current, _x_634.current) && _M0IPB3MapPB2Eq5equalGsRP310180672636916git__rescue__lab3src12ConflictFileE(_x_633.conflicts, _x_634.conflicts);
 }
-function _M0IP310180672636916git__rescue__lab3src12ConflictFilePB2Eq5equal(_x_534, _x_535) {
-  return _x_534.path === _x_535.path && _M0IPC15array5ArrayPB2Eq5equalGsE(_x_534.ours, _x_535.ours) && _M0IPC15array5ArrayPB2Eq5equalGsE(_x_534.theirs, _x_535.theirs) && _x_534.resolved === _x_535.resolved;
+function _M0IP310180672636916git__rescue__lab3src12ConflictFilePB2Eq5equal(_x_627, _x_628) {
+  return _x_627.path === _x_628.path && _M0IPC15array5ArrayPB2Eq5equalGsE(_x_627.ours, _x_628.ours) && _M0IPC15array5ArrayPB2Eq5equalGsE(_x_627.theirs, _x_628.theirs) && _x_627.resolved === _x_628.resolved;
 }
-function _M0IP310180672636916git__rescue__lab3src11RemoteStatePB2Eq5equal(_x_522, _x_523) {
-  return _M0IPB3MapPB2Eq5equalGssE(_x_522.remote_branches, _x_523.remote_branches) && _M0IPB3MapPB2Eq5equalGssE(_x_522.tracking_branches, _x_523.tracking_branches) && _M0IPB3MapPB2Eq5equalGsRP310180672636916git__rescue__lab3src6CommitE(_x_522.remote_commits, _x_523.remote_commits);
+function _M0IP310180672636916git__rescue__lab3src11RemoteStatePB2Eq5equal(_x_615, _x_616) {
+  return _M0IPB3MapPB2Eq5equalGssE(_x_615.remote_branches, _x_616.remote_branches) && _M0IPB3MapPB2Eq5equalGssE(_x_615.tracking_branches, _x_616.tracking_branches) && _M0IPB3MapPB2Eq5equalGsRP310180672636916git__rescue__lab3src6CommitE(_x_615.remote_commits, _x_616.remote_commits);
 }
-function _M0IP310180672636916git__rescue__lab3src10MergeStatePB2Eq5equal(_x_516, _x_517) {
-  return _x_516.target_branch === _x_517.target_branch && _x_516.merge_head === _x_517.merge_head && _x_516.orig_head === _x_517.orig_head && _M0IPB3MapPB2Eq5equalGsRP310180672636916git__rescue__lab3src12ConflictFileE(_x_516.conflicts, _x_517.conflicts);
+function _M0IP310180672636916git__rescue__lab3src10MergeStatePB2Eq5equal(_x_609, _x_610) {
+  return _x_609.target_branch === _x_610.target_branch && _x_609.merge_head === _x_610.merge_head && _x_609.orig_head === _x_610.orig_head && _M0IPB3MapPB2Eq5equalGsRP310180672636916git__rescue__lab3src12ConflictFileE(_x_609.conflicts, _x_610.conflicts);
 }
 function _M0FP310180672636916git__rescue__lab3src12clone__lines(lines) {
   const out = new _M0TPB5ArrayGsE([], 0);
@@ -2571,7 +2941,7 @@ function _M0MP310180672636916git__rescue__lab3src4Repo10new__basic() {
   const _bind$3 = [];
   const branches = _M0MPB3Map3MapGssE(new _M0TPB9ArrayViewGUssEE(_bind$3, 0, 0), undefined);
   _M0MPB3Map3setGssE(branches, "main", "C1");
-  return new _M0TP310180672636916git__rescue__lab3src4Repo(commits, 2, branches, _M0MP310180672636916git__rescue__lab3src4Repo10new__basicN6constrS1303, _M0FP310180672636916git__rescue__lab3src11clone__tree(root_tree), _M0FP310180672636916git__rescue__lab3src11clone__tree(root_tree), new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src11ReflogEntryE([_M0MP310180672636916git__rescue__lab3src4Repo10new__basicN6recordS1304], 1), undefined, undefined, undefined);
+  return new _M0TP310180672636916git__rescue__lab3src4Repo(commits, 2, branches, _M0MP310180672636916git__rescue__lab3src4Repo10new__basicN6constrS1453, _M0FP310180672636916git__rescue__lab3src11clone__tree(root_tree), _M0FP310180672636916git__rescue__lab3src11clone__tree(root_tree), new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src11ReflogEntryE([_M0MP310180672636916git__rescue__lab3src4Repo10new__basicN6recordS1454], 1), undefined, undefined, undefined);
 }
 function _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(repo, tree) {
   _M0MPB3Map5clearGsRPB5ArrayGsEE(repo.index);
@@ -2604,8 +2974,8 @@ function _M0FP310180672636916git__rescue__lab3src23scenario__wrong__branch() {
     r.next_commit_num = 4;
     _M0MPB3Map3setGssE(r.branches, "main", "C3");
     _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(r, t3);
-    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src23scenario__wrong__branchN6recordS1321);
-    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src23scenario__wrong__branchN6recordS1322);
+    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src23scenario__wrong__branchN6recordS1471);
+    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src23scenario__wrong__branchN6recordS1472);
     return r;
   }, (repo) => {
     const details = new _M0TPB5ArrayGsE([], 0);
@@ -2627,9 +2997,40 @@ function _M0FP310180672636916git__rescue__lab3src23scenario__wrong__branch() {
       const _cid = _Some;
       feat_ok = _cid === "C3";
     }
+    const _bind$3 = repo.head;
+    let clean_ok;
+    if (_bind$3.$tag === 0) {
+      const _Attached = _bind$3;
+      const _b = _Attached._0;
+      if (_b === "main") {
+        const _bind$4 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, "C2");
+        if (_bind$4 === undefined) {
+          clean_ok = false;
+        } else {
+          const _Some = _bind$4;
+          const _c2 = _Some;
+          clean_ok = _M0FP310180672636916git__rescue__lab3src12trees__equal(_c2.tree, repo.index) && _M0FP310180672636916git__rescue__lab3src12trees__equal(_c2.tree, repo.worktree);
+        }
+      } else {
+        clean_ok = true;
+      }
+    } else {
+      clean_ok = true;
+    }
+    const _bind$4 = repo.merging;
+    let no_in_progress;
+    if (_bind$4 === undefined) {
+      const _bind$5 = repo.rebasing;
+      no_in_progress = _bind$5 === undefined;
+    } else {
+      no_in_progress = false;
+    }
     _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(details, main_ok ? "[达成] main 已恢复到 C2" : "[未达成] main 尚未恢复到 C2");
     _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(details, feat_ok ? "[达成] feature 分支已保住误提交 C3" : "[未达成] 尚未用 feature 分支保住 C3");
-    const passed = main_ok && feat_ok;
+    if (!clean_ok) {
+      _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(details, "[未达成] 当前位于 main，工作区或暂存区仍残留未清理的改动（建议用 git reset --hard HEAD~1）");
+    }
+    const passed = main_ok && (feat_ok && (clean_ok && no_in_progress));
     return new _M0TP310180672636916git__rescue__lab3src15GoalCheckResult(passed, passed ? "救援成功！误提交已安全移至 feature，main 已恢复干净。" : "尚未完全达成救援目标，请查看分项提示。", details);
   });
 }
@@ -2648,10 +3049,10 @@ function _M0FP310180672636916git__rescue__lab3src21scenario__lost__reset() {
     r.next_commit_num = 5;
     _M0MPB3Map3setGssE(r.branches, "main", "C2");
     _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(r, t2);
-    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1337);
-    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1338);
-    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1339);
-    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1340);
+    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1497);
+    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1498);
+    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1499);
+    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src21scenario__lost__resetN6recordS1500);
     return r;
   }, (repo) => {
     let rescued = false;
@@ -2670,7 +3071,16 @@ function _M0FP310180672636916git__rescue__lab3src21scenario__lost__reset() {
         continue;
       }
     }
-    return new _M0TP310180672636916git__rescue__lab3src15GoalCheckResult(rescued, rescued ? "救援成功！丢失的提交 C4 已被分支重新指向。" : "尚未找回提交 C4，试试先运行 git reflog。", new _M0TPB5ArrayGsE([rescued ? "[达成] 已有分支重新指向 C4" : "[未达成] 没有任何分支指向 C4"], 1));
+    const _bind = repo.merging;
+    let clean_state;
+    if (_bind === undefined) {
+      const _bind$2 = repo.rebasing;
+      clean_state = _bind$2 === undefined;
+    } else {
+      clean_state = false;
+    }
+    const passed = rescued && clean_state;
+    return new _M0TP310180672636916git__rescue__lab3src15GoalCheckResult(passed, rescued ? "救援成功！丢失的提交 C4 已被分支重新指向。" : "尚未找回提交 C4，试试先运行 git reflog。", new _M0TPB5ArrayGsE([rescued ? "[达成] 已有分支重新指向 C4" : "[未达成] 没有任何分支指向 C4"], 1));
   });
 }
 function _M0FP310180672636916git__rescue__lab3src12is__ancestor(repo, ancestor, target) {
@@ -2739,7 +3149,7 @@ function _M0FP310180672636916git__rescue__lab3src25scenario__merge__conflict() {
     _M0MPB3Map3setGssE(r.branches, "main", "C2");
     _M0MPB3Map3setGssE(r.branches, "feature", "C3");
     _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(r, t2);
-    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src25scenario__merge__conflictN6recordS1372);
+    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src25scenario__merge__conflictN6recordS1536);
     return r;
   }, (repo) => {
     const _bind = repo.merging;
@@ -2768,9 +3178,9 @@ function _M0FP310180672636916git__rescue__lab3src24scenario__detached__head() {
     _M0MPB3Map3setGsRP310180672636916git__rescue__lab3src6CommitE(r.commits, "C3", new _M0TP310180672636916git__rescue__lab3src6Commit("C3", new _M0TPB5ArrayGsE(["C1"], 1), "在游离态下的修复提交", _M0FP310180672636916git__rescue__lab3src11clone__tree(t3)));
     r.next_commit_num = 4;
     _M0MPB3Map3setGssE(r.branches, "main", "C2");
-    r.head = _M0FP310180672636916git__rescue__lab3src24scenario__detached__headN6constrS1384;
+    r.head = _M0FP310180672636916git__rescue__lab3src24scenario__detached__headN6constrS1548;
     _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(r, t3);
-    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src24scenario__detached__headN6recordS1385);
+    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(r.reflog, _M0FP310180672636916git__rescue__lab3src24scenario__detached__headN6recordS1549);
     return r;
   }, (repo) => {
     let saved_by_branch = false;
@@ -2796,7 +3206,26 @@ function _M0FP310180672636916git__rescue__lab3src24scenario__detached__head() {
     } else {
       attached = false;
     }
-    const passed = saved_by_branch && attached;
+    let passed;
+    if (saved_by_branch) {
+      let _tmp;
+      if (attached) {
+        const _bind$2 = repo.merging;
+        let _tmp$2;
+        if (_bind$2 === undefined) {
+          const _bind$3 = repo.rebasing;
+          _tmp$2 = _bind$3 === undefined;
+        } else {
+          _tmp$2 = false;
+        }
+        _tmp = _tmp$2;
+      } else {
+        _tmp = false;
+      }
+      passed = _tmp;
+    } else {
+      passed = false;
+    }
     return new _M0TP310180672636916git__rescue__lab3src15GoalCheckResult(passed, passed ? "救援成功！游离提交 C3 已被分支保住，且 HEAD 已回到正常分支。" : "请先建分支保住 C3，再切换到正常分支。", new _M0TPB5ArrayGsE([saved_by_branch ? "[达成] 已有分支保住游离提交 C3" : "[未达成] 尚无分支指向或包含 C3", attached ? "[达成] HEAD 已退出游离态" : "[未达成] HEAD 仍处于 detached HEAD 状态"], 2));
   });
 }
@@ -2846,13 +3275,13 @@ function _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abort() {
     r.next_commit_num = 4;
     _M0MPB3Map3setGssE(r.branches, "main", "C2");
     _M0MPB3Map3setGssE(r.branches, "feature", "C3");
-    r.head = _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1414;
+    r.head = _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1580;
     _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(r, t2);
     _M0MPB3Map3setGsRPB5ArrayGsEE(r.worktree, "app.txt", _M0FP310180672636916git__rescue__lab3src23format__conflict__lines(new _M0TPB5ArrayGsE(["main change"], 1), new _M0TPB5ArrayGsE(["feature change"], 1), "C3"));
     const _bind = [];
     const conflicts = _M0MPB3Map3MapGsRP310180672636916git__rescue__lab3src12ConflictFileE(new _M0TPB9ArrayViewGUsRP310180672636916git__rescue__lab3src12ConflictFileEE(_bind, 0, 0), undefined);
     _M0MPB3Map3setGsRP310180672636916git__rescue__lab3src12ConflictFileE(conflicts, "app.txt", new _M0TP310180672636916git__rescue__lab3src12ConflictFile("app.txt", new _M0TPB5ArrayGsE(["main change"], 1), new _M0TPB5ArrayGsE(["feature change"], 1), false));
-    r.rebasing = new _M0TP310180672636916git__rescue__lab3src11RebaseState(_M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1415, "C3", "C2", new _M0TPB5ArrayGsE([], 0), _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1416, conflicts);
+    r.rebasing = new _M0TP310180672636916git__rescue__lab3src11RebaseState(_M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1581, "C3", "C2", new _M0TPB5ArrayGsE([], 0), _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1582, conflicts);
     return r;
   }, (repo) => {
     const _bind = repo.rebasing;
@@ -2863,7 +3292,7 @@ function _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abort() {
       const _Attached = _bind$2;
       const _x = _Attached._0;
       if (_x === "feature") {
-        aborted_ok = _M0IPC16option6OptionPB2Eq5equalGsE(_M0MPB3Map3getGssE(repo.branches, "feature"), _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1417);
+        aborted_ok = _M0IPC16option6OptionPB2Eq5equalGsE(_M0MPB3Map3getGssE(repo.branches, "feature"), _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abortN6constrS1583);
       } else {
         aborted_ok = false;
       }
@@ -2960,40 +3389,164 @@ function _M0FP310180672636916git__rescue__lab3src24scenario__push__rejected() {
           }
         }
       }
-      return new _M0TP310180672636916git__rescue__lab3src15GoalCheckResult(pushed_ok, pushed_ok ? "救援成功！已整合队友提交并安全推送到远端。" : "尚未成功整合并推送到模拟远程，请先 git fetch。", new _M0TPB5ArrayGsE([pushed_ok ? "[达成] 远端 main 已安全包含本地与队友双方改动" : "[未达成] 远端尚未同步整合后的提交"], 1));
+      let passed;
+      if (pushed_ok) {
+        const _bind$4 = repo.merging;
+        let _tmp;
+        if (_bind$4 === undefined) {
+          const _bind$5 = repo.rebasing;
+          _tmp = _bind$5 === undefined;
+        } else {
+          _tmp = false;
+        }
+        passed = _tmp;
+      } else {
+        passed = false;
+      }
+      return new _M0TP310180672636916git__rescue__lab3src15GoalCheckResult(passed, pushed_ok ? "救援成功！已整合队友提交并安全推送到远端。" : "尚未成功整合并推送到模拟远程，请先 git fetch。", new _M0TPB5ArrayGsE([pushed_ok ? "[达成] 远端 main 已安全包含本地与队友双方改动" : "[未达成] 远端尚未同步整合后的提交"], 1));
     }
   });
 }
 function _M0FP310180672636916git__rescue__lab3src14all__scenarios() {
   return new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src8ScenarioE([_M0FP310180672636916git__rescue__lab3src23scenario__wrong__branch(), _M0FP310180672636916git__rescue__lab3src21scenario__lost__reset(), _M0FP310180672636916git__rescue__lab3src25scenario__merge__conflict(), _M0FP310180672636916git__rescue__lab3src24scenario__detached__head(), _M0FP310180672636916git__rescue__lab3src23scenario__rebase__abort(), _M0FP310180672636916git__rescue__lab3src24scenario__push__rejected()], 6);
 }
-function _M0FP310180672636916git__rescue__lab3src18render__log__graph(repo) {
+function _M0FP310180672636916git__rescue__lab3src27collect__reachable__commits(repo, seeds) {
+  const _bind = [];
+  const visited = _M0MPB3Map3MapGsbE(new _M0TPB9ArrayViewGUsbEE(_bind, 0, 0), undefined);
+  const queue = new _M0TPB5ArrayGsE([], 0);
+  const _bind$2 = seeds.len;
+  const _bind$3 = seeds.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const s = _bind$3[_];
+      if (s.length > 0 && !_M0MPB3Map8containsGsbE(visited, s)) {
+        _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(queue, s);
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let idx = 0;
+  while (true) {
+    if (idx < queue.len) {
+      const _bind$4 = idx;
+      if (_bind$4 < 0 || _bind$4 >= queue.len) {
+        $panic();
+      }
+      const cur = queue.buf[_bind$4];
+      idx = idx + 1 | 0;
+      if (_M0MPB3Map8containsGsbE(visited, cur)) {
+        continue;
+      }
+      _M0MPB3Map3setGsbE(visited, cur, true);
+      const _bind$5 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, cur);
+      if (_bind$5 === undefined) {
+      } else {
+        const _Some = _bind$5;
+        const _c = _Some;
+        const _bind$6 = _c.parents;
+        const _bind$7 = _bind$6.len;
+        const _bind$8 = _bind$6.buf;
+        let _tmp$2 = 0;
+        while (true) {
+          const _ = _tmp$2;
+          if (_ < _bind$7) {
+            const p = _bind$8[_];
+            if (!_M0MPB3Map8containsGsbE(visited, p)) {
+              _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(queue, p);
+            }
+            _tmp$2 = _ + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return visited;
+}
+function _M0FP310180672636916git__rescue__lab3src30render__log__graph__with__opts(repo, include_all) {
+  const seeds = new _M0TPB5ArrayGsE([], 0);
+  const _bind = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
+  if (_bind === undefined) {
+  } else {
+    const _Some = _bind;
+    const _hcid = _Some;
+    _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(seeds, _hcid);
+  }
+  if (include_all) {
+    const _it = _M0MPB3Map5iter2GssE(repo.branches);
+    while (true) {
+      const _bind$2 = _M0MPB5Iter24nextGssE(_it);
+      if (_bind$2 === undefined) {
+        break;
+      } else {
+        const _Some = _bind$2;
+        const _x = _Some;
+        const _bcid = _x._1;
+        _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(seeds, _bcid);
+        continue;
+      }
+    }
+    const _bind$2 = repo.remote;
+    if (_bind$2 === undefined) {
+    } else {
+      const _Some = _bind$2;
+      const _r = _Some;
+      const _it$2 = _M0MPB3Map5iter2GssE(_r.tracking_branches);
+      while (true) {
+        const _bind$3 = _M0MPB5Iter24nextGssE(_it$2);
+        if (_bind$3 === undefined) {
+          break;
+        } else {
+          const _Some$2 = _bind$3;
+          const _x = _Some$2;
+          const _tcid = _x._1;
+          _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(seeds, _tcid);
+          continue;
+        }
+      }
+    }
+  }
+  const reachable = _M0FP310180672636916git__rescue__lab3src27collect__reachable__commits(repo, seeds);
   const buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
   let num = repo.next_commit_num - 1 | 0;
   while (true) {
     if (num >= 1) {
       const cid = `C${_M0MPC13int3Int18to__string_2einner(num, 10)}`;
-      const _bind = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, cid);
-      if (_bind === undefined) {
+      if (!_M0MPB3Map8containsGsbE(reachable, cid)) {
+        num = num - 1 | 0;
+        continue;
+      }
+      const _bind$2 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, cid);
+      if (_bind$2 === undefined) {
       } else {
-        const _Some = _bind;
+        const _Some = _bind$2;
         const _c = _Some;
         const refs = new _M0TPB5ArrayGsE([], 0);
-        const _bind$2 = repo.head;
-        if (_bind$2.$tag === 0) {
-          const _Attached = _bind$2;
+        const _bind$3 = repo.head;
+        if (_bind$3.$tag === 0) {
+          const _Attached = _bind$3;
           const _b = _Attached._0;
-          const _bind$3 = _M0MPB3Map3getGssE(repo.branches, _b);
-          if (_bind$3 === undefined) {
+          const _bind$4 = _M0MPB3Map3getGssE(repo.branches, _b);
+          if (_bind$4 === undefined) {
           } else {
-            const _Some$2 = _bind$3;
+            const _Some$2 = _bind$4;
             const _bcid = _Some$2;
             if (_bcid === cid) {
               _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(refs, `HEAD -> ${_b}`);
             }
           }
         } else {
-          const _Detached = _bind$2;
+          const _Detached = _bind$3;
           const _hcid = _Detached._0;
           if (_hcid === cid) {
             _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(refs, "HEAD (游离)");
@@ -3001,19 +3554,19 @@ function _M0FP310180672636916git__rescue__lab3src18render__log__graph(repo) {
         }
         const _it = _M0MPB3Map5iter2GssE(repo.branches);
         while (true) {
-          const _bind$3 = _M0MPB5Iter24nextGssE(_it);
-          if (_bind$3 === undefined) {
+          const _bind$4 = _M0MPB5Iter24nextGssE(_it);
+          if (_bind$4 === undefined) {
             break;
           } else {
-            const _Some$2 = _bind$3;
+            const _Some$2 = _bind$4;
             const _x = _Some$2;
             const _b = _x._0;
             const _bcid = _x._1;
             if (_bcid === cid) {
               let already = false;
-              const _bind$4 = repo.head;
-              if (_bind$4.$tag === 0) {
-                const _Attached = _bind$4;
+              const _bind$5 = repo.head;
+              if (_bind$5.$tag === 0) {
+                const _Attached = _bind$5;
                 const _hb = _Attached._0;
                 if (_hb === _b) {
                   already = true;
@@ -3026,18 +3579,18 @@ function _M0FP310180672636916git__rescue__lab3src18render__log__graph(repo) {
             continue;
           }
         }
-        const _bind$3 = repo.remote;
-        if (_bind$3 === undefined) {
+        const _bind$4 = repo.remote;
+        if (_bind$4 === undefined) {
         } else {
-          const _Some$2 = _bind$3;
+          const _Some$2 = _bind$4;
           const _r = _Some$2;
           const _it$2 = _M0MPB3Map5iter2GssE(_r.tracking_branches);
           while (true) {
-            const _bind$4 = _M0MPB5Iter24nextGssE(_it$2);
-            if (_bind$4 === undefined) {
+            const _bind$5 = _M0MPB5Iter24nextGssE(_it$2);
+            if (_bind$5 === undefined) {
               break;
             } else {
-              const _Some$3 = _bind$4;
+              const _Some$3 = _bind$5;
               const _x = _Some$3;
               const _tb = _x._0;
               const _tcid = _x._1;
@@ -3088,11 +3641,11 @@ function _M0FP310180672636916git__rescue__lab3src18render__log__graph(repo) {
                 const _p$4 = ", ";
                 buf.val = `${buf.val}${_p$4}`;
               }
-              const _bind$4 = _c.parents;
-              if (i < 0 || i >= _bind$4.len) {
+              const _bind$5 = _c.parents;
+              if (i < 0 || i >= _bind$5.len) {
                 $panic();
               }
-              const _p$4 = _bind$4.buf[i];
+              const _p$4 = _bind$5.buf[i];
               buf.val = `${buf.val}${_p$4}`;
               _tmp = i + 1 | 0;
               continue;
@@ -3503,6 +4056,29 @@ function _M0FP310180672636916git__rescue__lab3src9find__lca(repo, a, b) {
   }
   return undefined;
 }
+function _M0FP310180672636916git__rescue__lab3src19current__head__tree(repo) {
+  const _bind = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
+  if (_bind === undefined) {
+    const _bind$2 = [];
+    return _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$2, 0, 0), undefined);
+  } else {
+    const _Some = _bind;
+    const _cid = _Some;
+    const _bind$2 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _cid);
+    if (_bind$2 === undefined) {
+      const _bind$3 = [];
+      return _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$3, 0, 0), undefined);
+    } else {
+      const _Some$2 = _bind$2;
+      const _c = _Some$2;
+      return _c.tree;
+    }
+  }
+}
+function _M0FP310180672636916git__rescue__lab3src25has__uncommitted__changes(repo) {
+  const head_tree = _M0FP310180672636916git__rescue__lab3src19current__head__tree(repo);
+  return !_M0FP310180672636916git__rescue__lab3src12trees__equal(head_tree, repo.worktree) || !_M0FP310180672636916git__rescue__lab3src12trees__equal(head_tree, repo.index);
+}
 function _M0FP310180672636916git__rescue__lab3src11parse__uint(s) {
   if (s.length === 0) {
     return undefined;
@@ -3740,6 +4316,105 @@ function _M0FP310180672636916git__rescue__lab3src12resolve__ref(repo, ref_expr) 
       return _M0FP310180672636916git__rescue__lab3src19walk__first__parent(repo, _base_id, caret_count);
     }
   }
+  let _tmp$3;
+  if (chars.len >= 8) {
+    let _tmp$4;
+    if (0 >= chars.len) {
+      $panic();
+    }
+    if (chars.buf[0] === 72) {
+      let _tmp$5;
+      if (1 >= chars.len) {
+        $panic();
+      }
+      if (chars.buf[1] === 69) {
+        let _tmp$6;
+        if (2 >= chars.len) {
+          $panic();
+        }
+        if (chars.buf[2] === 65) {
+          let _tmp$7;
+          if (3 >= chars.len) {
+            $panic();
+          }
+          if (chars.buf[3] === 68) {
+            let _tmp$8;
+            if (4 >= chars.len) {
+              $panic();
+            }
+            if (chars.buf[4] === 64) {
+              let _tmp$9;
+              if (5 >= chars.len) {
+                $panic();
+              }
+              if (chars.buf[5] === 123) {
+                const _bind$2 = chars.len - 1 | 0;
+                if (_bind$2 < 0 || _bind$2 >= chars.len) {
+                  $panic();
+                }
+                _tmp$9 = chars.buf[_bind$2] === 125;
+              } else {
+                _tmp$9 = false;
+              }
+              _tmp$8 = _tmp$9;
+            } else {
+              _tmp$8 = false;
+            }
+            _tmp$7 = _tmp$8;
+          } else {
+            _tmp$7 = false;
+          }
+          _tmp$6 = _tmp$7;
+        } else {
+          _tmp$6 = false;
+        }
+        _tmp$5 = _tmp$6;
+      } else {
+        _tmp$5 = false;
+      }
+      _tmp$4 = _tmp$5;
+    } else {
+      _tmp$4 = false;
+    }
+    _tmp$3 = _tmp$4;
+  } else {
+    _tmp$3 = false;
+  }
+  if (_tmp$3) {
+    const num_buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    let _tmp$4 = 6;
+    while (true) {
+      const i = _tmp$4;
+      if (i < (chars.len - 1 | 0)) {
+        if (i < 0 || i >= chars.len) {
+          $panic();
+        }
+        _M0IPB13StringBuilderPB6Logger11write__char(num_buf, chars.buf[i]);
+        _tmp$4 = i + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _bind$2 = _M0FP310180672636916git__rescue__lab3src11parse__uint(num_buf.val);
+    if (_bind$2 === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind$2;
+      const _n = _Some;
+      const total = repo.reflog.len;
+      if (_n >= 0 && _n < total) {
+        const _bind$3 = repo.reflog;
+        const _bind$4 = (total - 1 | 0) - _n | 0;
+        if (_bind$4 < 0 || _bind$4 >= _bind$3.len) {
+          $panic();
+        }
+        return _bind$3.buf[_bind$4].commit_id;
+      } else {
+        return undefined;
+      }
+    }
+  }
   if (ref_expr === "HEAD") {
     return _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
   }
@@ -3784,6 +4459,9 @@ function _M0FP310180672636916git__rescue__lab3src12exec__rebase(orig_repo, repo,
       break _L;
     }
     return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：当前已有进行中的合并或 rebase。", "请先完成当前冲突处理，或使用 --abort 安全退出。", new _M0TPB5ArrayGsE([], 0));
+  }
+  if (_M0FP310180672636916git__rescue__lab3src25has__uncommitted__changes(repo)) {
+    return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：工作区或暂存区存在未提交改动，无法开始 rebase。", "请先 git commit 提交本地改动，或用 git reset --hard 清理后再执行 rebase。", new _M0TPB5ArrayGsE([], 0));
   }
   const _bind = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
   let head_cid;
@@ -4432,7 +5110,23 @@ function _M0FP310180672636916git__rescue__lab3src19suggest__subcommand(sub) {
 function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
   const tokens = _M0FP310180672636916git__rescue__lab3src8tokenize(input);
   if (tokens.len === 0) {
-    return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1935;
+    return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2169;
+  }
+  const _bind = tokens.len;
+  const _bind$2 = tokens.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const tok = _bind$2[_];
+      if (tok === "&&" || (tok === "||" || (tok === ";" || tok === "|"))) {
+        return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2170;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
   }
   if (0 >= tokens.len) {
     $panic();
@@ -4440,26 +5134,26 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
   const head = tokens.buf[0];
   if (head === "edit") {
     if (tokens.len < 3) {
-      return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1936;
+      return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2171;
     }
     if (1 >= tokens.len) {
       $panic();
     }
-    const _tmp = tokens.buf[1];
+    const _tmp$2 = tokens.buf[1];
     if (2 >= tokens.len) {
       $panic();
     }
-    return new _M0DTP310180672636916git__rescue__lab3src7Command7LabEdit(_tmp, tokens.buf[2]);
+    return new _M0DTP310180672636916git__rescue__lab3src7Command7LabEdit(_tmp$2, tokens.buf[2]);
   }
   if (head === "resolve") {
     if (tokens.len < 3) {
-      return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1937;
+      return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2172;
     }
     if (2 >= tokens.len) {
       $panic();
     }
-    const _bind = tokens.buf[2];
-    switch (_bind) {
+    const _bind$3 = tokens.buf[2];
+    switch (_bind$3) {
       case "ours": {
         if (1 >= tokens.len) {
           $panic();
@@ -4479,19 +5173,19 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
         return new _M0DTP310180672636916git__rescue__lab3src7Command10LabResolve(tokens.buf[1], 2);
       }
       default: {
-        return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1938;
+        return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2173;
       }
     }
   }
   const _p = "git";
   if (!(head === _p)) {
     if (_M0FP310180672636916git__rescue__lab3src14edit__distance(head, "git") <= 1) {
-      return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1939;
+      return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2174;
     }
     return new _M0DTP310180672636916git__rescue__lab3src7Command11Unsupported(head, "本实验室只支持 git 命令，以及用于虚拟文件操作的 edit / resolve 辅助命令。");
   }
   if (tokens.len < 2) {
-    return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1940;
+    return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2175;
   }
   if (1 >= tokens.len) {
     $panic();
@@ -4501,7 +5195,7 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
     switch (sub) {
       case "add": {
         if (tokens.len < 3) {
-          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1941;
+          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2176;
         } else {
           if (2 >= tokens.len) {
             $panic();
@@ -4514,22 +5208,22 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
         let i = 2;
         while (true) {
           if (i < tokens.len) {
-            let _tmp;
-            const _bind = i;
-            if (_bind < 0 || _bind >= tokens.len) {
+            let _tmp$2;
+            const _bind$3 = i;
+            if (_bind$3 < 0 || _bind$3 >= tokens.len) {
               $panic();
             }
-            if (tokens.buf[_bind] === "-m") {
-              _tmp = (i + 1 | 0) < tokens.len;
+            if (tokens.buf[_bind$3] === "-m") {
+              _tmp$2 = (i + 1 | 0) < tokens.len;
             } else {
-              _tmp = false;
+              _tmp$2 = false;
             }
-            if (_tmp) {
-              const _bind$2 = i + 1 | 0;
-              if (_bind$2 < 0 || _bind$2 >= tokens.len) {
+            if (_tmp$2) {
+              const _bind$4 = i + 1 | 0;
+              if (_bind$4 < 0 || _bind$4 >= tokens.len) {
                 $panic();
               }
-              msg = tokens.buf[_bind$2];
+              msg = tokens.buf[_bind$4];
               i = i + 2 | 0;
             } else {
               i = i + 1 | 0;
@@ -4539,81 +5233,170 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
             break;
           }
         }
-        const _bind = msg;
-        if (_bind === undefined) {
-          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1942;
+        const _bind$3 = msg;
+        if (_bind$3 === undefined) {
+          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2177;
         } else {
-          const _Some = _bind;
+          const _Some = _bind$3;
           const _m = _Some;
           return new _M0DTP310180672636916git__rescue__lab3src7Command9GitCommit(_m);
         }
       }
       case "branch": {
         if (tokens.len === 2) {
-          return _M0DTP310180672636916git__rescue__lab3src7Command13GitBranchList__;
+          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2178;
         } else {
-          if (tokens.len === 3) {
-            if (2 >= tokens.len) {
-              $panic();
-            }
-            return new _M0DTP310180672636916git__rescue__lab3src7Command15GitBranchCreate(tokens.buf[2], undefined);
+          let _tmp$2;
+          if (2 >= tokens.len) {
+            $panic();
+          }
+          if (tokens.buf[2] === "-a") {
+            _tmp$2 = true;
           } else {
             if (2 >= tokens.len) {
               $panic();
             }
-            const _tmp = tokens.buf[2];
-            if (3 >= tokens.len) {
+            _tmp$2 = tokens.buf[2] === "--all";
+          }
+          if (_tmp$2) {
+            return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2179;
+          } else {
+            let _tmp$3;
+            if (2 >= tokens.len) {
               $panic();
             }
-            return new _M0DTP310180672636916git__rescue__lab3src7Command15GitBranchCreate(_tmp, tokens.buf[3]);
+            if (tokens.buf[2] === "-d") {
+              _tmp$3 = true;
+            } else {
+              if (2 >= tokens.len) {
+                $panic();
+              }
+              _tmp$3 = tokens.buf[2] === "-D";
+            }
+            if (_tmp$3) {
+              if (tokens.len < 4) {
+                return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2180;
+              } else {
+                if (3 >= tokens.len) {
+                  $panic();
+                }
+                const _tmp$4 = tokens.buf[3];
+                if (2 >= tokens.len) {
+                  $panic();
+                }
+                return new _M0DTP310180672636916git__rescue__lab3src7Command15GitBranchDelete(_tmp$4, tokens.buf[2] === "-D");
+              }
+            } else {
+              if (2 >= tokens.len) {
+                $panic();
+              }
+              if (_M0MPC16string6String11has__prefix(tokens.buf[2], _M0FP310180672636916git__rescue__lab3src14parse__commandN6recordS2181)) {
+                if (2 >= tokens.len) {
+                  $panic();
+                }
+                return new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError(`不支持的分支选项 ${tokens.buf[2]}，且分支名称不能以 '-' 开头。`);
+              } else {
+                if (tokens.len === 3) {
+                  if (2 >= tokens.len) {
+                    $panic();
+                  }
+                  return new _M0DTP310180672636916git__rescue__lab3src7Command15GitBranchCreate(tokens.buf[2], undefined);
+                } else {
+                  if (2 >= tokens.len) {
+                    $panic();
+                  }
+                  const _tmp$4 = tokens.buf[2];
+                  if (3 >= tokens.len) {
+                    $panic();
+                  }
+                  return new _M0DTP310180672636916git__rescue__lab3src7Command15GitBranchCreate(_tmp$4, tokens.buf[3]);
+                }
+              }
+            }
           }
         }
       }
       case "checkout": {
         if (tokens.len < 3) {
-          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1943;
+          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2182;
         } else {
           if (2 >= tokens.len) {
             $panic();
           }
           if (tokens.buf[2] === "-b") {
             if (tokens.len < 4) {
-              return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1944;
+              return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2183;
             } else {
               if (3 >= tokens.len) {
                 $panic();
               }
-              return new _M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout(tokens.buf[3], true);
+              if (_M0MPC16string6String11has__prefix(tokens.buf[3], _M0FP310180672636916git__rescue__lab3src14parse__commandN6recordS2184)) {
+                return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2185;
+              } else {
+                if (tokens.len >= 5) {
+                  if (3 >= tokens.len) {
+                    $panic();
+                  }
+                  const _tmp$2 = tokens.buf[3];
+                  if (4 >= tokens.len) {
+                    $panic();
+                  }
+                  return new _M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout(_tmp$2, true, tokens.buf[4]);
+                } else {
+                  if (3 >= tokens.len) {
+                    $panic();
+                  }
+                  return new _M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout(tokens.buf[3], true, undefined);
+                }
+              }
             }
           } else {
             if (2 >= tokens.len) {
               $panic();
             }
-            return new _M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout(tokens.buf[2], false);
+            return new _M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout(tokens.buf[2], false, undefined);
           }
         }
       }
       case "switch": {
         if (tokens.len < 3) {
-          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1945;
+          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2186;
         } else {
           if (2 >= tokens.len) {
             $panic();
           }
           if (tokens.buf[2] === "-c") {
             if (tokens.len < 4) {
-              return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1946;
+              return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2187;
             } else {
               if (3 >= tokens.len) {
                 $panic();
               }
-              return new _M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout(tokens.buf[3], true);
+              if (_M0MPC16string6String11has__prefix(tokens.buf[3], _M0FP310180672636916git__rescue__lab3src14parse__commandN6recordS2188)) {
+                return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2189;
+              } else {
+                if (tokens.len >= 5) {
+                  if (3 >= tokens.len) {
+                    $panic();
+                  }
+                  const _tmp$2 = tokens.buf[3];
+                  if (4 >= tokens.len) {
+                    $panic();
+                  }
+                  return new _M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout(_tmp$2, true, tokens.buf[4]);
+                } else {
+                  if (3 >= tokens.len) {
+                    $panic();
+                  }
+                  return new _M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout(tokens.buf[3], true, undefined);
+                }
+              }
             }
           } else {
             if (2 >= tokens.len) {
               $panic();
             }
-            return new _M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout(tokens.buf[2], false);
+            return new _M0DTP310180672636916git__rescue__lab3src7Command11GitCheckout(tokens.buf[2], false, undefined);
           }
         }
       }
@@ -4623,12 +5406,12 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
         let i$2 = 2;
         while (true) {
           if (i$2 < tokens.len) {
-            const _bind$2 = i$2;
-            if (_bind$2 < 0 || _bind$2 >= tokens.len) {
+            const _bind$4 = i$2;
+            if (_bind$4 < 0 || _bind$4 >= tokens.len) {
               $panic();
             }
-            const _bind$3 = tokens.buf[_bind$2];
-            switch (_bind$3) {
+            const _bind$5 = tokens.buf[_bind$4];
+            switch (_bind$5) {
               case "--soft": {
                 mode = 0;
                 break;
@@ -4642,7 +5425,7 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
                 break;
               }
               default: {
-                target = _bind$3;
+                target = _bind$5;
               }
             }
             i$2 = i$2 + 1 | 0;
@@ -4655,7 +5438,7 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
       }
       case "merge": {
         if (tokens.len < 3) {
-          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1947;
+          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2190;
         } else {
           if (2 >= tokens.len) {
             $panic();
@@ -4672,7 +5455,7 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
       }
       case "rebase": {
         if (tokens.len < 3) {
-          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1948;
+          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2191;
         } else {
           if (2 >= tokens.len) {
             $panic();
@@ -4686,20 +5469,20 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
             if (tokens.buf[2] === "--continue") {
               return _M0DTP310180672636916git__rescue__lab3src7Command17GitRebaseContinue__;
             } else {
-              let _tmp;
+              let _tmp$2;
               if (2 >= tokens.len) {
                 $panic();
               }
               if (tokens.buf[2] === "-i") {
-                _tmp = true;
+                _tmp$2 = true;
               } else {
                 if (2 >= tokens.len) {
                   $panic();
                 }
-                _tmp = tokens.buf[2] === "--interactive";
+                _tmp$2 = tokens.buf[2] === "--interactive";
               }
-              if (_tmp) {
-                return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1949;
+              if (_tmp$2) {
+                return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2192;
               } else {
                 if (2 >= tokens.len) {
                   $panic();
@@ -4712,7 +5495,7 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
       }
       case "cherry-pick": {
         if (tokens.len < 3) {
-          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1950;
+          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2193;
         } else {
           if (2 >= tokens.len) {
             $panic();
@@ -4722,7 +5505,7 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
       }
       case "revert": {
         if (tokens.len < 3) {
-          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS1951;
+          return _M0FP310180672636916git__rescue__lab3src14parse__commandN6constrS2194;
         } else {
           if (2 >= tokens.len) {
             $panic();
@@ -4734,7 +5517,24 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
         return _M0DTP310180672636916git__rescue__lab3src7Command9GitStatus__;
       }
       case "log": {
-        return _M0DTP310180672636916git__rescue__lab3src7Command6GitLog__;
+        let all = false;
+        let _tmp$2 = 2;
+        while (true) {
+          const i$3 = _tmp$2;
+          if (i$3 < tokens.len) {
+            if (i$3 < 0 || i$3 >= tokens.len) {
+              $panic();
+            }
+            if (tokens.buf[i$3] === "--all") {
+              all = true;
+            }
+            _tmp$2 = i$3 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        return new _M0DTP310180672636916git__rescue__lab3src7Command6GitLog(all);
       }
       case "reflog": {
         return _M0DTP310180672636916git__rescue__lab3src7Command9GitReflog__;
@@ -4744,26 +5544,26 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
       }
       case "push": {
         let force = false;
-        let _tmp = 2;
+        let _tmp$3 = 2;
         while (true) {
-          const i$3 = _tmp;
+          const i$3 = _tmp$3;
           if (i$3 < tokens.len) {
-            let _tmp$2;
+            let _tmp$4;
             if (i$3 < 0 || i$3 >= tokens.len) {
               $panic();
             }
             if (tokens.buf[i$3] === "-f") {
-              _tmp$2 = true;
+              _tmp$4 = true;
             } else {
               if (i$3 < 0 || i$3 >= tokens.len) {
                 $panic();
               }
-              _tmp$2 = tokens.buf[i$3] === "--force";
+              _tmp$4 = tokens.buf[i$3] === "--force";
             }
-            if (_tmp$2) {
+            if (_tmp$4) {
               force = true;
             }
-            _tmp = i$3 + 1 | 0;
+            _tmp$3 = i$3 + 1 | 0;
             continue;
           } else {
             break;
@@ -4784,11 +5584,11 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
         break _L;
       }
       default: {
-        const _bind$2 = _M0FP310180672636916git__rescue__lab3src19suggest__subcommand(sub);
-        if (_bind$2 === undefined) {
+        const _bind$4 = _M0FP310180672636916git__rescue__lab3src19suggest__subcommand(sub);
+        if (_bind$4 === undefined) {
           return new _M0DTP310180672636916git__rescue__lab3src7Command11Unsupported(`git ${sub}`, `本实验室不支持命令 git ${sub}。`);
         } else {
-          const _Some = _bind$2;
+          const _Some = _bind$4;
           const _cand = _Some;
           return new _M0DTP310180672636916git__rescue__lab3src7Command10ParseError(`未识别的命令 git ${sub}，你是不是想输入 git ${_cand}？`);
         }
@@ -4800,7 +5600,7 @@ function _M0FP310180672636916git__rescue__lab3src14parse__command(input) {
 function _M0FP310180672636916git__rescue__lab3src17collect__warnings(repo, cmd) {
   const warnings = new _M0TPB5ArrayGsE([], 0);
   switch (cmd.$tag) {
-    case 5: {
+    case 6: {
       const _GitReset = cmd;
       const _x = _GitReset._0;
       if (_x === 2) {
@@ -4808,7 +5608,7 @@ function _M0FP310180672636916git__rescue__lab3src17collect__warnings(repo, cmd) 
       }
       break;
     }
-    case 17: {
+    case 18: {
       const _GitPush = cmd;
       const _x$2 = _GitPush._0;
       if (_x$2 === true) {
@@ -4816,7 +5616,7 @@ function _M0FP310180672636916git__rescue__lab3src17collect__warnings(repo, cmd) 
       }
       break;
     }
-    case 8: {
+    case 9: {
       _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(warnings, "提示：rebase 会生成新的提交编号并改写当前分支历史，请勿对已推送给队友的公共分支执行 rebase。");
       break;
     }
@@ -4859,15 +5659,223 @@ function _M0FP310180672636916git__rescue__lab3src21pick__resolved__lines(cf, cho
     }
   }
 }
+function _M0FP310180672636916git__rescue__lab3src22has__conflict__markers(lines) {
+  const _bind = lines.len;
+  const _bind$2 = lines.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const line = _bind$2[_];
+      if (_M0MPC16string6String8contains(line, _M0FP310180672636916git__rescue__lab3src22has__conflict__markersN6recordS2246) || (line === "=======" || _M0MPC16string6String8contains(line, _M0FP310180672636916git__rescue__lab3src22has__conflict__markersN6recordS2247))) {
+        return true;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return false;
+}
+function _M0FP310180672636916git__rescue__lab3src33mark__conflict__resolved__on__add(repo, path, lines, events) {
+  if (_M0FP310180672636916git__rescue__lab3src22has__conflict__markers(lines)) {
+    return undefined;
+  }
+  const _bind = repo.merging;
+  if (_bind === undefined) {
+  } else {
+    const _Some = _bind;
+    const _m = _Some;
+    const _bind$2 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src12ConflictFileE(_m.conflicts, path);
+    if (_bind$2 === undefined) {
+    } else {
+      const _Some$2 = _bind$2;
+      const _cf = _Some$2;
+      if (!_cf.resolved) {
+        _M0MPB3Map3setGsRP310180672636916git__rescue__lab3src12ConflictFileE(_m.conflicts, path, new _M0TP310180672636916git__rescue__lab3src12ConflictFile(_cf.path, _cf.ours, _cf.theirs, true));
+        _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent16ConflictResolved(path));
+      }
+    }
+  }
+  const _bind$2 = repo.rebasing;
+  if (_bind$2 === undefined) {
+    return;
+  } else {
+    const _Some = _bind$2;
+    const _rb = _Some;
+    const _bind$3 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src12ConflictFileE(_rb.conflicts, path);
+    if (_bind$3 === undefined) {
+      return;
+    } else {
+      const _Some$2 = _bind$3;
+      const _cf = _Some$2;
+      if (!_cf.resolved) {
+        _M0MPB3Map3setGsRP310180672636916git__rescue__lab3src12ConflictFileE(_rb.conflicts, path, new _M0TP310180672636916git__rescue__lab3src12ConflictFile(_cf.path, _cf.ours, _cf.theirs, true));
+        _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent16ConflictResolved(path));
+        return;
+      } else {
+        return;
+      }
+    }
+  }
+}
+function _M0FP310180672636916git__rescue__lab3src22find__dirty__overwrite(repo, target_tree) {
+  const head_tree = _M0FP310180672636916git__rescue__lab3src19current__head__tree(repo);
+  const _bind = [];
+  const checked = _M0MPB3Map3MapGsbE(new _M0TPB9ArrayViewGUsbEE(_bind, 0, 0), undefined);
+  const _it = _M0MPB3Map5iter2GssE(repo.worktree);
+  while (true) {
+    const _bind$2 = _M0MPB5Iter24nextGssE(_it);
+    if (_bind$2 === undefined) {
+      break;
+    } else {
+      const _Some = _bind$2;
+      const _x = _Some;
+      const _k = _x._0;
+      _M0MPB3Map3setGsbE(checked, _k, true);
+      continue;
+    }
+  }
+  const _it$2 = _M0MPB3Map5iter2GssE(repo.index);
+  while (true) {
+    const _bind$2 = _M0MPB5Iter24nextGssE(_it$2);
+    if (_bind$2 === undefined) {
+      break;
+    } else {
+      const _Some = _bind$2;
+      const _x = _Some;
+      const _k = _x._0;
+      _M0MPB3Map3setGsbE(checked, _k, true);
+      continue;
+    }
+  }
+  const _it$3 = _M0MPB3Map5iter2GssE(head_tree);
+  while (true) {
+    const _bind$2 = _M0MPB5Iter24nextGssE(_it$3);
+    if (_bind$2 === undefined) {
+      break;
+    } else {
+      const _Some = _bind$2;
+      const _x = _Some;
+      const _k = _x._0;
+      _M0MPB3Map3setGsbE(checked, _k, true);
+      continue;
+    }
+  }
+  const _it$4 = _M0MPB3Map5iter2GsbE(checked);
+  while (true) {
+    const _bind$2 = _M0MPB5Iter24nextGsbE(_it$4);
+    if (_bind$2 === undefined) {
+      break;
+    } else {
+      const _Some = _bind$2;
+      const _x = _Some;
+      const _k = _x._0;
+      const h = _M0MPB3Map3getGsRPB5ArrayGsEE(head_tree, _k);
+      const w = _M0MPB3Map3getGsRPB5ArrayGsEE(repo.worktree, _k);
+      const ix = _M0MPB3Map3getGsRPB5ArrayGsEE(repo.index, _k);
+      const is_dirty = _M0IP016_24default__implPB2Eq10not__equalGORPB5ArrayGsEE(w, h) || _M0IP016_24default__implPB2Eq10not__equalGORPB5ArrayGsEE(ix, h);
+      if (is_dirty && _M0IP016_24default__implPB2Eq10not__equalGORPB5ArrayGsEE(_M0MPB3Map3getGsRPB5ArrayGsEE(target_tree, _k), h)) {
+        return _k;
+      }
+      continue;
+    }
+  }
+  return undefined;
+}
+function _M0FP310180672636916git__rescue__lab3src33checkout__tree__preserving__dirty(repo, head_tree, target_tree) {
+  const _bind = [];
+  const dirty_wt = _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind, 0, 0), undefined);
+  const _bind$2 = [];
+  const dirty_idx = _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$2, 0, 0), undefined);
+  const _bind$3 = [];
+  const dirty_wt_keys = _M0MPB3Map3MapGsbE(new _M0TPB9ArrayViewGUsbEE(_bind$3, 0, 0), undefined);
+  const _bind$4 = [];
+  const dirty_idx_keys = _M0MPB3Map3MapGsbE(new _M0TPB9ArrayViewGUsbEE(_bind$4, 0, 0), undefined);
+  const _it = _M0MPB3Map5iter2GssE(repo.worktree);
+  while (true) {
+    const _bind$5 = _M0MPB5Iter24nextGssE(_it);
+    if (_bind$5 === undefined) {
+      break;
+    } else {
+      const _Some = _bind$5;
+      const _x = _Some;
+      const _k = _x._0;
+      const _v = _x._1;
+      if (_M0IP016_24default__implPB2Eq10not__equalGORPB5ArrayGsEE(_v, _M0MPB3Map3getGsRPB5ArrayGsEE(head_tree, _k))) {
+        _M0MPB3Map3setGsRPB5ArrayGsEE(dirty_wt, _k, _M0FP310180672636916git__rescue__lab3src12clone__lines(_v));
+        _M0MPB3Map3setGsbE(dirty_wt_keys, _k, true);
+      }
+      continue;
+    }
+  }
+  const _it$2 = _M0MPB3Map5iter2GssE(repo.index);
+  while (true) {
+    const _bind$5 = _M0MPB5Iter24nextGssE(_it$2);
+    if (_bind$5 === undefined) {
+      break;
+    } else {
+      const _Some = _bind$5;
+      const _x = _Some;
+      const _k = _x._0;
+      const _v = _x._1;
+      if (_M0IP016_24default__implPB2Eq10not__equalGORPB5ArrayGsEE(_v, _M0MPB3Map3getGsRPB5ArrayGsEE(head_tree, _k))) {
+        _M0MPB3Map3setGsRPB5ArrayGsEE(dirty_idx, _k, _M0FP310180672636916git__rescue__lab3src12clone__lines(_v));
+        _M0MPB3Map3setGsbE(dirty_idx_keys, _k, true);
+      }
+      continue;
+    }
+  }
+  _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(repo, target_tree);
+  const _it$3 = _M0MPB3Map5iter2GsbE(dirty_wt_keys);
+  while (true) {
+    const _bind$5 = _M0MPB5Iter24nextGsbE(_it$3);
+    if (_bind$5 === undefined) {
+      break;
+    } else {
+      const _Some = _bind$5;
+      const _x = _Some;
+      const _k = _x._0;
+      const _bind$6 = _M0MPB3Map3getGsRPB5ArrayGsEE(dirty_wt, _k);
+      if (_bind$6 === undefined) {
+      } else {
+        const _Some$2 = _bind$6;
+        const _v = _Some$2;
+        _M0MPB3Map3setGsRPB5ArrayGsEE(repo.worktree, _k, _M0FP310180672636916git__rescue__lab3src12clone__lines(_v));
+      }
+      continue;
+    }
+  }
+  const _it$4 = _M0MPB3Map5iter2GsbE(dirty_idx_keys);
+  while (true) {
+    const _bind$5 = _M0MPB5Iter24nextGsbE(_it$4);
+    if (_bind$5 === undefined) {
+      return;
+    } else {
+      const _Some = _bind$5;
+      const _x = _Some;
+      const _k = _x._0;
+      const _bind$6 = _M0MPB3Map3getGsRPB5ArrayGsEE(dirty_idx, _k);
+      if (_bind$6 === undefined) {
+      } else {
+        const _Some$2 = _bind$6;
+        const _v = _Some$2;
+        _M0MPB3Map3setGsRPB5ArrayGsEE(repo.index, _k, _M0FP310180672636916git__rescue__lab3src12clone__lines(_v));
+      }
+      continue;
+    }
+  }
+}
 function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_text) {
   const cmd = _M0FP310180672636916git__rescue__lab3src14parse__command(command_text);
   switch (cmd.$tag) {
-    case 21: {
+    case 22: {
       const _ParseError = cmd;
       const _msg = _ParseError._0;
       return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `语法提示：${_msg}`, "命令未执行，仓库状态没有变化。", new _M0TPB5ArrayGsE([], 0));
     }
-    case 20: {
+    case 21: {
       const _Unsupported = cmd;
       const _name = _Unsupported._0;
       const _reason = _Unsupported._1;
@@ -4879,14 +5887,14 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
   const events = new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src10TraceEventE([], 0);
   _L: {
     switch (cmd.$tag) {
-      case 18: {
+      case 19: {
         const _LabEdit = cmd;
         const _path = _LabEdit._0;
         const _content = _LabEdit._1;
         _M0MPB3Map3setGsRPB5ArrayGsEE(repo.worktree, _path, new _M0TPB5ArrayGsE([_content], 1));
         return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `已修改工作区文件 ${_path}。`, `工作区文件 ${_path} 的内容已更新，但尚未加入暂存区（可运行 git status 查看或 git add 暂存）。`, warnings, events);
       }
-      case 19: {
+      case 20: {
         const _LabResolve = cmd;
         const _path$2 = _LabResolve._0;
         const _choice = _LabResolve._1;
@@ -4941,10 +5949,11 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
               const _k = _x._0;
               const _v = _x._1;
               _M0MPB3Map3setGsRPB5ArrayGsEE(repo.index, _k, _M0FP310180672636916git__rescue__lab3src12clone__lines(_v));
+              _M0FP310180672636916git__rescue__lab3src33mark__conflict__resolved__on__add(repo, _k, _v, events);
               continue;
             }
           }
-          return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, "已将工作区所有文件加入暂存区。", "暂存区（index）已同步当前工作区的全部快照，现在可以用 git commit 或 git rebase --continue。", warnings, events);
+          return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, "已将工作区所有文件加入暂存区。", "暂存区（index）已同步当前工作区的全部快照（无冲突标记的冲突文件已自动标记为已解决），现在可以用 git commit 或 git rebase --continue。", warnings, events);
         } else {
           const _bind$3 = _M0MPB3Map3getGsRPB5ArrayGsEE(repo.worktree, _target);
           if (_bind$3 === undefined) {
@@ -4953,6 +5962,7 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
             const _Some = _bind$3;
             const _lines = _Some;
             _M0MPB3Map3setGsRPB5ArrayGsEE(repo.index, _target, _M0FP310180672636916git__rescue__lab3src12clone__lines(_lines));
+            _M0FP310180672636916git__rescue__lab3src33mark__conflict__resolved__on__add(repo, _target, _lines, events);
             return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `已暂存文件 ${_target}。`, `文件 ${_target} 的最新内容已写入暂存区，下次提交或继续 rebase 会包含本次修改。`, warnings, events);
           }
         }
@@ -4987,6 +5997,21 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
         } else {
           const _Some = _bind$4;
           const _m = _Some;
+          const _it = _M0MPB3Map5iter2GssE(_m.conflicts);
+          while (true) {
+            const _bind$5 = _M0MPB5Iter24nextGssE(_it);
+            if (_bind$5 === undefined) {
+              break;
+            } else {
+              const _Some$2 = _bind$5;
+              const _x = _Some$2;
+              const _path$3 = _x._0;
+              if (_M0IP016_24default__implPB2Eq10not__equalGORPB5ArrayGsEE(_M0MPB3Map3getGsRPB5ArrayGsEE(repo.index, _path$3), _M0MPB3Map3getGsRPB5ArrayGsEE(repo.worktree, _path$3))) {
+                return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：冲突文件 ${_path$3} 尚未加入暂存区，无法完成合并提交。`, `resolve 只修改了工作区，请先执行 git add ${_path$3}（或 git add .）将其加入暂存区，再运行 git commit。`, new _M0TPB5ArrayGsE([], 0));
+              }
+              continue;
+            }
+          }
           _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(parents, _m.merge_head);
           is_merge_commit = true;
           repo.merging = undefined;
@@ -5022,6 +6047,8 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
         return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `[${new_id}] ${_msg$2}`, expl, warnings, events);
       }
       case 2: {
+        const _GitBranchList = cmd;
+        const _include_all = _GitBranchList._0;
         const buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
         const _it = _M0MPB3Map5iter2GssE(repo.branches);
         while (true) {
@@ -5047,49 +6074,107 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
             continue;
           }
         }
-        return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, buf.val, "列出了当前仓库的所有本地分支及其指向的提交（带 * 号的是当前所在分支）。", warnings, events);
+        if (_include_all) {
+          const _bind$6 = repo.remote;
+          if (_bind$6 === undefined) {
+          } else {
+            const _Some = _bind$6;
+            const _r = _Some;
+            const _it$2 = _M0MPB3Map5iter2GssE(_r.tracking_branches);
+            while (true) {
+              const _bind$7 = _M0MPB5Iter24nextGssE(_it$2);
+              if (_bind$7 === undefined) {
+                break;
+              } else {
+                const _Some$2 = _bind$7;
+                const _x = _Some$2;
+                const _tb = _x._0;
+                const _tcid = _x._1;
+                const _p = `  remotes/${_tb} -> ${_tcid}\n`;
+                buf.val = `${buf.val}${_p}`;
+                continue;
+              }
+            }
+          }
+        }
+        return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, buf.val, _include_all ? "列出了当前仓库的全部本地分支与远程追踪分支（带 * 号的是当前所在分支）。" : "列出了当前仓库的所有本地分支及其指向的提交（带 * 号的是当前所在分支）。", warnings, events);
+      }
+      case 4: {
+        const _GitBranchDelete = cmd;
+        const _name$2 = _GitBranchDelete._0;
+        const _force = _GitBranchDelete._1;
+        const _bind$6 = repo.head;
+        if (_bind$6.$tag === 0) {
+          const _Attached = _bind$6;
+          const _hb = _Attached._0;
+          if (_hb === _name$2) {
+            return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：不能删除当前所在的分支 ${_name$2}。`, `请先使用 git checkout 切换到其他分支，再删除 ${_name$2}。`, new _M0TPB5ArrayGsE([], 0));
+          }
+        }
+        const _bind$7 = _M0MPB3Map3getGssE(repo.branches, _name$2);
+        let target_cid;
+        if (_bind$7 === undefined) {
+          return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：找不到要删除的分支 ${_name$2}。`, "请先运行 git branch 查看存在的本地分支名。", new _M0TPB5ArrayGsE([], 0));
+        } else {
+          const _Some = _bind$7;
+          target_cid = _Some;
+        }
+        if (!_force) {
+          const _bind$8 = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
+          if (_bind$8 === undefined) {
+          } else {
+            const _Some = _bind$8;
+            const _hcid = _Some;
+            if (!_M0FP310180672636916git__rescue__lab3src12is__ancestor(repo, target_cid, _hcid)) {
+              return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：分支 ${_name$2} 尚未完全合并到当前 HEAD，安全删除被拒绝。`, `若确认要强制删除该分支指针，请使用 git branch -D ${_name$2}（提交对象仍会留在仓库中）。`, new _M0TPB5ArrayGsE([], 0));
+            }
+          }
+        }
+        _M0MPB3Map6removeGssE(repo.branches, _name$2);
+        return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `已删除分支 ${_name$2}（原指向 ${target_cid}）。`, `已移除分支指针 ${_name$2}；其原本指向的提交 ${target_cid} 仍保留在仓库对象中，必要时可通过 reflog 找回。`, warnings, events);
       }
       case 3: {
         const _GitBranchCreate = cmd;
-        const _name$2 = _GitBranchCreate._0;
+        const _name$3 = _GitBranchCreate._0;
         const _start_opt = _GitBranchCreate._1;
-        if (_M0MPB3Map8containsGssE(repo.branches, _name$2)) {
-          return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：分支 ${_name$2} 已经存在。`, "分支名不能重复，请换一个名称或直接切换到该分支。", new _M0TPB5ArrayGsE([], 0));
+        if (_M0MPB3Map8containsGssE(repo.branches, _name$3)) {
+          return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：分支 ${_name$3} 已经存在。`, "分支名不能重复，请换一个名称或直接切换到该分支。", new _M0TPB5ArrayGsE([], 0));
         }
-        let target_cid;
+        let target_cid$2;
         if (_start_opt === undefined) {
-          const _bind$6 = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
-          if (_bind$6 === undefined) {
+          const _bind$8 = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
+          if (_bind$8 === undefined) {
             return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：HEAD 无效。", "仓库状态异常。", new _M0TPB5ArrayGsE([], 0));
           } else {
-            const _Some = _bind$6;
-            target_cid = _Some;
+            const _Some = _bind$8;
+            target_cid$2 = _Some;
           }
         } else {
           const _Some = _start_opt;
           const _expr = _Some;
-          const _bind$6 = _M0FP310180672636916git__rescue__lab3src12resolve__ref(repo, _expr);
-          if (_bind$6 === undefined) {
+          const _bind$8 = _M0FP310180672636916git__rescue__lab3src12resolve__ref(repo, _expr);
+          if (_bind$8 === undefined) {
             return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：无法解析起点引用 ${_expr}。`, "请检查提交编号或分支名是否正确。", new _M0TPB5ArrayGsE([], 0));
           } else {
-            const _Some$2 = _bind$6;
-            target_cid = _Some$2;
+            const _Some$2 = _bind$8;
+            target_cid$2 = _Some$2;
           }
         }
-        _M0MPB3Map3setGssE(repo.branches, _name$2, target_cid);
-        _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent13BranchCreated(_name$2, target_cid));
-        return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `已创建分支 ${_name$2}，指向 ${target_cid}。`, `新建了一个名为 ${_name$2} 的指针指向提交 ${target_cid}。注意：HEAD 位置没有切换，你仍在原来的位置。`, warnings, events);
+        _M0MPB3Map3setGssE(repo.branches, _name$3, target_cid$2);
+        _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent13BranchCreated(_name$3, target_cid$2));
+        return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `已创建分支 ${_name$3}，指向 ${target_cid$2}。`, `新建了一个名为 ${_name$3} 的指针指向提交 ${target_cid$2}。注意：HEAD 位置没有切换，你仍在原来的位置。`, warnings, events);
       }
-      case 4: {
+      case 5: {
         const _GitCheckout = cmd;
         const _target$2 = _GitCheckout._0;
         const _create_new = _GitCheckout._1;
+        const _start_opt$2 = _GitCheckout._2;
         _L$2: {
           _L$3: {
-            const _bind$6 = repo.merging;
-            if (_bind$6 === undefined) {
-              const _bind$7 = repo.rebasing;
-              if (_bind$7 === undefined) {
+            const _bind$8 = repo.merging;
+            if (_bind$8 === undefined) {
+              const _bind$9 = repo.rebasing;
+              if (_bind$9 === undefined) {
               } else {
                 break _L$3;
               }
@@ -5100,99 +6185,147 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
           }
           return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：当前处于合并或 rebase 进行中，不能切换分支。", "请先完成冲突解决，或执行 --abort 回滚后再切换。", new _M0TPB5ArrayGsE([], 0));
         }
+        const head_tree = _M0FP310180672636916git__rescue__lab3src19current__head__tree(repo);
         if (_create_new) {
           if (_M0MPB3Map8containsGssE(repo.branches, _target$2)) {
             return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：分支 ${_target$2} 已存在。`, "如需切换到已有分支，请去掉 -b / -c 参数。", new _M0TPB5ArrayGsE([], 0));
           }
-          const _bind$6 = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
           let cid;
-          if (_bind$6 === undefined) {
-            return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：HEAD 无效。", "仓库状态异常。", new _M0TPB5ArrayGsE([], 0));
+          if (_start_opt$2 === undefined) {
+            const _bind$8 = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
+            if (_bind$8 === undefined) {
+              return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：HEAD 无效。", "仓库状态异常。", new _M0TPB5ArrayGsE([], 0));
+            } else {
+              const _Some = _bind$8;
+              cid = _Some;
+            }
           } else {
-            const _Some = _bind$6;
-            cid = _Some;
+            const _Some = _start_opt$2;
+            const _expr = _Some;
+            const _bind$8 = _M0FP310180672636916git__rescue__lab3src12resolve__ref(repo, _expr);
+            if (_bind$8 === undefined) {
+              return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：无法解析起点引用 ${_expr}。`, "请检查提交编号、分支名或 HEAD@{n} 是否正确。", new _M0TPB5ArrayGsE([], 0));
+            } else {
+              const _Some$2 = _bind$8;
+              cid = _Some$2;
+            }
+          }
+          const _bind$8 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, cid);
+          if (_bind$8 === undefined) {
+          } else {
+            const _Some = _bind$8;
+            const _tc = _Some;
+            const _bind$9 = _M0FP310180672636916git__rescue__lab3src22find__dirty__overwrite(repo, _tc.tree);
+            if (_bind$9 === undefined) {
+            } else {
+              const _Some$2 = _bind$9;
+              const _conflict_file = _Some$2;
+              return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：本地未提交的改动（${_conflict_file}）将被切换到 ${cid} 覆盖。`, "请先 git commit 提交本地改动，或用 git reset --hard 放弃改动后再切换。", new _M0TPB5ArrayGsE([], 0));
+            }
+            if (_M0IP016_24default__implPB2Eq10not__equalGOsE(_M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo), cid)) {
+              _M0FP310180672636916git__rescue__lab3src33checkout__tree__preserving__dirty(repo, head_tree, _tc.tree);
+            }
           }
           _M0MPB3Map3setGssE(repo.branches, _target$2, cid);
           repo.head = new _M0DTP310180672636916git__rescue__lab3src4Head8Attached(_target$2);
           _M0FP310180672636916git__rescue__lab3src12push__reflog(repo, cid, `checkout: moving to ${_target$2}`);
           _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent13BranchCreated(_target$2, cid));
           _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11HeadChanged(_target$2));
-          return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `已创建并切换到新分支 ${_target$2}（指向 ${cid}）。`, `新建分支 ${_target$2} 指向当前提交 ${cid}，并把 HEAD 附着到该分支上。`, warnings, events);
+          return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `已创建并切换到新分支 ${_target$2}（指向 ${cid}）。`, `新建分支 ${_target$2} 指向提交 ${cid}，并把 HEAD 附着到该分支上。`, warnings, events);
         }
-        const _bind$6 = _M0MPB3Map3getGssE(repo.branches, _target$2);
-        if (_bind$6 === undefined) {
+        const _bind$8 = _M0MPB3Map3getGssE(repo.branches, _target$2);
+        if (_bind$8 === undefined) {
         } else {
-          const _Some = _bind$6;
+          const _Some = _bind$8;
           const _cid = _Some;
-          repo.head = new _M0DTP310180672636916git__rescue__lab3src4Head8Attached(_target$2);
-          const _bind$7 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _cid);
-          if (_bind$7 === undefined) {
+          const _bind$9 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _cid);
+          if (_bind$9 === undefined) {
           } else {
-            const _Some$2 = _bind$7;
+            const _Some$2 = _bind$9;
             const _c = _Some$2;
-            _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(repo, _c.tree);
+            const _bind$10 = _M0FP310180672636916git__rescue__lab3src22find__dirty__overwrite(repo, _c.tree);
+            if (_bind$10 === undefined) {
+            } else {
+              const _Some$3 = _bind$10;
+              const _conflict_file = _Some$3;
+              return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：本地未提交的改动（${_conflict_file}）将被切换分支覆盖。`, "请先 git commit 提交改动，或用 git reset --hard 放弃修改后再切换。", new _M0TPB5ArrayGsE([], 0));
+            }
+            _M0FP310180672636916git__rescue__lab3src33checkout__tree__preserving__dirty(repo, head_tree, _c.tree);
           }
+          repo.head = new _M0DTP310180672636916git__rescue__lab3src4Head8Attached(_target$2);
           _M0FP310180672636916git__rescue__lab3src12push__reflog(repo, _cid, `checkout: moving to ${_target$2}`);
           _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11HeadChanged(_target$2));
           return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `已切换到分支 ${_target$2}（${_cid}）。`, `HEAD 已指向分支 ${_target$2}，暂存区和工作区已同步为提交 ${_cid} 的文件快照。`, warnings, events);
         }
-        const _bind$7 = _M0FP310180672636916git__rescue__lab3src12resolve__ref(repo, _target$2);
-        if (_bind$7 === undefined) {
+        const _bind$9 = _M0FP310180672636916git__rescue__lab3src12resolve__ref(repo, _target$2);
+        if (_bind$9 === undefined) {
           return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：找不到分支或提交 ${_target$2}。`, "请运行 git branch 或 git log 确认目标名称。", new _M0TPB5ArrayGsE([], 0));
         } else {
-          const _Some = _bind$7;
+          const _Some = _bind$9;
           const _cid = _Some;
-          repo.head = new _M0DTP310180672636916git__rescue__lab3src4Head8Detached(_cid);
-          const _bind$8 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _cid);
-          if (_bind$8 === undefined) {
+          const _bind$10 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _cid);
+          if (_bind$10 === undefined) {
           } else {
-            const _Some$2 = _bind$8;
+            const _Some$2 = _bind$10;
             const _c = _Some$2;
-            _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(repo, _c.tree);
+            const _bind$11 = _M0FP310180672636916git__rescue__lab3src22find__dirty__overwrite(repo, _c.tree);
+            if (_bind$11 === undefined) {
+            } else {
+              const _Some$3 = _bind$11;
+              const _conflict_file = _Some$3;
+              return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：本地未提交的改动（${_conflict_file}）将被切换覆盖。`, "请先 git commit 提交改动，或用 git reset --hard 放弃修改后再切换。", new _M0TPB5ArrayGsE([], 0));
+            }
+            _M0FP310180672636916git__rescue__lab3src33checkout__tree__preserving__dirty(repo, head_tree, _c.tree);
           }
+          repo.head = new _M0DTP310180672636916git__rescue__lab3src4Head8Detached(_cid);
           _M0FP310180672636916git__rescue__lab3src12push__reflog(repo, _cid, `checkout: moving to ${_cid}`);
           _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11HeadChanged(_cid));
           _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(warnings, "提示：你已进入 detached HEAD（游离状态）。在这里产生的新提交不会被任何分支记录。");
           return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `HEAD 已游离到提交 ${_cid}。`, `HEAD 直接指向了提交 ${_cid} 而非某个分支。查看代码很安全，但如果要在此处修改提交，记得先建分支。`, warnings, events);
         }
       }
-      case 5: {
+      case 6: {
         const _GitReset = cmd;
         const _mode = _GitReset._0;
         const _target_expr = _GitReset._1;
-        const _bind$8 = _M0FP310180672636916git__rescue__lab3src12resolve__ref(repo, _target_expr);
-        let target_cid$2;
-        if (_bind$8 === undefined) {
+        const _bind$10 = repo.rebasing;
+        if (_bind$10 === undefined) {
+        } else {
+          return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：当前处于 rebase 暂停冲突状态，不能直接执行 git reset。", "请先运行 git rebase --abort 安全退回变基前的状态，或解决冲突后执行 git rebase --continue。", new _M0TPB5ArrayGsE([], 0));
+        }
+        const _bind$11 = _M0FP310180672636916git__rescue__lab3src12resolve__ref(repo, _target_expr);
+        let target_cid$3;
+        if (_bind$11 === undefined) {
           return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：无法解析目标引用 ${_target_expr}。`, "请检查提交编号、分支名或 HEAD~n 写法是否正确。", new _M0TPB5ArrayGsE([], 0));
         } else {
-          const _Some = _bind$8;
-          target_cid$2 = _Some;
+          const _Some = _bind$11;
+          target_cid$3 = _Some;
         }
-        const _bind$9 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, target_cid$2);
+        const _bind$12 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, target_cid$3);
         let target_commit;
-        if (_bind$9 === undefined) {
+        if (_bind$12 === undefined) {
           return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：目标提交不存在。", "引用指向无效。", new _M0TPB5ArrayGsE([], 0));
         } else {
-          const _Some = _bind$9;
+          const _Some = _bind$12;
           target_commit = _Some;
         }
-        const _bind$10 = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
+        const _bind$13 = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
         let old_cid;
-        if (_bind$10 === undefined) {
+        if (_bind$13 === undefined) {
           old_cid = "";
         } else {
-          const _Some = _bind$10;
+          const _Some = _bind$13;
           old_cid = _Some;
         }
-        const _bind$11 = repo.head;
-        if (_bind$11.$tag === 0) {
-          const _Attached = _bind$11;
+        const _bind$14 = repo.head;
+        if (_bind$14.$tag === 0) {
+          const _Attached = _bind$14;
           const _b = _Attached._0;
-          _M0MPB3Map3setGssE(repo.branches, _b, target_cid$2);
-          _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11BranchMoved(_b, old_cid, target_cid$2));
+          _M0MPB3Map3setGssE(repo.branches, _b, target_cid$3);
+          _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11BranchMoved(_b, old_cid, target_cid$3));
         } else {
-          repo.head = new _M0DTP310180672636916git__rescue__lab3src4Head8Detached(target_cid$2);
-          _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11HeadChanged(target_cid$2));
+          repo.head = new _M0DTP310180672636916git__rescue__lab3src4Head8Detached(target_cid$3);
+          _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11HeadChanged(target_cid$3));
         }
         let mode_desc;
         switch (_mode) {
@@ -5204,11 +6337,11 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
             _M0MPB3Map5clearGsRPB5ArrayGsEE(repo.index);
             const _it$2 = _M0MPB3Map5iter2GssE(target_commit.tree);
             while (true) {
-              const _bind$12 = _M0MPB5Iter24nextGssE(_it$2);
-              if (_bind$12 === undefined) {
+              const _bind$15 = _M0MPB5Iter24nextGssE(_it$2);
+              if (_bind$15 === undefined) {
                 break;
               } else {
-                const _Some = _bind$12;
+                const _Some = _bind$15;
                 const _x = _Some;
                 const _k = _x._0;
                 const _v = _x._1;
@@ -5225,20 +6358,20 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
           }
         }
         repo.merging = undefined;
-        _M0FP310180672636916git__rescue__lab3src12push__reflog(repo, target_cid$2, `reset: moving to ${_target_expr}`);
-        return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `HEAD 现在位于 ${target_cid$2} (${target_commit.message})。`, `执行了 reset：${mode_desc}。旧提交对象仍留在仓库中，随时可通过 git reflog 找回。`, warnings, events);
+        _M0FP310180672636916git__rescue__lab3src12push__reflog(repo, target_cid$3, `reset: moving to ${_target_expr}`);
+        return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `HEAD 现在位于 ${target_cid$3} (${target_commit.message})。`, `执行了 reset：${mode_desc}。旧提交对象仍留在仓库中，随时可通过 git reflog 找回。`, warnings, events);
       }
-      case 7: {
-        const _bind$12 = repo.merging;
-        if (_bind$12 === undefined) {
+      case 8: {
+        const _bind$15 = repo.merging;
+        if (_bind$15 === undefined) {
           return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：当前没有正在进行的合并。", "只有在合并冲突暂停时才需要 git merge --abort。", new _M0TPB5ArrayGsE([], 0));
         } else {
-          const _Some = _bind$12;
+          const _Some = _bind$15;
           const _m = _Some;
-          const _bind$13 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _m.orig_head);
-          if (_bind$13 === undefined) {
+          const _bind$16 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _m.orig_head);
+          if (_bind$16 === undefined) {
           } else {
-            const _Some$2 = _bind$13;
+            const _Some$2 = _bind$16;
             const _c = _Some$2;
             _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(repo, _c.tree);
           }
@@ -5246,105 +6379,119 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
           return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `已安全中止合并，仓库恢复到合并前的状态（${_m.orig_head}）。`, "所有冲突标记已清除，工作区和暂存区已完整还原到合并之前的状态。", warnings, events);
         }
       }
-      case 6: {
+      case 7: {
         const _GitMerge = cmd;
         const _target_expr$2 = _GitMerge._0;
-        const _bind$13 = repo.merging;
-        if (_bind$13 === undefined) {
-        } else {
-          return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：已有正在进行的合并冲突。", "请先解决冲突并 commit，或执行 git merge --abort。", new _M0TPB5ArrayGsE([], 0));
+        _L$3: {
+          _L$4: {
+            const _bind$16 = repo.merging;
+            if (_bind$16 === undefined) {
+              const _bind$17 = repo.rebasing;
+              if (_bind$17 === undefined) {
+              } else {
+                break _L$4;
+              }
+            } else {
+              break _L$4;
+            }
+            break _L$3;
+          }
+          return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：已有正在进行的合并或 rebase 冲突。", "请先解决冲突并完成提交，或执行 --abort 回滚。", new _M0TPB5ArrayGsE([], 0));
         }
-        const _bind$14 = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
+        if (_M0FP310180672636916git__rescue__lab3src25has__uncommitted__changes(repo)) {
+          return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：工作区或暂存区存在未提交改动，无法执行合并。", "请先 git commit 提交本地改动，或用 git reset --hard 清理后再合并。", new _M0TPB5ArrayGsE([], 0));
+        }
+        const _bind$16 = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
         let head_cid$2;
-        if (_bind$14 === undefined) {
+        if (_bind$16 === undefined) {
           return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：HEAD 无效。", "仓库状态异常。", new _M0TPB5ArrayGsE([], 0));
         } else {
-          const _Some = _bind$14;
+          const _Some = _bind$16;
           head_cid$2 = _Some;
         }
-        const _bind$15 = _M0FP310180672636916git__rescue__lab3src12resolve__ref(repo, _target_expr$2);
-        let target_cid$3;
-        if (_bind$15 === undefined) {
+        const _bind$17 = _M0FP310180672636916git__rescue__lab3src12resolve__ref(repo, _target_expr$2);
+        let target_cid$4;
+        if (_bind$17 === undefined) {
           return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, `错误：找不到要合并的分支或提交 ${_target_expr$2}。`, "请检查分支名称是否正确。", new _M0TPB5ArrayGsE([], 0));
         } else {
-          const _Some = _bind$15;
-          target_cid$3 = _Some;
+          const _Some = _bind$17;
+          target_cid$4 = _Some;
         }
-        if (_M0FP310180672636916git__rescue__lab3src12is__ancestor(repo, target_cid$3, head_cid$2)) {
+        if (_M0FP310180672636916git__rescue__lab3src12is__ancestor(repo, target_cid$4, head_cid$2)) {
           return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, "已经是最新的（Already up to date）。", `${_target_expr$2} 的所有提交都已经包含在当前历史中，无需合并。`, warnings, events);
         }
-        if (_M0FP310180672636916git__rescue__lab3src12is__ancestor(repo, head_cid$2, target_cid$3)) {
-          const _bind$16 = repo.head;
-          if (_bind$16.$tag === 0) {
-            const _Attached = _bind$16;
+        if (_M0FP310180672636916git__rescue__lab3src12is__ancestor(repo, head_cid$2, target_cid$4)) {
+          const _bind$18 = repo.head;
+          if (_bind$18.$tag === 0) {
+            const _Attached = _bind$18;
             const _b = _Attached._0;
-            _M0MPB3Map3setGssE(repo.branches, _b, target_cid$3);
-            _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11BranchMoved(_b, head_cid$2, target_cid$3));
+            _M0MPB3Map3setGssE(repo.branches, _b, target_cid$4);
+            _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11BranchMoved(_b, head_cid$2, target_cid$4));
           } else {
-            repo.head = new _M0DTP310180672636916git__rescue__lab3src4Head8Detached(target_cid$3);
-            _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11HeadChanged(target_cid$3));
+            repo.head = new _M0DTP310180672636916git__rescue__lab3src4Head8Detached(target_cid$4);
+            _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11HeadChanged(target_cid$4));
           }
-          const _bind$17 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, target_cid$3);
-          if (_bind$17 === undefined) {
+          const _bind$19 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, target_cid$4);
+          if (_bind$19 === undefined) {
           } else {
-            const _Some = _bind$17;
+            const _Some = _bind$19;
             const _tc = _Some;
             _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(repo, _tc.tree);
           }
-          _M0FP310180672636916git__rescue__lab3src12push__reflog(repo, target_cid$3, `merge ${_target_expr$2}: Fast-forward`);
-          return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `快进合并成功（Fast-forward），指针已前进到 ${target_cid$3}。`, `因为当前分支没有分叉新提交，Git 直接把当前分支指针快进到了 ${target_cid$3}，没有产生额外合并提交。`, warnings, events);
+          _M0FP310180672636916git__rescue__lab3src12push__reflog(repo, target_cid$4, `merge ${_target_expr$2}: Fast-forward`);
+          return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `快进合并成功（Fast-forward），指针已前进到 ${target_cid$4}。`, `因为当前分支没有分叉新提交，Git 直接把当前分支指针快进到了 ${target_cid$4}，没有产生额外合并提交。`, warnings, events);
         }
-        const _bind$16 = _M0FP310180672636916git__rescue__lab3src9find__lca(repo, head_cid$2, target_cid$3);
+        const _bind$18 = _M0FP310180672636916git__rescue__lab3src9find__lca(repo, head_cid$2, target_cid$4);
         let base_tree;
-        if (_bind$16 === undefined) {
-          const _bind$17 = [];
-          base_tree = _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$17, 0, 0), undefined);
+        if (_bind$18 === undefined) {
+          const _bind$19 = [];
+          base_tree = _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$19, 0, 0), undefined);
         } else {
-          const _Some = _bind$16;
+          const _Some = _bind$18;
           const _lca_id = _Some;
-          const _bind$17 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _lca_id);
-          if (_bind$17 === undefined) {
-            const _bind$18 = [];
-            base_tree = _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$18, 0, 0), undefined);
+          const _bind$19 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _lca_id);
+          if (_bind$19 === undefined) {
+            const _bind$20 = [];
+            base_tree = _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$20, 0, 0), undefined);
           } else {
-            const _Some$2 = _bind$17;
+            const _Some$2 = _bind$19;
             const _c = _Some$2;
             base_tree = _c.tree;
           }
         }
-        const _bind$17 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, head_cid$2);
+        const _bind$19 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, head_cid$2);
         let ours_tree;
-        if (_bind$17 === undefined) {
-          const _bind$18 = [];
-          ours_tree = _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$18, 0, 0), undefined);
+        if (_bind$19 === undefined) {
+          const _bind$20 = [];
+          ours_tree = _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$20, 0, 0), undefined);
         } else {
-          const _Some = _bind$17;
+          const _Some = _bind$19;
           const _c = _Some;
           ours_tree = _c.tree;
         }
-        const _bind$18 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, target_cid$3);
+        const _bind$20 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, target_cid$4);
         let theirs_tree;
-        if (_bind$18 === undefined) {
-          const _bind$19 = [];
-          theirs_tree = _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$19, 0, 0), undefined);
+        if (_bind$20 === undefined) {
+          const _bind$21 = [];
+          theirs_tree = _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$21, 0, 0), undefined);
         } else {
-          const _Some = _bind$18;
+          const _Some = _bind$20;
           const _c = _Some;
           theirs_tree = _c.tree;
         }
-        const _bind$19 = _M0FP310180672636916git__rescue__lab3src17apply__three__way(base_tree, ours_tree, theirs_tree, _target_expr$2);
-        const _merged_tree = _bind$19._0;
-        const _conflicts = _bind$19._1;
-        const _conflict_names = _bind$19._2;
+        const _bind$21 = _M0FP310180672636916git__rescue__lab3src17apply__three__way(base_tree, ours_tree, theirs_tree, _target_expr$2);
+        const _merged_tree = _bind$21._0;
+        const _conflicts = _bind$21._1;
+        const _conflict_names = _bind$21._2;
         if (_conflict_names.len > 0) {
           _M0MPB3Map5clearGsRPB5ArrayGsEE(repo.worktree);
           const _it$3 = _M0MPB3Map5iter2GssE(_merged_tree);
           while (true) {
-            const _bind$20 = _M0MPB5Iter24nextGssE(_it$3);
-            if (_bind$20 === undefined) {
+            const _bind$22 = _M0MPB5Iter24nextGssE(_it$3);
+            if (_bind$22 === undefined) {
               break;
             } else {
-              const _Some = _bind$20;
+              const _Some = _bind$22;
               const _x = _Some;
               const _k = _x._0;
               const _v = _x._1;
@@ -5352,17 +6499,17 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
               continue;
             }
           }
-          repo.merging = new _M0TP310180672636916git__rescue__lab3src10MergeState(_target_expr$2, target_cid$3, head_cid$2, _conflicts);
+          repo.merging = new _M0TP310180672636916git__rescue__lab3src10MergeState(_target_expr$2, target_cid$4, head_cid$2, _conflicts);
           _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent14ConflictRaised(_conflict_names));
           return new _M0TP310180672636916git__rescue__lab3src13CommandResult(false, repo, "自动合并失败：存在冲突文件，请解决冲突后提交（或执行 git merge --abort 放弃合并）。", `当前分支与 ${_target_expr$2} 修改了同一文件，Git 无法自动决定保留哪一份，已在文件中写入 <<<<<<< / ======= / >>>>>>> 冲突标记并暂停合并。`, new _M0TPB5ArrayGsE(["提示：可使用 resolve <文件> ours|theirs|both 解决冲突，再 git add <文件> 与 git commit -m \"解决冲突\"；想重来可执行 git merge --abort。"], 1), events);
         }
         const new_id$2 = _M0FP310180672636916git__rescue__lab3src17alloc__commit__id(repo);
-        const merge_commit = new _M0TP310180672636916git__rescue__lab3src6Commit(new_id$2, new _M0TPB5ArrayGsE([head_cid$2, target_cid$3], 2), `Merge ${_target_expr$2}`, _M0FP310180672636916git__rescue__lab3src11clone__tree(_merged_tree));
+        const merge_commit = new _M0TP310180672636916git__rescue__lab3src6Commit(new_id$2, new _M0TPB5ArrayGsE([head_cid$2, target_cid$4], 2), `Merge ${_target_expr$2}`, _M0FP310180672636916git__rescue__lab3src11clone__tree(_merged_tree));
         _M0MPB3Map3setGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, new_id$2, merge_commit);
         _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(repo, _merged_tree);
-        const _bind$20 = repo.head;
-        if (_bind$20.$tag === 0) {
-          const _Attached = _bind$20;
+        const _bind$22 = repo.head;
+        if (_bind$22.$tag === 0) {
+          const _Attached = _bind$22;
           const _b = _Attached._0;
           _M0MPB3Map3setGssE(repo.branches, _b, new_id$2);
           _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11BranchMoved(_b, head_cid$2, new_id$2));
@@ -5370,30 +6517,30 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
           repo.head = new _M0DTP310180672636916git__rescue__lab3src4Head8Detached(new_id$2);
           _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent11HeadChanged(new_id$2));
         }
-        _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent13CommitCreated(new_id$2, new _M0TPB5ArrayGsE([head_cid$2, target_cid$3], 2)));
+        _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(events, new _M0DTP310180672636916git__rescue__lab3src10TraceEvent13CommitCreated(new_id$2, new _M0TPB5ArrayGsE([head_cid$2, target_cid$4], 2)));
         _M0FP310180672636916git__rescue__lab3src12push__reflog(repo, new_id$2, `merge ${_target_expr$2}: Merge made`);
         return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `合并成功，生成合并提交 ${new_id$2}。`, `已将 ${_target_expr$2} 的改动整合进当前分支，并创建了双父提交 ${new_id$2}。`, warnings, events);
       }
-      case 9: {
-        const _bind$21 = repo.rebasing;
-        if (_bind$21 === undefined) {
+      case 10: {
+        const _bind$23 = repo.rebasing;
+        if (_bind$23 === undefined) {
           return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：当前没有正在进行的 rebase。", "只有在 rebase 暂停时才需要 git rebase --abort。", new _M0TPB5ArrayGsE([], 0));
         } else {
-          const _Some = _bind$21;
+          const _Some = _bind$23;
           const _rb = _Some;
-          const _bind$22 = _rb.orig_branch;
-          if (_bind$22 === undefined) {
+          const _bind$24 = _rb.orig_branch;
+          if (_bind$24 === undefined) {
             repo.head = new _M0DTP310180672636916git__rescue__lab3src4Head8Detached(_rb.orig_head);
           } else {
-            const _Some$2 = _bind$22;
+            const _Some$2 = _bind$24;
             const _b = _Some$2;
             _M0MPB3Map3setGssE(repo.branches, _b, _rb.orig_head);
             repo.head = new _M0DTP310180672636916git__rescue__lab3src4Head8Attached(_b);
           }
-          const _bind$23 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _rb.orig_head);
-          if (_bind$23 === undefined) {
+          const _bind$25 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _rb.orig_head);
+          if (_bind$25 === undefined) {
           } else {
-            const _Some$2 = _bind$23;
+            const _Some$2 = _bind$25;
             const _c = _Some$2;
             _M0FP310180672636916git__rescue__lab3src26sync__index__and__worktree(repo, _c.tree);
           }
@@ -5402,52 +6549,52 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
           return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `已安全中止 rebase，仓库完整回到 rebase 之前的状态（${_rb.orig_head}）。`, "rebase --abort 把分支指针、暂存区和工作区都恢复到了 rebase 开始之前，之前的冲突和半成品重放已全部撤销。", warnings, events);
         }
       }
-      case 8: {
+      case 9: {
         const _GitRebase = cmd;
         const _target_expr$3 = _GitRebase._0;
         return _M0FP310180672636916git__rescue__lab3src12exec__rebase(orig_repo, repo, _target_expr$3, warnings, events);
       }
-      case 10: {
+      case 11: {
         return _M0FP310180672636916git__rescue__lab3src22exec__rebase__continue(orig_repo, repo, warnings, events);
       }
-      case 11: {
+      case 12: {
         const _GitCherryPick = cmd;
         const _target_expr$4 = _GitCherryPick._0;
         return _M0FP310180672636916git__rescue__lab3src18exec__cherry__pick(orig_repo, repo, _target_expr$4, warnings, events);
       }
-      case 12: {
+      case 13: {
         const _GitRevert = cmd;
         const _target_expr$5 = _GitRevert._0;
         return _M0FP310180672636916git__rescue__lab3src12exec__revert(orig_repo, repo, _target_expr$5, warnings, events);
       }
-      case 13: {
+      case 14: {
         const buf$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-        const _bind$22 = repo.head;
-        if (_bind$22.$tag === 0) {
-          const _Attached = _bind$22;
+        const _bind$24 = repo.head;
+        if (_bind$24.$tag === 0) {
+          const _Attached = _bind$24;
           const _b = _Attached._0;
           const _p = `位于分支 ${_b}\n`;
           buf$2.val = `${buf$2.val}${_p}`;
         } else {
-          const _Detached = _bind$22;
+          const _Detached = _bind$24;
           const _cid = _Detached._0;
           const _p = `头指针分离于（detached HEAD）${_cid}\n`;
           buf$2.val = `${buf$2.val}${_p}`;
         }
-        const _bind$23 = repo.merging;
-        if (_bind$23 === undefined) {
+        const _bind$25 = repo.merging;
+        if (_bind$25 === undefined) {
         } else {
-          const _Some = _bind$23;
+          const _Some = _bind$25;
           const _m = _Some;
           const _p = `状态：正在合并 ${_m.target_branch}\n`;
           buf$2.val = `${buf$2.val}${_p}`;
           const _it$3 = _M0MPB3Map5iter2GssE(_m.conflicts);
           while (true) {
-            const _bind$24 = _M0MPB5Iter24nextGssE(_it$3);
-            if (_bind$24 === undefined) {
+            const _bind$26 = _M0MPB5Iter24nextGssE(_it$3);
+            if (_bind$26 === undefined) {
               break;
             } else {
-              const _Some$2 = _bind$24;
+              const _Some$2 = _bind$26;
               const _x = _Some$2;
               const _p$2 = _x._0;
               const _cf = _x._1;
@@ -5458,20 +6605,20 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
             }
           }
         }
-        const _bind$24 = repo.rebasing;
-        if (_bind$24 === undefined) {
+        const _bind$26 = repo.rebasing;
+        if (_bind$26 === undefined) {
         } else {
-          const _Some = _bind$24;
+          const _Some = _bind$26;
           const _rb = _Some;
           const _p = `状态：正在 rebase 到 ${_rb.onto}（可用 git rebase --abort 安全回滚）\n`;
           buf$2.val = `${buf$2.val}${_p}`;
           const _it$3 = _M0MPB3Map5iter2GssE(_rb.conflicts);
           while (true) {
-            const _bind$25 = _M0MPB5Iter24nextGssE(_it$3);
-            if (_bind$25 === undefined) {
+            const _bind$27 = _M0MPB5Iter24nextGssE(_it$3);
+            if (_bind$27 === undefined) {
               break;
             } else {
-              const _Some$2 = _bind$25;
+              const _Some$2 = _bind$27;
               const _x = _Some$2;
               const _p$2 = _x._0;
               const _cf = _x._1;
@@ -5486,25 +6633,25 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
           const _p = "工作区有尚未暂存的改动（可用 git add 加入暂存区）。\n";
           buf$2.val = `${buf$2.val}${_p}`;
         }
-        const _bind$25 = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
-        if (_bind$25 === undefined) {
+        const _bind$27 = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
+        if (_bind$27 === undefined) {
         } else {
-          const _Some = _bind$25;
+          const _Some = _bind$27;
           const _cid = _Some;
-          const _bind$26 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _cid);
-          if (_bind$26 === undefined) {
+          const _bind$28 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _cid);
+          if (_bind$28 === undefined) {
           } else {
-            const _Some$2 = _bind$26;
+            const _Some$2 = _bind$28;
             const _c = _Some$2;
             if (!_M0FP310180672636916git__rescue__lab3src12trees__equal(_c.tree, repo.index)) {
               const _p = "暂存区有等待提交的改动（可用 git commit -m \"...\" 提交）。\n";
               buf$2.val = `${buf$2.val}${_p}`;
             } else {
               if (_M0FP310180672636916git__rescue__lab3src12trees__equal(repo.index, repo.worktree)) {
-                const _bind$27 = repo.merging;
-                if (_bind$27 === undefined) {
-                  const _bind$28 = repo.rebasing;
-                  if (_bind$28 === undefined) {
+                const _bind$29 = repo.merging;
+                if (_bind$29 === undefined) {
+                  const _bind$30 = repo.rebasing;
+                  if (_bind$30 === undefined) {
                     const _p = "工作区和暂存区均干净。\n";
                     buf$2.val = `${buf$2.val}${_p}`;
                   }
@@ -5515,22 +6662,24 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
         }
         return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, buf$2.val, "已用中文汇总当前分支、冲突状态、工作区和暂存区情况。", warnings, events);
       }
-      case 14: {
-        const graph = _M0FP310180672636916git__rescue__lab3src18render__log__graph(repo);
-        return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, graph, "按时间倒序展示了仓库提交图及各分支指针位置。", warnings, events);
-      }
       case 15: {
+        const _GitLog = cmd;
+        const _include_all$2 = _GitLog._0;
+        const graph = _M0FP310180672636916git__rescue__lab3src30render__log__graph__with__opts(repo, _include_all$2);
+        return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, graph, _include_all$2 ? "按时间倒序展示了所有分支及追踪分支可达的提交历史（不可达的平行宇宙提交仍需通过 git reflog 查找）。" : "按时间倒序展示了从当前 HEAD 出发可达的提交历史（被 reset/rebase 丢弃的提交不会出现在这里，需用 git reflog 找回）。", warnings, events);
+      }
+      case 16: {
         const buf$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
         let idx = repo.reflog.len - 1 | 0;
         let step = 0;
         while (true) {
           if (idx >= 0) {
-            const _bind$26 = repo.reflog;
-            const _bind$27 = idx;
-            if (_bind$27 < 0 || _bind$27 >= _bind$26.len) {
+            const _bind$28 = repo.reflog;
+            const _bind$29 = idx;
+            if (_bind$29 < 0 || _bind$29 >= _bind$28.len) {
               $panic();
             }
-            const e = _bind$26.buf[_bind$27];
+            const e = _bind$28.buf[_bind$29];
             const _p = `${e.commit_id} HEAD@{${_M0MPC13int3Int18to__string_2einner(step, 10)}}: ${e.action}\n`;
             buf$3.val = `${buf$3.val}${_p}`;
             idx = idx - 1 | 0;
@@ -5542,20 +6691,20 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
         }
         return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, buf$3.val, "reflog 记录了 HEAD 最近的每一次移动，即使提交已经从 git log 消失，也能在这里找到提交编号并救回。", warnings, events);
       }
-      case 16: {
-        const _bind$26 = repo.remote;
-        if (_bind$26 === undefined) {
+      case 17: {
+        const _bind$28 = repo.remote;
+        if (_bind$28 === undefined) {
           return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "当前场景未配置模拟远程仓库。", "只有在场景六（push 被拒绝）中启用了模拟远程仓库。", new _M0TPB5ArrayGsE([], 0));
         } else {
-          const _Some = _bind$26;
+          const _Some = _bind$28;
           const _r = _Some;
           const _it$3 = _M0MPB3Map5iter2GssE(_r.remote_commits);
           while (true) {
-            const _bind$27 = _M0MPB5Iter24nextGssE(_it$3);
-            if (_bind$27 === undefined) {
+            const _bind$29 = _M0MPB5Iter24nextGssE(_it$3);
+            if (_bind$29 === undefined) {
               break;
             } else {
-              const _Some$2 = _bind$27;
+              const _Some$2 = _bind$29;
               const _x = _Some$2;
               const _cid = _x._0;
               const _c = _x._1;
@@ -5567,11 +6716,11 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
           }
           const _it$4 = _M0MPB3Map5iter2GssE(_r.remote_branches);
           while (true) {
-            const _bind$27 = _M0MPB5Iter24nextGssE(_it$4);
-            if (_bind$27 === undefined) {
+            const _bind$29 = _M0MPB5Iter24nextGssE(_it$4);
+            if (_bind$29 === undefined) {
               break;
             } else {
-              const _Some$2 = _bind$27;
+              const _Some$2 = _bind$29;
               const _x = _Some$2;
               const _b = _x._0;
               const _cid = _x._1;
@@ -5584,40 +6733,40 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
           return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, "已从模拟远程 origin 拉取最新提交并更新 origin/main。", "git fetch 只更新了本地的远程追踪分支（如 origin/main），不会直接改动你当前的工作分支，方便你先查看再决定 merge 或 rebase。", warnings, events);
         }
       }
-      case 17: {
+      case 18: {
         const _GitPush = cmd;
-        const _force = _GitPush._0;
-        if (_force) {
+        const _force$2 = _GitPush._0;
+        if (_force$2) {
           return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "已拒绝：本实验室禁止使用 git push --force 覆盖队友提交。", "正确做法是先 git fetch，再通过 merge 或 rebase 整合远程提交后正常 push。", warnings);
         }
-        const _bind$27 = repo.remote;
-        if (_bind$27 === undefined) {
+        const _bind$29 = repo.remote;
+        if (_bind$29 === undefined) {
           return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "当前场景未配置模拟远程仓库。", "只有在场景六（push 被拒绝）中启用了模拟远程仓库。", new _M0TPB5ArrayGsE([], 0));
         } else {
-          const _Some = _bind$27;
+          const _Some = _bind$29;
           const _r = _Some;
-          const _bind$28 = _M0MP310180672636916git__rescue__lab3src4Repo15current__branch(repo);
+          const _bind$30 = _M0MP310180672636916git__rescue__lab3src4Repo15current__branch(repo);
           let branch;
-          if (_bind$28 === undefined) {
+          if (_bind$30 === undefined) {
             return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：当前处于 detached HEAD，无法推送。", "请先切回本地分支再执行 git push。", new _M0TPB5ArrayGsE([], 0));
           } else {
-            const _Some$2 = _bind$28;
+            const _Some$2 = _bind$30;
             branch = _Some$2;
           }
-          const _bind$29 = _M0MPB3Map3getGssE(repo.branches, branch);
+          const _bind$31 = _M0MPB3Map3getGssE(repo.branches, branch);
           let local_cid;
-          if (_bind$29 === undefined) {
+          if (_bind$31 === undefined) {
             return _M0FP310180672636916git__rescue__lab3src12fail__result(orig_repo, "错误：分支无效。", "状态异常。", new _M0TPB5ArrayGsE([], 0));
           } else {
-            const _Some$2 = _bind$29;
+            const _Some$2 = _bind$31;
             local_cid = _Some$2;
           }
-          const _bind$30 = _M0MPB3Map3getGssE(_r.remote_branches, branch);
+          const _bind$32 = _M0MPB3Map3getGssE(_r.remote_branches, branch);
           let remote_cid;
-          if (_bind$30 === undefined) {
+          if (_bind$32 === undefined) {
             remote_cid = "";
           } else {
-            const _Some$2 = _bind$30;
+            const _Some$2 = _bind$32;
             remote_cid = _Some$2;
           }
           let _tmp;
@@ -5636,7 +6785,7 @@ function _M0FP310180672636916git__rescue__lab3src7execute(orig_repo, command_tex
           return new _M0TP310180672636916git__rescue__lab3src13CommandResult(true, repo, `推送成功：${branch} -> origin/${branch} (${local_cid})。`, `本地分支历史已包含远端全部提交，模拟远程仓库已安全快进更新到 ${local_cid}。`, warnings, events);
         }
       }
-      case 21: {
+      case 22: {
         break _L;
       }
       default: {
@@ -5941,6 +7090,53 @@ function _M0FP410180672636916git__rescue__lab3cmd3web12json__reflog(repo) {
   _M0IPB13StringBuilderPB6Logger11write__char(buf, 93);
   return buf.val;
 }
+function _M0FP410180672636916git__rescue__lab3cmd3web17count__tree__diff(a, b) {
+  const _bind = [];
+  const keys = _M0MPB3Map3MapGsbE(new _M0TPB9ArrayViewGUsbEE(_bind, 0, 0), undefined);
+  const _it = _M0MPB3Map5iter2GssE(a);
+  while (true) {
+    const _bind$2 = _M0MPB5Iter24nextGssE(_it);
+    if (_bind$2 === undefined) {
+      break;
+    } else {
+      const _Some = _bind$2;
+      const _x = _Some;
+      const _k = _x._0;
+      _M0MPB3Map3setGsbE(keys, _k, true);
+      continue;
+    }
+  }
+  const _it$2 = _M0MPB3Map5iter2GssE(b);
+  while (true) {
+    const _bind$2 = _M0MPB5Iter24nextGssE(_it$2);
+    if (_bind$2 === undefined) {
+      break;
+    } else {
+      const _Some = _bind$2;
+      const _x = _Some;
+      const _k = _x._0;
+      _M0MPB3Map3setGsbE(keys, _k, true);
+      continue;
+    }
+  }
+  let diff = 0;
+  const _it$3 = _M0MPB3Map5iter2GsbE(keys);
+  while (true) {
+    const _bind$2 = _M0MPB5Iter24nextGsbE(_it$3);
+    if (_bind$2 === undefined) {
+      break;
+    } else {
+      const _Some = _bind$2;
+      const _x = _Some;
+      const _k = _x._0;
+      if (_M0IP016_24default__implPB2Eq10not__equalGORPB5ArrayGsEE(_M0MPB3Map3getGsRPB5ArrayGsEE(a, _k), _M0MPB3Map3getGsRPB5ArrayGsEE(b, _k))) {
+        diff = diff + 1 | 0;
+      }
+      continue;
+    }
+  }
+  return diff;
+}
 function _M0FP410180672636916git__rescue__lab3cmd3web10json__repo(repo) {
   const _bind = repo.head;
   let head_json;
@@ -6014,6 +7210,9 @@ function _M0FP410180672636916git__rescue__lab3cmd3web10json__repo(repo) {
   const rem_buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
   _M0IPB13StringBuilderPB6Logger11write__char(rem_buf, 91);
   let first_r = true;
+  const srv_buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0IPB13StringBuilderPB6Logger11write__char(srv_buf, 91);
+  let first_s = true;
   const _bind$2 = repo.remote;
   if (_bind$2 === undefined) {
   } else {
@@ -6038,19 +7237,62 @@ function _M0FP410180672636916git__rescue__lab3cmd3web10json__repo(repo) {
         continue;
       }
     }
+    const _it$3 = _M0MPB3Map5iter2GssE(_rem.remote_branches);
+    while (true) {
+      const _bind$3 = _M0MPB5Iter24nextGssE(_it$3);
+      if (_bind$3 === undefined) {
+        break;
+      } else {
+        const _Some$2 = _bind$3;
+        const _x = _Some$2;
+        const _name = _x._0;
+        const _cid = _x._1;
+        if (!first_s) {
+          _M0IPB13StringBuilderPB6Logger11write__char(srv_buf, 44);
+        }
+        first_s = false;
+        const _p = `{\"name\":${_M0FP410180672636916git__rescue__lab3cmd3web9json__str(_name)},\"commit\":${_M0FP410180672636916git__rescue__lab3cmd3web9json__str(_cid)}}`;
+        srv_buf.val = `${srv_buf.val}${_p}`;
+        continue;
+      }
+    }
   }
   _M0IPB13StringBuilderPB6Logger11write__char(rem_buf, 93);
+  _M0IPB13StringBuilderPB6Logger11write__char(srv_buf, 93);
+  const _bind$3 = _M0MP310180672636916git__rescue__lab3src4Repo16head__commit__id(repo);
+  let head_tree;
+  if (_bind$3 === undefined) {
+    const _bind$4 = [];
+    head_tree = _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$4, 0, 0), undefined);
+  } else {
+    const _Some = _bind$3;
+    const _hcid = _Some;
+    const _bind$4 = _M0MPB3Map3getGsRP310180672636916git__rescue__lab3src6CommitE(repo.commits, _hcid);
+    if (_bind$4 === undefined) {
+      const _bind$5 = [];
+      head_tree = _M0MPB3Map3MapGsRPB5ArrayGsEE(new _M0TPB9ArrayViewGUsRPB5ArrayGsEEE(_bind$5, 0, 0), undefined);
+    } else {
+      const _Some$2 = _bind$4;
+      const _c = _Some$2;
+      head_tree = _c.tree;
+    }
+  }
+  const unstaged_count = _M0FP410180672636916git__rescue__lab3cmd3web17count__tree__diff(repo.worktree, repo.index);
+  const staged_count = _M0FP410180672636916git__rescue__lab3cmd3web17count__tree__diff(repo.index, head_tree);
   const _tmp$2 = commits_buf.val;
   const _tmp$3 = br_buf.val;
   const _tmp$4 = rem_buf.val;
-  const _tmp$5 = _M0FP410180672636916git__rescue__lab3cmd3web12json__reflog(repo);
-  const _tmp$6 = _M0FP410180672636916git__rescue__lab3cmd3web10json__tree(repo.worktree);
-  const _tmp$7 = _M0FP410180672636916git__rescue__lab3cmd3web10json__tree(repo.index);
-  const _tmp$8 = _M0FP410180672636916git__rescue__lab3cmd3web15json__conflicts(repo);
-  const _bind$3 = repo.merging;
-  const _tmp$9 = _bind$3 === undefined ? "false" : "true";
-  const _bind$4 = repo.rebasing;
-  return `{\"head\":${head_json},\"commits\":${_tmp$2},\"branches\":${_tmp$3},\"remote_branches\":${_tmp$4},\"reflog\":${_tmp$5},\"worktree\":${_tmp$6},\"index\":${_tmp$7},\"conflicts\":${_tmp$8},\"merging\":${_tmp$9},\"rebasing\":${_bind$4 === undefined ? "false" : "true"}}`;
+  const _tmp$5 = srv_buf.val;
+  const _tmp$6 = _M0FP410180672636916git__rescue__lab3cmd3web12json__reflog(repo);
+  const _tmp$7 = _M0FP410180672636916git__rescue__lab3cmd3web10json__tree(repo.worktree);
+  const _tmp$8 = _M0FP410180672636916git__rescue__lab3cmd3web10json__tree(repo.index);
+  const _tmp$9 = _M0MPC13int3Int18to__string_2einner(unstaged_count, 10);
+  const _tmp$10 = _M0MPC13int3Int18to__string_2einner(staged_count, 10);
+  const _tmp$11 = _M0FP410180672636916git__rescue__lab3cmd3web15json__conflicts(repo);
+  const _bind$4 = repo.merging;
+  const _tmp$12 = _bind$4 === undefined ? "false" : "true";
+  const _bind$5 = repo.rebasing;
+  return `{\"head\":${head_json},\"commits\":${_tmp$2},\"branches\":${_tmp$3},\"remote_branches\":${_tmp$4},\"remote_server_branches\":${_tmp$5},\"reflog\":${_tmp$6},\"worktree\":${_tmp$7},\"index\":${_tmp$8},\"unstaged_count\":${_tmp$9},\"staged_count\":${_tmp$10},\"conflicts\":${_tmp$11},\"merging\":${_tmp$12},\"rebasing\":${_bind$5 === undefined ? "false" : "true"}}`;
 }
 function _M0FP410180672636916git__rescue__lab3cmd3web25scenario__forensics__json(id) {
   switch (id) {
@@ -6077,7 +7319,7 @@ function _M0FP410180672636916git__rescue__lab3cmd3web25scenario__forensics__json
     }
   }
 }
-function _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(ok, command, output, explanation, warnings, events, repo) {
+function _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(ok, state_changed, command, output, explanation, warnings, events, repo) {
   const ev_buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
   _M0IPB13StringBuilderPB6Logger11write__char(ev_buf, 91);
   let _tmp = 0;
@@ -6110,7 +7352,7 @@ function _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(ok,
     const g = _func(repo);
     goal_json = `{\"passed\":${g.passed ? "true" : "false"},\"summary\":${_M0FP410180672636916git__rescue__lab3cmd3web9json__str(g.summary)},\"details\":${_M0FP410180672636916git__rescue__lab3cmd3web16json__str__array(g.details)}}`;
   }
-  return `{\"ok\":${ok ? "true" : "false"},\"scenario_id\":${_M0FP410180672636916git__rescue__lab3cmd3web9json__str(_M0FP410180672636916git__rescue__lab3cmd3web21session__scenario__id.val)},\"command\":${_M0FP410180672636916git__rescue__lab3cmd3web9json__str(command)},\"output\":${_M0FP410180672636916git__rescue__lab3cmd3web9json__str(output)},\"explanation\":${_M0FP410180672636916git__rescue__lab3cmd3web9json__str(explanation)},\"warnings\":${_M0FP410180672636916git__rescue__lab3cmd3web16json__str__array(warnings)},\"events\":${ev_buf.val},\"can_undo\":${_M0FP410180672636916git__rescue__lab3cmd3web20session__undo__stack.val.len > 0 ? "true" : "false"},\"command_log\":${_M0FP410180672636916git__rescue__lab3cmd3web16json__str__array(_M0FP410180672636916git__rescue__lab3cmd3web17session__cmd__log.val)},\"goal\":${goal_json},\"repo\":${_M0FP410180672636916git__rescue__lab3cmd3web10json__repo(repo)}}`;
+  return `{\"ok\":${ok ? "true" : "false"},\"state_changed\":${state_changed ? "true" : "false"},\"undo_depth\":${_M0MPC13int3Int18to__string_2einner(_M0FP410180672636916git__rescue__lab3cmd3web20session__undo__stack.val.len, 10)},\"scenario_id\":${_M0FP410180672636916git__rescue__lab3cmd3web9json__str(_M0FP410180672636916git__rescue__lab3cmd3web21session__scenario__id.val)},\"command\":${_M0FP410180672636916git__rescue__lab3cmd3web9json__str(command)},\"output\":${_M0FP410180672636916git__rescue__lab3cmd3web9json__str(output)},\"explanation\":${_M0FP410180672636916git__rescue__lab3cmd3web9json__str(explanation)},\"warnings\":${_M0FP410180672636916git__rescue__lab3cmd3web16json__str__array(warnings)},\"events\":${ev_buf.val},\"can_undo\":${_M0FP410180672636916git__rescue__lab3cmd3web20session__undo__stack.val.len > 0 ? "true" : "false"},\"command_log\":${_M0FP410180672636916git__rescue__lab3cmd3web16json__str__array(_M0FP410180672636916git__rescue__lab3cmd3web17session__cmd__log.val)},\"goal\":${goal_json},\"repo\":${_M0FP410180672636916git__rescue__lab3cmd3web10json__repo(repo)}}`;
 }
 function _M0FP410180672636916git__rescue__lab3cmd3web21list__scenarios__json() {
   const buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
@@ -6154,33 +7396,34 @@ function _M0FP410180672636916git__rescue__lab3cmd3web20load__scenario__json(id) 
     repo = _func();
   }
   _M0FP410180672636916git__rescue__lab3cmd3web13session__repo.val = repo;
-  return _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(true, "", "已加载场景，可以开始输入 Git 命令排查现场。", "建议先敲 git status / git log / git reflog 摸清仓库现状，系统会实时解释每一步的影响。", new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src10TraceEventE([], 0), repo);
+  return _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(true, false, "", "已加载场景，可以开始输入 Git 命令排查现场。", "建议先敲 git status / git log / git reflog 摸清仓库现状，系统会实时解释每一步的影响。", new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src10TraceEventE([], 0), repo);
 }
 function _M0FP410180672636916git__rescue__lab3cmd3web19exec__command__json(command_text) {
   const old_repo = _M0FP410180672636916git__rescue__lab3cmd3web13current__repo();
   const res = _M0FP310180672636916git__rescue__lab3src7execute(old_repo, command_text);
-  if (_M0IP016_24default__implPB2Eq10not__equalGRP310180672636916git__rescue__lab3src4RepoE(res.repo, old_repo)) {
+  const changed = _M0IP016_24default__implPB2Eq10not__equalGRP310180672636916git__rescue__lab3src4RepoE(res.repo, old_repo);
+  if (changed) {
     _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(_M0FP410180672636916git__rescue__lab3cmd3web20session__undo__stack.val, old_repo);
     _M0MPC15array5Array4pushGRP310180672636916git__rescue__lab3src10TraceEventE(_M0FP410180672636916git__rescue__lab3cmd3web17session__cmd__log.val, command_text);
     _M0FP410180672636916git__rescue__lab3cmd3web13session__repo.val = res.repo;
   }
-  return _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(res.ok, command_text, res.output, res.explanation, res.warnings, res.events, res.repo);
+  return _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(res.ok, changed, command_text, res.output, res.explanation, res.warnings, res.events, res.repo);
 }
 function _M0FP410180672636916git__rescue__lab3cmd3web10undo__json() {
   const stack = _M0FP410180672636916git__rescue__lab3cmd3web20session__undo__stack.val;
   if (stack.len === 0) {
     const r = _M0FP410180672636916git__rescue__lab3cmd3web13current__repo();
-    return _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(false, "undo", "已经回到场景初始状态，没有可撤销的步骤。", "撤销栈为空。", new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src10TraceEventE([], 0), r);
+    return _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(false, false, "undo", "已经回到场景初始状态，没有可撤销的步骤。", "撤销栈为空。", new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src10TraceEventE([], 0), r);
   }
   const prev = _M0MPC15array5Array3popGsE(stack);
   _M0MPC15array5Array3popGsE(_M0FP410180672636916git__rescue__lab3cmd3web17session__cmd__log.val);
   if (prev === undefined) {
-    return _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(false, "undo", "撤销失败。", "状态异常。", new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src10TraceEventE([], 0), _M0FP410180672636916git__rescue__lab3cmd3web13current__repo());
+    return _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(false, false, "undo", "撤销失败。", "状态异常。", new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src10TraceEventE([], 0), _M0FP410180672636916git__rescue__lab3cmd3web13current__repo());
   } else {
     const _Some = prev;
     const _p = _Some;
     _M0FP410180672636916git__rescue__lab3cmd3web13session__repo.val = _p;
-    return _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(true, "undo", "已撤销上一步操作，仓库恢复到上一个快照。", "由于核心采用不可变快照栈，撤销可以无损还原所有指针、暂存区和工作区。", new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src10TraceEventE([], 0), _p);
+    return _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(true, true, "undo", "已撤销上一步操作，仓库恢复到上一个快照。", "由于核心采用不可变快照栈，撤销可以无损还原所有指针、暂存区和工作区。", new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src10TraceEventE([], 0), _p);
   }
 }
 function _M0FP410180672636916git__rescue__lab3cmd3web21reset__scenario__json() {
@@ -6188,7 +7431,7 @@ function _M0FP410180672636916git__rescue__lab3cmd3web21reset__scenario__json() {
 }
 function _M0FP410180672636916git__rescue__lab3cmd3web16get__state__json() {
   const r = _M0FP410180672636916git__rescue__lab3cmd3web13current__repo();
-  return _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(true, "", "", "当前仓库状态已加载。", new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src10TraceEventE([], 0), r);
+  return _M0FP410180672636916git__rescue__lab3cmd3web21build__response__json(true, false, "", "", "当前仓库状态已加载。", new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGRP310180672636916git__rescue__lab3src10TraceEventE([], 0), r);
 }
 function _M0FP410180672636916git__rescue__lab3cmd3web22replay__commands__json(commands_text) {
   _M0FP410180672636916git__rescue__lab3cmd3web20load__scenario__json(_M0FP410180672636916git__rescue__lab3cmd3web21session__scenario__id.val);

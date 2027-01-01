@@ -51,13 +51,31 @@ pub fn scenario_wrong_branch() -> Scenario {
         Some(cid) => cid == "C3"
         None => false
       }
+      let clean_ok = match repo.head {
+        Attached(b) =>
+          if b == "main" {
+            match repo.commits.get("C2") {
+              Some(c2) =>
+                trees_equal(c2.tree, repo.index) &&
+                trees_equal(c2.tree, repo.worktree)
+              None => false
+            }
+          } else {
+            true
+          }
+        Detached(_) => true
+      }
+      let no_in_progress = repo.merging is None && repo.rebasing is None
       details.push(
         if main_ok { "[达成] main 已恢复到 C2" } else { "[未达成] main 尚未恢复到 C2" },
       )
       details.push(
         if feat_ok { "[达成] feature 分支已保住误提交 C3" } else { "[未达成] 尚未用 feature 分支保住 C3" },
       )
-      let passed = main_ok && feat_ok
+      if !clean_ok {
+        details.push("[未达成] 当前位于 main，工作区或暂存区仍残留未清理的改动（建议用 git reset --hard HEAD~1）")
+      }
+      let passed = main_ok && feat_ok && clean_ok && no_in_progress
       {
         passed,
         summary: if passed { "救援成功！误提交已安全移至 feature，main 已恢复干净。" } else { "尚未完全达成救援目标，请查看分项提示。" },
@@ -107,8 +125,10 @@ pub fn scenario_lost_reset() -> Scenario {
           rescued = true
         }
       }
+      let clean_state = repo.merging is None && repo.rebasing is None
+      let passed = rescued && clean_state
       {
-        passed: rescued,
+        passed,
         summary: if rescued { "救援成功！丢失的提交 C4 已被分支重新指向。" } else { "尚未找回提交 C4，试试先运行 git reflog。" },
         details: [
           if rescued { "[达成] 已有分支重新指向 C4" } else { "[未达成] 没有任何分支指向 C4" },
@@ -209,7 +229,7 @@ pub fn scenario_detached_head() -> Scenario {
         Attached(_) => true
         Detached(_) => false
       }
-      let passed = saved_by_branch && attached
+      let passed = saved_by_branch && attached && repo.merging is None && repo.rebasing is None
       {
         passed,
         summary: if passed { "救援成功！游离提交 C3 已被分支保住，且 HEAD 已回到正常分支。" } else { "请先建分支保住 C3，再切换到正常分支。" },
@@ -350,8 +370,9 @@ pub fn scenario_push_rejected() -> Scenario {
               }
             _ => false
           }
+          let passed = pushed_ok && repo.merging is None && repo.rebasing is None
           {
-            passed: pushed_ok,
+            passed,
             summary: if pushed_ok { "救援成功！已整合队友提交并安全推送到远端。" } else { "尚未成功整合并推送到模拟远程，请先 git fetch。" },
             details: [
               if pushed_ok { "[达成] 远端 main 已安全包含本地与队友双方改动" } else { "[未达成] 远端尚未同步整合后的提交" },

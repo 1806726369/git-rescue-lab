@@ -212,6 +212,28 @@ fn json_reflog(repo : @lab.Repo) -> String {
 }
 
 ///|
+/// 计算两棵文件树之间有差异的文件数（供三区流转透视条精确渲染）
+fn count_tree_diff(
+  a : Map[String, Array[String]],
+  b : Map[String, Array[String]]
+) -> Int {
+  let keys : Map[String, Bool] = Map([])
+  for k, _ in a {
+    keys[k] = true
+  }
+  for k, _ in b {
+    keys[k] = true
+  }
+  let mut diff = 0
+  for k, _ in keys {
+    if a.get(k) != b.get(k) {
+      diff = diff + 1
+    }
+  }
+  diff
+}
+
+///|
 /// 序列化整个 Repo 状态供网页版 SVG 图与面板渲染
 fn json_repo(repo : @lab.Repo) -> String {
   let head_json = match repo.head {
@@ -274,8 +296,11 @@ fn json_repo(repo : @lab.Repo) -> String {
   let rem_buf = StringBuilder()
   rem_buf.write_char('[')
   let mut first_r = true
+  let srv_buf = StringBuilder()
+  srv_buf.write_char('[')
+  let mut first_s = true
   match repo.remote {
-    Some(rem) =>
+    Some(rem) => {
       for name, cid in rem.tracking_branches {
         if !first_r {
           rem_buf.write_char(',')
@@ -285,9 +310,30 @@ fn json_repo(repo : @lab.Repo) -> String {
           "{\"name\":" + json_str(name) + ",\"commit\":" + json_str(cid) + "}",
         )
       }
+      for name, cid in rem.remote_branches {
+        if !first_s {
+          srv_buf.write_char(',')
+        }
+        first_s = false
+        srv_buf.write_string(
+          "{\"name\":" + json_str(name) + ",\"commit\":" + json_str(cid) + "}",
+        )
+      }
+    }
     None => ()
   }
   rem_buf.write_char(']')
+  srv_buf.write_char(']')
+  let head_tree : Map[String, Array[String]] = match repo.head_commit_id() {
+    Some(hcid) =>
+      match repo.commits.get(hcid) {
+        Some(c) => c.tree
+        None => Map([])
+      }
+    None => Map([])
+  }
+  let unstaged_count = count_tree_diff(repo.worktree, repo.index)
+  let staged_count = count_tree_diff(repo.index, head_tree)
   "{\"head\":" +
   head_json +
   ",\"commits\":" +
@@ -296,12 +342,18 @@ fn json_repo(repo : @lab.Repo) -> String {
   br_buf.to_string() +
   ",\"remote_branches\":" +
   rem_buf.to_string() +
+  ",\"remote_server_branches\":" +
+  srv_buf.to_string() +
   ",\"reflog\":" +
   json_reflog(repo) +
   ",\"worktree\":" +
   json_tree(repo.worktree) +
   ",\"index\":" +
   json_tree(repo.index) +
+  ",\"unstaged_count\":" +
+  unstaged_count.to_string() +
+  ",\"staged_count\":" +
+  staged_count.to_string() +
   ",\"conflicts\":" +
   json_conflicts(repo) +
   ",\"merging\":" +
@@ -335,6 +387,7 @@ fn scenario_forensics_json(id : String) -> String {
 /// 构造统一响应 JSON（含命令反馈、目标判定、撤销可用性与完整仓库快照）
 fn build_response_json(
   ok : Bool,
+  state_changed : Bool,
   command : String,
   output : String,
   explanation : String,
@@ -367,6 +420,10 @@ fn build_response_json(
   }
   "{\"ok\":" +
   (if ok { "true" } else { "false" }) +
+  ",\"state_changed\":" +
+  (if state_changed { "true" } else { "false" }) +
+  ",\"undo_depth\":" +
+  session_undo_stack.val.length().to_string() +
   ",\"scenario_id\":" +
   json_str(session_scenario_id.val) +
   ",\"command\":" +
@@ -440,6 +497,7 @@ pub fn load_scenario_json(id : String) -> String {
   session_repo.val = Some(repo)
   build_response_json(
     true,
+    false,
     "",
     "已加载场景，可以开始输入 Git 命令排查现场。",
     "建议先敲 git status / git log / git reflog 摸清仓库现状，系统会实时解释每一步的影响。",
@@ -455,13 +513,15 @@ pub fn load_scenario_json(id : String) -> String {
 pub fn exec_command_json(command_text : String) -> String {
   let old_repo = current_repo()
   let res = @lab.execute(old_repo, command_text)
-  if res.repo != old_repo {
+  let changed = res.repo != old_repo
+  if changed {
     session_undo_stack.val.push(old_repo)
     session_cmd_log.val.push(command_text)
     session_repo.val = Some(res.repo)
   }
   build_response_json(
     res.ok,
+    changed,
     command_text,
     res.output,
     res.explanation,
@@ -480,6 +540,7 @@ pub fn undo_json() -> String {
     let r = current_repo()
     return build_response_json(
       false,
+      false,
       "undo",
       "已经回到场景初始状态，没有可撤销的步骤。",
       "撤销栈为空。",
@@ -495,6 +556,7 @@ pub fn undo_json() -> String {
       session_repo.val = Some(p)
       build_response_json(
         true,
+        true,
         "undo",
         "已撤销上一步操作，仓库恢复到上一个快照。",
         "由于核心采用不可变快照栈，撤销可以无损还原所有指针、暂存区和工作区。",
@@ -504,7 +566,7 @@ pub fn undo_json() -> String {
       )
     }
     None =>
-      build_response_json(false, "undo", "撤销失败。", "状态异常。", [], [], current_repo())
+      build_response_json(false, false, "undo", "撤销失败。", "状态异常。", [], [], current_repo())
   }
 }
 
@@ -549,5 +611,5 @@ pub fn replay_commands_json(commands_text : String) -> String {
 #export_name("get_state_json")
 pub fn get_state_json() -> String {
   let r = current_repo()
-  build_response_json(true, "", "", "当前仓库状态已加载。", [], [], r)
+  build_response_json(true, false, "", "", "当前仓库状态已加载。", [], [], r)
 }

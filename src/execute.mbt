@@ -128,6 +128,151 @@ fn pick_resolved_lines(
 }
 
 ///|
+/// 检查文件内容是否仍包含未清理的冲突标记
+fn has_conflict_markers(lines : Array[String]) -> Bool {
+  for line in lines {
+    if line.contains("<<<<<<<") || line == "=======" || line.contains(">>>>>>>") {
+      return true
+    }
+  }
+  false
+}
+
+///|
+/// 在 git add 时自动标记不含冲突标记的冲突文件为已解决（对齐真实 Git 语义）
+fn mark_conflict_resolved_on_add(
+  repo : Repo,
+  path : String,
+  lines : Array[String],
+  events : Array[TraceEvent]
+) -> Unit {
+  if has_conflict_markers(lines) {
+    return
+  }
+  match repo.merging {
+    Some(m) =>
+      match m.conflicts.get(path) {
+        Some(cf) =>
+          if !cf.resolved {
+            m.conflicts[path] = {
+              path: cf.path,
+              ours: cf.ours,
+              theirs: cf.theirs,
+              resolved: true,
+            }
+            events.push(ConflictResolved(path))
+          }
+        None => ()
+      }
+    None => ()
+  }
+  match repo.rebasing {
+    Some(rb) =>
+      match rb.conflicts.get(path) {
+        Some(cf) =>
+          if !cf.resolved {
+            rb.conflicts[path] = {
+              path: cf.path,
+              ours: cf.ours,
+              theirs: cf.theirs,
+              resolved: true,
+            }
+            events.push(ConflictResolved(path))
+          }
+        None => ()
+      }
+    None => ()
+  }
+}
+
+///|
+/// 获取当前 HEAD 提交的文件树
+fn current_head_tree(repo : Repo) -> Map[String, Array[String]] {
+  match repo.head_commit_id() {
+    Some(cid) =>
+      match repo.commits.get(cid) {
+        Some(c) => c.tree
+        None => Map([])
+      }
+    None => Map([])
+  }
+}
+
+///|
+/// 检查切换目标提交是否会覆盖工作区/暂存区中未提交的本地修改
+fn find_dirty_overwrite(
+  repo : Repo,
+  target_tree : Map[String, Array[String]]
+) -> String? {
+  let head_tree = current_head_tree(repo)
+  let checked : Map[String, Bool] = Map([])
+  for k, _ in repo.worktree {
+    checked[k] = true
+  }
+  for k, _ in repo.index {
+    checked[k] = true
+  }
+  for k, _ in head_tree {
+    checked[k] = true
+  }
+  for k, _ in checked {
+    let h = head_tree.get(k)
+    let w = repo.worktree.get(k)
+    let ix = repo.index.get(k)
+    let is_dirty = w != h || ix != h
+    if is_dirty && target_tree.get(k) != h {
+      return Some(k)
+    }
+  }
+  None
+}
+
+///|
+/// 切换提交时更新未修改文件，同时保留不冲突的本地未提交改动
+fn checkout_tree_preserving_dirty(
+  repo : Repo,
+  head_tree : Map[String, Array[String]],
+  target_tree : Map[String, Array[String]]
+) -> Unit {
+  let dirty_wt : Map[String, Array[String]] = Map([])
+  let dirty_idx : Map[String, Array[String]] = Map([])
+  let dirty_wt_keys : Map[String, Bool] = Map([])
+  let dirty_idx_keys : Map[String, Bool] = Map([])
+  for k, v in repo.worktree {
+    if Some(v) != head_tree.get(k) {
+      dirty_wt[k] = clone_lines(v)
+      dirty_wt_keys[k] = true
+    }
+  }
+  for k, v in repo.index {
+    if Some(v) != head_tree.get(k) {
+      dirty_idx[k] = clone_lines(v)
+      dirty_idx_keys[k] = true
+    }
+  }
+  sync_index_and_worktree(repo, target_tree)
+  for k, _ in dirty_wt_keys {
+    match dirty_wt.get(k) {
+      Some(v) => repo.worktree[k] = clone_lines(v)
+      None => ()
+    }
+  }
+  for k, _ in dirty_idx_keys {
+    match dirty_idx.get(k) {
+      Some(v) => repo.index[k] = clone_lines(v)
+      None => ()
+    }
+  }
+}
+
+///|
+/// 判断工作区或暂存区是否存在未提交改动
+fn has_uncommitted_changes(repo : Repo) -> Bool {
+  let head_tree = current_head_tree(repo)
+  !trees_equal(head_tree, repo.worktree) || !trees_equal(head_tree, repo.index)
+}
+
+///|
 /// 纯状态机入口：接收当前 Repo 与命令文本，返回全新 Repo 与中文诊断
 pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
   let cmd = parse_command(command_text)
@@ -227,12 +372,13 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
       if target == "." {
         for k, v in repo.worktree {
           repo.index[k] = clone_lines(v)
+          mark_conflict_resolved_on_add(repo, k, v, events)
         }
         {
           ok: true,
           repo,
           output: "已将工作区所有文件加入暂存区。",
-          explanation: "暂存区（index）已同步当前工作区的全部快照，现在可以用 git commit 或 git rebase --continue。",
+          explanation: "暂存区（index）已同步当前工作区的全部快照（无冲突标记的冲突文件已自动标记为已解决），现在可以用 git commit 或 git rebase --continue。",
           warnings,
           events,
         }
@@ -247,6 +393,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
             )
           Some(lines) => {
             repo.index[target] = clone_lines(lines)
+            mark_conflict_resolved_on_add(repo, target, lines, events)
             {
               ok: true,
               repo,
@@ -277,6 +424,16 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
       let mut is_merge_commit = false
       match repo.merging {
         Some(m) => {
+          for path, _ in m.conflicts {
+            if repo.index.get(path) != repo.worktree.get(path) {
+              return fail_result(
+                orig_repo,
+                "错误：冲突文件 " + path + " 尚未加入暂存区，无法完成合并提交。",
+                "resolve 只修改了工作区，请先执行 git add " + path + "（或 git add .）将其加入暂存区，再运行 git commit。",
+                [],
+              )
+            }
+          }
           parents.push(m.merge_head)
           is_merge_commit = true
           repo.merging = None
@@ -334,7 +491,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
         events,
       }
     }
-    GitBranchList => {
+    GitBranchList(include_all) => {
       let buf = StringBuilder()
       for b, cid in repo.branches {
         let mark = match repo.head {
@@ -343,11 +500,71 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
         }
         buf.write_string(mark + b + " -> " + cid + "\n")
       }
+      if include_all {
+        match repo.remote {
+          Some(r) =>
+            for tb, tcid in r.tracking_branches {
+              buf.write_string("  remotes/" + tb + " -> " + tcid + "\n")
+            }
+          None => ()
+        }
+      }
       {
         ok: true,
         repo,
         output: buf.to_string(),
-        explanation: "列出了当前仓库的所有本地分支及其指向的提交（带 * 号的是当前所在分支）。",
+        explanation: if include_all {
+          "列出了当前仓库的全部本地分支与远程追踪分支（带 * 号的是当前所在分支）。"
+        } else {
+          "列出了当前仓库的所有本地分支及其指向的提交（带 * 号的是当前所在分支）。"
+        },
+        warnings,
+        events,
+      }
+    }
+    GitBranchDelete(name, force) => {
+      match repo.head {
+        Attached(hb) =>
+          if hb == name {
+            return fail_result(
+              orig_repo,
+              "错误：不能删除当前所在的分支 " + name + "。",
+              "请先使用 git checkout 切换到其他分支，再删除 " + name + "。",
+              [],
+            )
+          }
+        Detached(_) => ()
+      }
+      let target_cid = match repo.branches.get(name) {
+        Some(cid) => cid
+        None =>
+          return fail_result(
+            orig_repo,
+            "错误：找不到要删除的分支 " + name + "。",
+            "请先运行 git branch 查看存在的本地分支名。",
+            [],
+          )
+      }
+      if !force {
+        match repo.head_commit_id() {
+          Some(hcid) =>
+            if !is_ancestor(repo, target_cid, hcid) {
+              return fail_result(
+                orig_repo,
+                "错误：分支 " + name + " 尚未完全合并到当前 HEAD，安全删除被拒绝。",
+                "若确认要强制删除该分支指针，请使用 git branch -D " + name + "（提交对象仍会留在仓库中）。",
+                [],
+              )
+            }
+          None => ()
+        }
+      }
+      repo.branches.remove(name)
+      {
+        ok: true,
+        repo,
+        output: "已删除分支 " + name + "（原指向 " + target_cid + "）。",
+        explanation: "已移除分支指针 " + name + "；其原本指向的提交 " + target_cid + " 仍保留在仓库对象中，必要时可通过 reflog 找回。",
         warnings,
         events,
       }
@@ -391,7 +608,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
         events,
       }
     }
-    GitCheckout(target, create_new) => {
+    GitCheckout(target, create_new, start_opt) => {
       if repo.merging is Some(_) || repo.rebasing is Some(_) {
         return fail_result(
           orig_repo,
@@ -400,6 +617,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
           [],
         )
       }
+      let head_tree = current_head_tree(repo)
       if create_new {
         if repo.branches.contains(target) {
           return fail_result(
@@ -409,9 +627,42 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
             [],
           )
         }
-        let cid = match repo.head_commit_id() {
-          Some(c) => c
-          None => return fail_result(orig_repo, "错误：HEAD 无效。", "仓库状态异常。", [])
+        let cid = match start_opt {
+          Some(expr) =>
+            match resolve_ref(repo, expr) {
+              Some(c) => c
+              None =>
+                return fail_result(
+                  orig_repo,
+                  "错误：无法解析起点引用 " + expr + "。",
+                  "请检查提交编号、分支名或 HEAD@{n} 是否正确。",
+                  [],
+                )
+            }
+          None =>
+            match repo.head_commit_id() {
+              Some(c) => c
+              None =>
+                return fail_result(orig_repo, "错误：HEAD 无效。", "仓库状态异常。", [])
+            }
+        }
+        match repo.commits.get(cid) {
+          Some(tc) => {
+            match find_dirty_overwrite(repo, tc.tree) {
+              Some(conflict_file) =>
+                return fail_result(
+                  orig_repo,
+                  "错误：本地未提交的改动（" + conflict_file + "）将被切换到 " + cid + " 覆盖。",
+                  "请先 git commit 提交本地改动，或用 git reset --hard 放弃改动后再切换。",
+                  [],
+                )
+              None => ()
+            }
+            if repo.head_commit_id() != Some(cid) {
+              checkout_tree_preserving_dirty(repo, head_tree, tc.tree)
+            }
+          }
+          None => ()
         }
         repo.branches[target] = cid
         repo.head = Attached(target)
@@ -422,18 +673,30 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
           ok: true,
           repo,
           output: "已创建并切换到新分支 " + target + "（指向 " + cid + "）。",
-          explanation: "新建分支 " + target + " 指向当前提交 " + cid + "，并把 HEAD 附着到该分支上。",
+          explanation: "新建分支 " + target + " 指向提交 " + cid + "，并把 HEAD 附着到该分支上。",
           warnings,
           events,
         }
       }
       match repo.branches.get(target) {
         Some(cid) => {
-          repo.head = Attached(target)
           match repo.commits.get(cid) {
-            Some(c) => sync_index_and_worktree(repo, c.tree)
+            Some(c) => {
+              match find_dirty_overwrite(repo, c.tree) {
+                Some(conflict_file) =>
+                  return fail_result(
+                    orig_repo,
+                    "错误：本地未提交的改动（" + conflict_file + "）将被切换分支覆盖。",
+                    "请先 git commit 提交改动，或用 git reset --hard 放弃修改后再切换。",
+                    [],
+                  )
+                None => ()
+              }
+              checkout_tree_preserving_dirty(repo, head_tree, c.tree)
+            }
             None => ()
           }
+          repo.head = Attached(target)
           push_reflog(repo, cid, "checkout: moving to " + target)
           events.push(HeadChanged(target))
           return {
@@ -449,11 +712,23 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
       }
       match resolve_ref(repo, target) {
         Some(cid) => {
-          repo.head = Detached(cid)
           match repo.commits.get(cid) {
-            Some(c) => sync_index_and_worktree(repo, c.tree)
+            Some(c) => {
+              match find_dirty_overwrite(repo, c.tree) {
+                Some(conflict_file) =>
+                  return fail_result(
+                    orig_repo,
+                    "错误：本地未提交的改动（" + conflict_file + "）将被切换覆盖。",
+                    "请先 git commit 提交改动，或用 git reset --hard 放弃修改后再切换。",
+                    [],
+                  )
+                None => ()
+              }
+              checkout_tree_preserving_dirty(repo, head_tree, c.tree)
+            }
             None => ()
           }
+          repo.head = Detached(cid)
           push_reflog(repo, cid, "checkout: moving to " + cid)
           events.push(HeadChanged(cid))
           let w = warnings
@@ -477,6 +752,14 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
       }
     }
     GitReset(mode, target_expr) => {
+      if repo.rebasing is Some(_) {
+        return fail_result(
+          orig_repo,
+          "错误：当前处于 rebase 暂停冲突状态，不能直接执行 git reset。",
+          "请先运行 git rebase --abort 安全退回变基前的状态，或解决冲突后执行 git rebase --continue。",
+          [],
+        )
+      }
       let target_cid = match resolve_ref(repo, target_expr) {
         Some(cid) => cid
         None =>
@@ -556,11 +839,19 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
         }
       }
     GitMerge(target_expr) => {
-      if repo.merging is Some(_) {
+      if repo.merging is Some(_) || repo.rebasing is Some(_) {
         return fail_result(
           orig_repo,
-          "错误：已有正在进行的合并冲突。",
-          "请先解决冲突并 commit，或执行 git merge --abort。",
+          "错误：已有正在进行的合并或 rebase 冲突。",
+          "请先解决冲突并完成提交，或执行 --abort 回滚。",
+          [],
+        )
+      }
+      if has_uncommitted_changes(repo) {
+        return fail_result(
+          orig_repo,
+          "错误：工作区或暂存区存在未提交改动，无法执行合并。",
+          "请先 git commit 提交本地改动，或用 git reset --hard 清理后再合并。",
           [],
         )
       }
@@ -785,13 +1076,17 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
         events,
       }
     }
-    GitLog => {
-      let graph = render_log_graph(repo)
+    GitLog(include_all) => {
+      let graph = render_log_graph_with_opts(repo, include_all)
       {
         ok: true,
         repo,
         output: graph,
-        explanation: "按时间倒序展示了仓库提交图及各分支指针位置。",
+        explanation: if include_all {
+          "按时间倒序展示了所有分支及追踪分支可达的提交历史（不可达的平行宇宙提交仍需通过 git reflog 查找）。"
+        } else {
+          "按时间倒序展示了从当前 HEAD 出发可达的提交历史（被 reset/rebase 丢弃的提交不会出现在这里，需用 git reflog 找回）。"
+        },
         warnings,
         events,
       }

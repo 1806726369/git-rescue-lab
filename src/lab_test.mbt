@@ -907,3 +907,180 @@ test "84 拼写纠错：mrege 换位拼写推荐 git merge" {
   assert_eq(res.ok, false)
   assert_eq(res.output.contains("git merge"), true)
 }
+
+///|
+/// ==================== 12. v0.8 审计修复专项测试（85-100） ====================
+test "85 git log 可达性遍历：lost-reset 默认隐藏不可达 C3/C4" {
+  let sc = @src.scenario_lost_reset()
+  let r0 = (sc.init_repo)()
+  let res = @src.execute(r0, "git log")
+  assert_eq(res.ok, true)
+  assert_eq(res.output.contains("C2"), true)
+  assert_eq(res.output.contains("C1"), true)
+  assert_eq(res.output.contains("C3"), false)
+  assert_eq(res.output.contains("C4"), false)
+  let res_all = @src.execute(r0, "git log --all")
+  assert_eq(res_all.ok, true)
+  assert_eq(res_all.output.contains("C4"), false)
+}
+
+///|
+test "86 git log vs git log --all：双分支场景区分当前分支与全部分支" {
+  let sc = @src.scenario_merge_conflict()
+  let r0 = (sc.init_repo)()
+  let log_default = @src.execute(r0, "git log")
+  assert_eq(log_default.output.contains("C2"), true)
+  assert_eq(log_default.output.contains("C3"), false)
+  let log_all = @src.execute(r0, "git log --all")
+  assert_eq(log_all.output.contains("C2"), true)
+  assert_eq(log_all.output.contains("C3"), true)
+}
+
+///|
+test "87 HEAD@{n} 引用解析：支持 HEAD@{1} 与 HEAD@{1}~1" {
+  let sc = @src.scenario_lost_reset()
+  let r0 = (sc.init_repo)()
+  assert_eq(@src.resolve_ref(r0, "HEAD@{0}"), Some("C2"))
+  assert_eq(@src.resolve_ref(r0, "HEAD@{1}"), Some("C4"))
+  assert_eq(@src.resolve_ref(r0, "HEAD@{1}~1"), Some("C3"))
+  let res = @src.execute(r0, "git reset --hard HEAD@{1}")
+  assert_eq(res.ok, true)
+  assert_eq((sc.check_goal)(res.repo).passed, true)
+}
+
+///|
+test "88 合并冲突闭环：resolve 后跳过 git add 直接 commit 必须被拒绝" {
+  let sc = @src.scenario_merge_conflict()
+  let r1 = run_all((sc.init_repo)(), ["git merge feature", "resolve app.txt both"])
+  let bad_commit = @src.execute(r1, "git commit -m \"skip add\"")
+  assert_eq(bad_commit.ok, false)
+  assert_eq(bad_commit.output.contains("暂存区"), true)
+  assert_eq((sc.check_goal)(bad_commit.repo).passed, false)
+}
+
+///|
+test "89 合并冲突闭环：手动 edit 清除冲突标记 + git add + git commit 成功通关" {
+  let sc = @src.scenario_merge_conflict()
+  let r = run_all((sc.init_repo)(), [
+    "git merge feature",
+    "edit app.txt \"port = 8080\"",
+    "git add app.txt",
+    "git commit -m \"manual resolve\"",
+  ])
+  assert_eq((sc.check_goal)(r).passed, true)
+}
+
+///|
+test "90 合并冲突闭环：文件仍含冲突标记时 git add 不得解除冲突状态" {
+  let sc = @src.scenario_merge_conflict()
+  let r1 = run_all((sc.init_repo)(), ["git merge feature", "git add app.txt"])
+  let bad = @src.execute(r1, "git commit -m \"still conflicted\"")
+  assert_eq(bad.ok, false)
+}
+
+///|
+test "91 git branch -a 列出本地与追踪分支，不会创建名为 -a 的分支" {
+  let sc = @src.scenario_push_rejected()
+  let r0 = (sc.init_repo)()
+  let res = @src.execute(r0, "git branch -a")
+  assert_eq(res.ok, true)
+  assert_eq(res.repo.branches.contains("-a"), false)
+  assert_eq(res.output.contains("remotes/origin/main"), true)
+}
+
+///|
+test "92 git branch -d/-D 删除分支并拦截删除当前分支或非法 - 前缀分支名" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, ["git branch temp"])
+  let del_cur = @src.execute(r1, "git branch -d main")
+  assert_eq(del_cur.ok, false)
+  let bad_flag = @src.execute(r1, "git branch --unknown")
+  assert_eq(bad_flag.ok, false)
+  let del_ok = @src.execute(r1, "git branch -d temp")
+  assert_eq(del_ok.ok, true)
+  assert_eq(del_ok.repo.branches.contains("temp"), false)
+}
+
+///|
+test "93 git checkout -b / switch -c 支持指定起点引用 C4" {
+  let sc = @src.scenario_lost_reset()
+  let r0 = (sc.init_repo)()
+  let res = @src.execute(r0, "git checkout -b rescue C4")
+  assert_eq(res.ok, true)
+  assert_eq(res.repo.branches.get("rescue"), Some("C4"))
+  assert_eq((sc.check_goal)(res.repo).passed, true)
+  let res2 = @src.execute(r0, "git switch -c rescue2 HEAD@{1}")
+  assert_eq(res2.ok, true)
+  assert_eq(res2.repo.branches.get("rescue2"), Some("C4"))
+}
+
+///|
+test "94 命令解析边界：拒绝 && / ; / | 串联命令并明确提示" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = @src.execute(r0, "git add . && git commit -m \"v2\"")
+  assert_eq(r1.ok, false)
+  assert_eq(r1.output.contains("串联"), true)
+  let r2 = @src.execute(r0, "git status ; git log")
+  assert_eq(r2.ok, false)
+}
+
+///|
+test "95 rebase 冲突态执行 git reset --hard 必须被拦截" {
+  let sc = @src.scenario_rebase_abort()
+  let r0 = (sc.init_repo)()
+  let res = @src.execute(r0, "git reset --hard")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("rebase"), true)
+  assert_eq(res.repo.rebasing is Some(_), true)
+}
+
+///|
+test "96 未提交改动保护：checkout 拦截覆盖同名脏文件，保留不冲突脏文件" {
+  let sc = @src.scenario_merge_conflict()
+  let r0 = (sc.init_repo)()
+  // app.txt 在 main 与 feature 中不同 -> 切换必须拦截
+  let dirty_conflict = @src.execute(r0, "edit app.txt \"unsaved\"").repo
+  let blocked = @src.execute(dirty_conflict, "git checkout feature")
+  assert_eq(blocked.ok, false)
+  assert_eq(blocked.output.contains("覆盖"), true)
+  // README.md 在 main 与 feature 中相同 -> 切换保留未提交修改
+  let dirty_safe = @src.execute(r0, "edit README.md \"local note\"").repo
+  let allowed = @src.execute(dirty_safe, "git checkout feature")
+  assert_eq(allowed.ok, true)
+  assert_eq(allowed.repo.worktree.get("README.md"), Some(["local note"]))
+}
+
+///|
+test "97 未提交改动保护：存在脏文件时拦截 merge 与 rebase" {
+  let sc = @src.scenario_merge_conflict()
+  let r0 = @src.execute((sc.init_repo)(), "edit README.md \"wip\"").repo
+  assert_eq(@src.execute(r0, "git merge feature").ok, false)
+  assert_eq(@src.execute(r0, "git rebase feature").ok, false)
+}
+
+///|
+test "98 场景一验收收紧：git reset --soft HEAD~1 导致 main 残留脏暂存区不得通关" {
+  let sc = @src.scenario_wrong_branch()
+  let r_soft = run_all((sc.init_repo)(), ["git branch feature", "git reset --soft HEAD~1"])
+  assert_eq((sc.check_goal)(r_soft).passed, false)
+  let r_hard = run_all((sc.init_repo)(), ["git branch feature", "git reset --hard HEAD~1"])
+  assert_eq((sc.check_goal)(r_hard).passed, true)
+}
+
+///|
+test "99 未合并分支删除拦截：-d 拒绝删除未合并分支，-D 允许强制删除" {
+  let sc = @src.scenario_merge_conflict()
+  let r0 = (sc.init_repo)()
+  let safe_del = @src.execute(r0, "git branch -d feature")
+  assert_eq(safe_del.ok, false)
+  let force_del = @src.execute(r0, "git branch -D feature")
+  assert_eq(force_del.ok, true)
+  assert_eq(force_del.repo.branches.contains("feature"), false)
+}
+
+///|
+test "100 场景二端到端：通过 git checkout -b rescue HEAD@{1} 一键救回 C4" {
+  let sc = @src.scenario_lost_reset()
+  let r = run_all((sc.init_repo)(), ["git reflog", "git checkout -b rescue HEAD@{1}"])
+  assert_eq((sc.check_goal)(r).passed, true)
+}

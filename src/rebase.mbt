@@ -242,6 +242,14 @@ fn exec_rebase(
       [],
     )
   }
+  if has_uncommitted_changes(repo) {
+    return fail_result(
+      orig_repo,
+      "错误：工作区或暂存区存在未提交改动，无法开始 rebase。",
+      "请先 git commit 提交本地改动，或用 git reset --hard 清理后再执行 rebase。",
+      [],
+    )
+  }
   let head_cid = match repo.head_commit_id() {
     Some(id) => id
     None => return fail_result(orig_repo, "错误：HEAD 无效。", "仓库状态异常。", [])
