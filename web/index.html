@@ -16,7 +16,7 @@
       --ok: #22c55e;
       --warn: #f59e0b;
       --err: #ef4444;
-      --purple: #a78bfa;
+      --purple: #c084fc;
     }
     * { box-sizing: border-box; }
     body {
@@ -41,6 +41,27 @@
     .brand { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .brand span { font-size: 12px; color: var(--accent); background: rgba(56,189,248,.12); padding: 2px 8px; border-radius: 999px; }
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mode-switch {
+      display: inline-flex;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+    .mode-switch button.active {
+      background: #0284c7;
+      color: #fff;
+      font-weight: 600;
+    }
     select, button {
       background: var(--panel-alt);
       color: var(--text);
@@ -54,6 +75,8 @@
     button:disabled { opacity: .45; cursor: not-allowed; }
     .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
     .btn-primary:hover:not(:disabled) { background: #0369a1; color: #fff; }
+    .btn-clue { background: rgba(192,132,252,.14); border-color: rgba(192,132,252,.5); color: #e9d5ff; }
+    .btn-clue:hover:not(:disabled) { background: rgba(192,132,252,.24); color: #fff; }
     .banner {
       display: none;
       background: rgba(245,158,11,.15);
@@ -73,7 +96,7 @@
     .grid {
       flex: 1;
       display: grid;
-      grid-template-columns: 340px 1fr 360px;
+      grid-template-columns: 340px 1fr 370px;
       gap: 12px;
       padding: 12px;
       min-height: 0;
@@ -100,7 +123,20 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: #111b2e;
+      border-bottom: 1px solid var(--border);
+    }
+    .dot-main { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #0ea5e9; margin-right: 4px; vertical-align: -1px; }
+    .dot-ghost { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px dashed #c084fc; background: rgba(192,132,252,.18); margin-right: 4px; vertical-align: -1px; }
     /* Terminal */
     .term-log {
       flex: 1;
@@ -145,7 +181,7 @@
     .term-form input:focus { outline: none; border-color: var(--accent); }
     /* Graph & Time-Travel */
     .graph-wrap { flex: 1; overflow: auto; background: #0b1220; position: relative; }
-    svg#dag { width: 100%; height: 100%; min-height: 410px; display: block; }
+    svg#dag { width: 100%; height: 100%; min-height: 400px; display: block; }
     .node-circle { transition: all 0.25s ease; }
     .node-new { animation: pulse 0.8s ease; }
     @keyframes pulse {
@@ -177,6 +213,40 @@
     .box h3 { margin: 0 0 6px; font-size: 13.5px; color: var(--accent); }
     .goal-pass { border-color: var(--ok); background: rgba(34,197,94,.12); }
     .goal-pass h3 { color: var(--ok); }
+    .distress-bubble {
+      background: rgba(239,68,68,.09);
+      border: 1px solid rgba(239,68,68,.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 6px 0 8px;
+    }
+    .distress-sender { font-size: 12px; color: #fca5a5; font-weight: 600; margin-bottom: 4px; }
+    .clue-item {
+      background: rgba(192,132,252,.1);
+      border-left: 3px solid var(--purple);
+      padding: 7px 10px;
+      border-radius: 6px;
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: #f3e8ff;
+    }
+    .debrief-card {
+      margin-top: 8px;
+      background: rgba(34,197,94,.14);
+      border: 1px solid rgba(34,197,94,.5);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+    .debrief-stats {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #86efac;
+      background: rgba(34,197,94,.18);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
     .warn-box { border-color: rgba(245,158,11,.5); background: rgba(245,158,11,.1); color: #fde68a; }
     .conflict-box { border-color: rgba(239,68,68,.55); background: rgba(239,68,68,.08); }
     .conflict-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -196,8 +266,12 @@
 </head>
 <body>
   <header>
-    <div class="brand">Git 事故救援实验室 <span>MoonBit v0.4</span></div>
+    <div class="brand">Git 事故救援实验室 <span>MoonBit v0.5</span></div>
     <div class="toolbar">
+      <div class="mode-switch" role="group" aria-label="模式切换">
+        <button id="modeForensics" class="active">案发现场推理</button>
+        <button id="modeNormal">普通练习模式</button>
+      </div>
       <select id="scenarioSelect"></select>
       <button id="undoBtn" disabled>撤销上一步</button>
       <button id="resetBtn">重置场景</button>
@@ -226,11 +300,15 @@
       </form>
     </section>
 
-    <!-- 中栏：SVG 提交图 + 时间旅行滑杆 -->
+    <!-- 中栏：平行宇宙 SVG 提交图 + 时间旅行滑杆 -->
     <section class="card">
-      <div class="card-hd"><span>实时提交图（SVG）</span><span id="graphMeta"></span></div>
+      <div class="card-hd"><span>平行宇宙提交图（SVG）</span><span id="graphMeta"></span></div>
+      <div class="legend">
+        <span><i class="dot-main"></i>主宇宙（分支 / HEAD 可达）</span>
+        <span><i class="dot-ghost"></i>平行宇宙（已丢弃 / 被替换，挂 reflog 坐标可找回）</span>
+      </div>
       <div class="graph-wrap">
-        <svg id="dag" viewBox="0 0 640 480"></svg>
+        <svg id="dag" viewBox="0 0 680 460"></svg>
       </div>
       <div class="timeline-bar">
         <span>时间旅行</span>
@@ -239,9 +317,9 @@
       </div>
     </section>
 
-    <!-- 右栏：中文诊断与目标清单 -->
+    <!-- 右栏：案发现场 / 中文诊断与目标清单 -->
     <section class="card">
-      <div class="card-hd"><span>中文诊断与目标</span><span id="statusBadge">进行中</span></div>
+      <div class="card-hd"><span id="rightPanelTitle">案发现场与线索</span><span id="statusBadge">调查中</span></div>
       <div class="side-body">
         <div id="goalBox" class="box"></div>
         <div id="explainBox" class="box">
@@ -259,8 +337,12 @@
   </main>
 
   <script type="module">
+    const LAB_JS_PATH = "./lab.js";
     const banner = document.getElementById("loadBanner");
     const challengeBanner = document.getElementById("challengeBanner");
+    const modeForensicsBtn = document.getElementById("modeForensics");
+    const modeNormalBtn = document.getElementById("modeNormal");
+    const rightPanelTitle = document.getElementById("rightPanelTitle");
     const scenarioSelect = document.getElementById("scenarioSelect");
     const undoBtn = document.getElementById("undoBtn");
     const resetBtn = document.getElementById("resetBtn");
@@ -277,6 +359,8 @@
     let currentState = null;
     let timeline = [];
     let challengePar = null;
+    let playMode = "forensics"; // "forensics" | "normal"
+    let clueLevel = 0; // 0..3
     const inputHistory = [];
     let historyCursor = -1;
 
@@ -315,9 +399,21 @@
       return reach;
     }
 
+    function buildReflogMap(repo) {
+      // 每个 commit 取最近（最小 index）的一条 HEAD@{n} 坐标
+      const map = new Map();
+      for (const entry of repo.reflog || []) {
+        if (!map.has(entry.commit)) {
+          map.set(entry.commit, entry.ref);
+        }
+      }
+      return map;
+    }
+
     function renderGraph(repo, events) {
       const commits = repo.commits || [];
       const reachable = computeReachable(repo);
+      const reflogMap = buildReflogMap(repo);
       const newIds = new Set((events || []).filter(e => e.type === "CommitCreated").map(e => e.id));
       const pos = new Map();
       const depthMap = new Map();
@@ -328,24 +424,42 @@
         }
         depthMap.set(c.id, d);
       }
+      // 同深度中主宇宙排左侧，平行宇宙（不可达提交）排右侧独立车道
       const rows = new Map();
       for (const c of commits) {
         const d = depthMap.get(c.id) ?? 0;
-        if (!rows.has(d)) rows.set(d, []);
-        rows.get(d).push(c.id);
+        if (!rows.has(d)) rows.set(d, { main: [], ghost: [] });
+        if (reachable.has(c.id)) {
+          rows.get(d).main.push(c.id);
+        } else {
+          rows.get(d).ghost.push(c.id);
+        }
       }
       const maxD = Math.max(0, ...depthMap.values());
-      const height = Math.max(430, (maxD + 2) * 86);
-      dag.setAttribute("viewBox", `0 0 640 ${height}`);
-      for (const [d, ids] of rows.entries()) {
-        const y = height - 60 - d * 82;
-        ids.forEach((id, idx) => {
-          const x = 150 + idx * 145;
+      const height = Math.max(420, (maxD + 2) * 90);
+      let maxX = 680;
+      for (const [d, group] of rows.entries()) {
+        const y = height - 60 - d * 86;
+        group.main.forEach((id, idx) => {
+          const x = 135 + idx * 170;
           pos.set(id, { x, y });
+          maxX = Math.max(maxX, x + 220);
+        });
+        const ghostStart = group.main.length > 0 ? 135 + group.main.length * 185 : 320;
+        group.ghost.forEach((id, idx) => {
+          const x = ghostStart + idx * 185;
+          pos.set(id, { x, y });
+          maxX = Math.max(maxX, x + 220);
         });
       }
+      dag.setAttribute("viewBox", `0 0 ${maxX} ${height}`);
 
-      let svg = `<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker></defs>`;
+      let svg = `<defs>
+        <marker id="arrow-main" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+        <marker id="arrow-ghost" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a855f7"/></marker>
+      </defs>`;
+
+      // 绘制边（子 -> 父）：主宇宙实线，平行宇宙半透明紫色虚线
       for (const c of commits) {
         const from = pos.get(c.id);
         const ghost = !reachable.has(c.id);
@@ -353,15 +467,19 @@
           const to = pos.get(pid);
           if (!from || !to) continue;
           const midY = (from.y + to.y) / 2;
-          const dash = ghost ? `stroke-dasharray="4 4" opacity="0.45"` : "";
-          svg += `<path d="M ${from.x} ${from.y + 18} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y - 18}" fill="none" stroke="#475569" stroke-width="2.2" ${dash} marker-end="url(#arrow)" />`;
+          if (ghost) {
+            svg += `<path d="M ${from.x} ${from.y + 18} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y - 18}" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="5 4" opacity="0.58" marker-end="url(#arrow-ghost)" />`;
+          } else {
+            svg += `<path d="M ${from.x} ${from.y + 18} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y - 18}" fill="none" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow-main)" />`;
+          }
         }
       }
 
+      // 收集指针标签与平行宇宙 reflog 坐标标签
       const labelsByCommit = new Map();
-      const pushLabel = (cid, text, color) => {
+      const pushLabel = (cid, text, bg, fg = "#0f172a") => {
         if (!labelsByCommit.has(cid)) labelsByCommit.set(cid, []);
-        labelsByCommit.get(cid).push({ text, color });
+        labelsByCommit.get(cid).push({ text, bg, fg });
       };
       if (repo.head.kind === "Detached") {
         pushLabel(repo.head.commit, "HEAD (游离)", "#f59e0b");
@@ -373,33 +491,43 @@
       for (const rb of repo.remote_branches || []) {
         pushLabel(rb.commit, rb.name, "#a78bfa");
       }
+      let ghostCount = 0;
+      for (const c of commits) {
+        if (!reachable.has(c.id)) {
+          ghostCount++;
+          const refCoord = reflogMap.get(c.id);
+          const tagText = refCoord ? `${refCoord} · 可找回` : "平行宇宙 · 可找回";
+          pushLabel(c.id, tagText, "#581c87", "#f3e8ff");
+        }
+      }
 
+      // 绘制提交节点
       for (const c of commits) {
         const p = pos.get(c.id);
         if (!p) continue;
         const ghost = !reachable.has(c.id);
         const isHeadCommit = repo.head.commit === c.id;
-        const fill = isHeadCommit ? "#0ea5e9" : "#1e293b";
-        const stroke = ghost ? "#64748b" : (isHeadCommit ? "#e0f2fe" : "#38bdf8");
+        const fill = ghost ? "rgba(88,28,135,0.28)" : (isHeadCommit ? "#0ea5e9" : "#1e293b");
+        const stroke = ghost ? "#c084fc" : (isHeadCommit ? "#e0f2fe" : "#38bdf8");
         const cls = newIds.has(c.id) ? "node-circle node-new" : "node-circle";
-        const op = ghost ? `opacity="0.48"` : "";
+        const op = ghost ? `opacity="0.68"` : "";
         const dash = ghost ? `stroke-dasharray="4 3"` : "";
         svg += `<g class="${cls}" ${op}>`;
         svg += `<circle cx="${p.x}" cy="${p.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="2.5" ${dash} />`;
-        svg += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" font-family="monospace">${escHtml(c.id)}</text>`;
-        const msgText = ghost ? `${c.message} (reflog 可找回)` : c.message;
-        svg += `<text x="${p.x + 28}" y="${p.y + 4}" fill="#94a3b8" font-size="11.5">${escHtml(msgText)}</text>`;
+        svg += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="${ghost ? "#e9d5ff" : "#f8fafc"}" font-size="12" font-weight="700" font-family="monospace">${escHtml(c.id)}</text>`;
+        svg += `<text x="${p.x + 26}" y="${p.y + 4}" fill="${ghost ? "#c4b5fd" : "#94a3b8"}" font-size="11.5">${escHtml(c.message)}</text>`;
         const tags = labelsByCommit.get(c.id) || [];
         tags.forEach((t, idx) => {
-          const ty = p.y - 26 - idx * 20;
-          const tw = Math.max(54, t.text.length * 8 + 14);
-          svg += `<rect x="${p.x - tw / 2}" y="${ty - 13}" width="${tw}" height="18" rx="6" fill="${t.color}" />`;
-          svg += `<text x="${p.x}" y="${ty}" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700" font-family="monospace">${escHtml(t.text)}</text>`;
+          const ty = p.y - 26 - idx * 21;
+          const tw = Math.max(60, t.text.length * 8.2 + 16);
+          svg += `<rect x="${p.x - tw / 2}" y="${ty - 13}" width="${tw}" height="18" rx="6" fill="${t.bg}" />`;
+          svg += `<text x="${p.x}" y="${ty}" text-anchor="middle" fill="${t.fg}" font-size="11" font-weight="700" font-family="monospace">${escHtml(t.text)}</text>`;
         });
         svg += `</g>`;
       }
       dag.innerHTML = svg;
-      document.getElementById("graphMeta").textContent = `${commits.length} 个提交 · ${(repo.branches || []).length} 个分支`;
+      const ghostMeta = ghostCount > 0 ? ` · ${ghostCount} 个平行宇宙提交` : "";
+      document.getElementById("graphMeta").textContent = `${commits.length} 个提交 · ${(repo.branches || []).length} 个分支${ghostMeta}`;
     }
 
     function updateTimelineUI(index) {
@@ -413,28 +541,63 @@
       renderGraph(snap.repo, isLive ? snap.events : []);
     }
 
-    function renderState(state, { logCmd = true, recordTimeline = true, resetTimeline = false } = {}) {
-      currentState = state;
-      if (resetTimeline) {
-        timeline = [{ cmd: "初始状态", repo: state.repo, events: [] }];
-      } else if (recordTimeline) {
-        timeline.push({ cmd: state.command || "状态更新", repo: state.repo, events: state.events || [] });
-      }
-      updateTimelineUI(timeline.length - 1);
-
-      if (logCmd && (state.command || state.output)) {
-        appendLog(state.command, state.output, state.ok, state.warnings);
-      }
-      undoBtn.disabled = !state.can_undo;
-      const head = state.repo.head;
-      document.getElementById("headBadge").textContent =
-        head.kind === "Attached" ? `HEAD → ${head.value} (${head.commit})` : `detached HEAD (${head.commit})`;
-
+    function renderGoalBox(state) {
       const sc = scenarios.find(s => s.id === state.scenario_id);
       const steps = (state.command_log || []).length;
       const goalBox = document.getElementById("goalBox");
+      const hasForensics = Boolean(sc && sc.forensics);
+      const isForensics = playMode === "forensics" && hasForensics;
+
+      rightPanelTitle.textContent = isForensics ? "案发现场与线索" : "中文诊断与目标";
       goalBox.className = state.goal.passed ? "box goal-pass" : "box";
-      document.getElementById("statusBadge").textContent = state.goal.passed ? `已通关（${steps} 步）` : `进行中（${steps} 步）`;
+      document.getElementById("statusBadge").textContent = state.goal.passed
+        ? (isForensics ? `已破案（${steps} 步）` : `已通关（${steps} 步）`)
+        : (isForensics ? `调查中（${steps} 步）` : `进行中（${steps} 步）`);
+
+      if (isForensics) {
+        const f = sc.forensics;
+        let html = `<h3>案发现场求助</h3>`;
+        html += `<div class="distress-bubble"><div class="distress-sender">${escHtml(f.sender)} 发来紧急消息：</div><div>${escHtml(f.distress_msg)}</div></div>`;
+        if (!state.goal.passed) {
+          html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px">`;
+          html += `<span style="font-size:12px;color:var(--muted)">已解锁线索：${clueLevel} / 3 级（不扣分）</span>`;
+          if (clueLevel < 3) {
+            html += `<button id="unlockClueBtn" class="btn-clue">查看第 ${clueLevel + 1} 级线索</button>`;
+          }
+          html += `</div>`;
+        }
+        for (let i = 0; i < clueLevel && i < f.clues.length; i++) {
+          html += `<div class="clue-item">${escHtml(f.clues[i])}</div>`;
+        }
+        if (clueLevel >= 3 && !state.goal.passed && state.goal.details && state.goal.details.length) {
+          html += `<ul class="clean">${state.goal.details.map(d => `<li>${escHtml(d)}</li>`).join("")}</ul>`;
+        }
+        if (state.goal.passed) {
+          const clueBadge = clueLevel === 0 ? "零线索独立破案！" : `使用了 ${clueLevel} 级线索`;
+          html += `<div class="debrief-card">`;
+          html += `<div class="debrief-stats">真相揭晓 · 共 ${steps} 步 · ${clueBadge}</div>`;
+          html += `<div><b>事故复盘：</b>${escHtml(f.debrief)}</div>`;
+          if (challengePar !== null) {
+            const cmp = steps <= challengePar ? `你只用了 ${steps} 步，追平或超越了 ${challengePar} 步挑战！` : `你用了 ${steps} 步通关，挑战目标是 ${challengePar} 步。`;
+            html += `<div style="margin-top:4px;color:#86efac">${escHtml(cmp)}</div>`;
+          }
+          if (sc.teaching_points && sc.teaching_points.length) {
+            html += `<ul class="clean">${sc.teaching_points.map(p => `<li>${escHtml(p)}</li>`).join("")}</ul>`;
+          }
+          html += `</div>`;
+        }
+        goalBox.innerHTML = html;
+        const clueBtn = document.getElementById("unlockClueBtn");
+        if (clueBtn) {
+          clueBtn.addEventListener("click", () => {
+            clueLevel = Math.min(3, clueLevel + 1);
+            renderGoalBox(currentState);
+          });
+        }
+        return;
+      }
+
+      // 普通练习模式（保留 v0.4 熟悉界面）
       let gHtml = `<h3>${escHtml(sc ? sc.title : "自由沙盒")}</h3>`;
       if (sc) {
         gHtml += `<div><b>背景：</b>${escHtml(sc.background)}</div>`;
@@ -454,6 +617,26 @@
         gHtml += `<ul class="clean">${sc.teaching_points.map(p => `<li>${escHtml(p)}</li>`).join("")}</ul></details>`;
       }
       goalBox.innerHTML = gHtml;
+    }
+
+    function renderState(state, { logCmd = true, recordTimeline = true, resetTimeline = false } = {}) {
+      currentState = state;
+      if (resetTimeline) {
+        timeline = [{ cmd: "初始状态", repo: state.repo, events: [] }];
+      } else if (recordTimeline) {
+        timeline.push({ cmd: state.command || "状态更新", repo: state.repo, events: state.events || [] });
+      }
+      updateTimelineUI(timeline.length - 1);
+
+      if (logCmd && (state.command || state.output)) {
+        appendLog(state.command, state.output, state.ok, state.warnings);
+      }
+      undoBtn.disabled = !state.can_undo;
+      const head = state.repo.head;
+      document.getElementById("headBadge").textContent =
+        head.kind === "Attached" ? `HEAD → ${head.value} (${head.commit})` : `detached HEAD (${head.commit})`;
+
+      renderGoalBox(state);
 
       document.getElementById("explainText").textContent = state.explanation || "";
       const warnBox = document.getElementById("warnBox");
@@ -494,6 +677,13 @@
       ).join("");
     }
 
+    function setMode(mode) {
+      playMode = mode;
+      modeForensicsBtn.classList.toggle("active", mode === "forensics");
+      modeNormalBtn.classList.toggle("active", mode === "normal");
+      if (currentState) renderGoalBox(currentState);
+    }
+
     function runCmd(cmd) {
       if (!api || !cmd.trim()) return;
       inputHistory.push(cmd);
@@ -504,10 +694,10 @@
 
     async function boot() {
       try {
-        api = await import("./lab.js");
+        api = await import(LAB_JS_PATH);
       } catch (err) {
         banner.style.display = "block";
-        banner.innerHTML = `未检测到 MoonBit 编译产物 <code>web/lab.js</code>。请在项目根目录执行：<code>moon build --target js &amp;&amp; cp _build/js/debug/build/cmd/web/web.js web/lab.js</code>（使用 <code>--release</code> 时路径为 <code>_build/js/release/build/cmd/web/web.js</code>），然后刷新本页。`;
+        banner.innerHTML = `未检测到 MoonBit 编译产物 <code>${escHtml(LAB_JS_PATH)}</code>。请在项目根目录执行：<code>moon build --target js &amp;&amp; cp _build/js/debug/build/cmd/web/web.js web/lab.js</code>（使用 <code>--release</code> 时路径为 <code>_build/js/release/build/cmd/web/web.js</code>），然后刷新本页。`;
         return;
       }
       scenarios = JSON.parse(api.list_scenarios_json());
@@ -515,6 +705,8 @@
 
       const params = new URLSearchParams(location.search);
       const initId = params.get("scenario") || scenarios[0].id;
+      const modeParam = params.get("mode");
+      if (modeParam === "normal") setMode("normal");
       const parParam = params.get("par");
       if (parParam && !Number.isNaN(Number(parParam))) {
         challengePar = Number(parParam);
@@ -522,6 +714,7 @@
         challengeBanner.textContent = `步数挑战：分享者用 ${challengePar} 步救回了这个仓库，试试你能几步？`;
       }
       scenarioSelect.value = initId;
+      clueLevel = 0;
       termLog.innerHTML = "";
       const initState = JSON.parse(api.load_scenario_json(initId));
       renderState(initState, { logCmd: true, resetTimeline: true });
@@ -533,13 +726,14 @@
       }
     }
 
-    timeSlider.addEventListener("input", () => {
-      updateTimelineUI(Number(timeSlider.value));
-    });
+    modeForensicsBtn.addEventListener("click", () => setMode("forensics"));
+    modeNormalBtn.addEventListener("click", () => setMode("normal"));
+    timeSlider.addEventListener("input", () => updateTimelineUI(Number(timeSlider.value)));
     scenarioSelect.addEventListener("change", () => {
       if (!api) return;
       challengePar = null;
       challengeBanner.style.display = "none";
+      clueLevel = 0;
       termLog.innerHTML = "";
       renderState(JSON.parse(api.load_scenario_json(scenarioSelect.value)), { logCmd: true, resetTimeline: true });
     });
@@ -550,6 +744,7 @@
     });
     resetBtn.addEventListener("click", () => {
       if (!api) return;
+      clueLevel = 0;
       termLog.innerHTML = "";
       renderState(JSON.parse(api.reset_scenario_json()), { logCmd: true, resetTimeline: true });
     });
@@ -558,6 +753,7 @@
       const steps = (currentState.command_log || []).length;
       const url = new URL(location.href);
       url.searchParams.set("scenario", currentState.scenario_id);
+      url.searchParams.set("mode", playMode);
       if (currentState.goal && currentState.goal.passed && steps > 0) {
         url.searchParams.delete("cmds");
         url.searchParams.set("par", String(steps));

@@ -183,6 +183,35 @@ fn json_conflicts(repo : @lab.Repo) -> String {
 }
 
 ///|
+/// 序列化 reflog 倒序时间坐标（HEAD@{0}, HEAD@{1}, ...），供平行宇宙提交图标注
+fn json_reflog(repo : @lab.Repo) -> String {
+  let buf = StringBuilder()
+  buf.write_char('[')
+  let mut idx = repo.reflog.length() - 1
+  let mut step = 0
+  while idx >= 0 {
+    if step > 0 {
+      buf.write_char(',')
+    }
+    let e = repo.reflog[idx]
+    let ref_name = "HEAD@{" + step.to_string() + "}"
+    buf.write_string(
+      "{\"ref\":" +
+      json_str(ref_name) +
+      ",\"commit\":" +
+      json_str(e.commit_id) +
+      ",\"action\":" +
+      json_str(e.action) +
+      "}",
+    )
+    idx = idx - 1
+    step = step + 1
+  }
+  buf.write_char(']')
+  buf.to_string()
+}
+
+///|
 /// 序列化整个 Repo 状态供网页版 SVG 图与面板渲染
 fn json_repo(repo : @lab.Repo) -> String {
   let head_json = match repo.head {
@@ -204,7 +233,6 @@ fn json_repo(repo : @lab.Repo) -> String {
       json_str(cid) +
       "}"
   }
-  // commits 按编号升序输出（C1, C2, ...）
   let commits_buf = StringBuilder()
   commits_buf.write_char('[')
   let mut first_c = true
@@ -230,7 +258,6 @@ fn json_repo(repo : @lab.Repo) -> String {
     }
   }
   commits_buf.write_char(']')
-  // branches
   let br_buf = StringBuilder()
   br_buf.write_char('[')
   let mut first_b = true
@@ -244,7 +271,6 @@ fn json_repo(repo : @lab.Repo) -> String {
     )
   }
   br_buf.write_char(']')
-  // remote tracking branches
   let rem_buf = StringBuilder()
   rem_buf.write_char('[')
   let mut first_r = true
@@ -270,6 +296,8 @@ fn json_repo(repo : @lab.Repo) -> String {
   br_buf.to_string() +
   ",\"remote_branches\":" +
   rem_buf.to_string() +
+  ",\"reflog\":" +
+  json_reflog(repo) +
   ",\"worktree\":" +
   json_tree(repo.worktree) +
   ",\"index\":" +
@@ -281,6 +309,26 @@ fn json_repo(repo : @lab.Repo) -> String {
   ",\"rebasing\":" +
   (if repo.rebasing is Some(_) { "true" } else { "false" }) +
   "}"
+}
+
+///|
+/// 为 6 个场景提供「案发现场推理模式」的求助消息、三级线索与真相复盘（纯导出层扩展，不触碰 src/）
+fn scenario_forensics_json(id : String) -> String {
+  match id {
+    "wrong-branch" =>
+      "{\"sender\":\"后端队友 · 阿杰\",\"distress_msg\":\"救命！我刚才写完半成品顺手就 commit 了，发完才发现右下角写着 main……待会测试同学就要拉 main 发预发环境，能不能神不知鬼不觉把这次提交挪去 feature，让 main 干干净净像没发生过一样？\",\"clues\":[\"一级线索（排查方向）：先敲 git log 和 git branch，看看当前 main 指在哪个提交、feature 分支存不存在。\",\"二级线索（关键证据）：误提交 C3 已经落在了 main 上，但分支只是指针——先建一个 feature 分支把 C3 拴住，再把 main 往回拨一步。\",\"三级线索（完整目标）：把误提交 C3 保存在 feature 分支，同时让 main 恢复到 C2（目标清单已解锁）。\"],\"debrief\":\"这是最常见的「切错分支就提交」事故：你在 main 上直接产生了 C3。因为分支本质只是指向提交的指针，先 git branch feature 保住 C3，再把 main 回退到 C2，就能无损恢复现场。\"}"
+    "lost-reset" =>
+      "{\"sender\":\"前端队友 · 小林\",\"distress_msg\":\"完了完了！！我刚才想撤回点东西，照网上复制了条 git reset --hard HEAD~2，一回车昨天熬夜写的两个提交全从 git log 里蒸发了！10 分钟后组长要拉代码看进度，能救回来吗？！\",\"clues\":[\"一级线索（排查方向）：git log 看不见不代表提交真的被删了——试试 git reflog，查一下 HEAD 最近是怎么跳走的。\",\"二级线索（关键证据）：留意提交图里半透明的「平行宇宙」和 reflog 里的 C4 编号：reset --hard 只是挪走了指针，C3/C4 还在仓库里。\",\"三级线索（完整目标）：通过 git reflog 找回 C4，并让 main（或新建的 rescue 分支）重新指向 C4（目标清单已解锁）。\"],\"debrief\":\"刚才的 git reset --hard HEAD~2 把 main 从 C4 强行拨回了 C2，所以 git log 顺着 main 找不到 C3 和 C4。但 Git 几乎不会立刻删掉提交对象，通过 reflog 坐标找到 C4 并重新把分支指回去，熬夜写的代码完好无损。\"}"
+    "merge-conflict" =>
+      "{\"sender\":\"发版值班 · 老周\",\"distress_msg\":\"上线前我要把 feature 合进 main，结果一合并满屏报错，打开 app.txt 里面冒出一堆 <<<<<<< 和 =======，我完全不敢乱删……现在卡在这动弹不得，快帮我把这两个分支顺利合完！\",\"clues\":[\"一级线索（排查方向）：先敲 git status 和 git log 看看 main 和 feature 各自改了什么，再试着把 feature 合并进来观察冲突提示。\",\"二级线索（关键证据）：main（8080 端口）和 feature（9090 端口）改了同一文件。在右侧冲突面板（或 resolve 命令）选定保留内容后，记得必须 git add 再 git commit。\",\"三级线索（完整目标）：在 main 上合并 feature，解决 app.txt 冲突并完成双父合并提交，无残留冲突（目标清单已解锁）。\"],\"debrief\":\"main 和 feature 基于 C1 分别改了 app.txt，Git 无法替你决定保留哪份改动，所以暂停合并并写入冲突标记。标准闭环是「解决冲突 → git add 暂存 → git commit 生成双父合并提交」（若想重来，随时可用 git merge --abort 安全退回）。\"}"
+    "detached-head" =>
+      "{\"sender\":\"救火队友 · 小陈\",\"distress_msg\":\"刚才线上报了个急 Bug，我 checkout 到旧版本排查，顺手改好还 commit 了。结果切分支前 Git 弹出红字警告说我在什么 detached HEAD，我一直接切回 main 是不是刚刚的修复就没了？！\",\"clues\":[\"一级线索（排查方向）：先运行 git status 和 git log，看看 HEAD 现在到底指在分支上，还是悬空指在某个提交上。\",\"二级线索（关键证据）：你刚提交的 C3 没有任何分支指针拴着，直接切回 main 它就会变成孤儿提交。先在当前位置建个新分支（如 rescue）固定住它。\",\"三级线索（完整目标）：新建分支保住游离提交 C3，并让 HEAD 回到正常分支状态（目标清单已解锁）。\"],\"debrief\":\"直接 checkout 到历史提交会进入 detached HEAD（游离态），此时新产生的提交 C3 只有 HEAD 孤零零指着。第一时间用 git branch rescue（或 git checkout -b rescue）给它拴上分支指针，切走就再也不会丢。\"}"
+    "rebase-abort" =>
+      "{\"sender\":\"实习生 · 小吴\",\"distress_msg\":\"听同事说 rebase 能让提交记录更好看，结果我一敲完就开始弹冲突，手忙脚乱改了一半现在彻底乱套了，连自己在哪个分支都看不清了……能先把仓库安全退回变基之前（或者帮我彻底收拾完）吗？\",\"clues\":[\"一级线索（排查方向）：先用 git status 确认当前是不是正卡在 rebase 暂停状态，以及原来所在的分支是哪一个。\",\"二级线索（关键证据）：rebase 到一半随时有逃生舱：直接 git rebase --abort 可以一秒无损回到变基前；想进阶修完则先 resolve 冲突，再 git add 和 git rebase --continue。\",\"三级线索（完整目标）：安全中止 rebase 回到 feature -> C3，或解决冲突并完成 rebase --continue（目标清单已解锁）。\"],\"debrief\":\"rebase 本质是把旧提交逐个复制到新基底上重放，中途遇冲突会暂停在游离态。越改越乱时，git rebase --abort 永远能完整回滚到变基前；若选择解决冲突并 --continue，被替换的旧提交也仍会留在平行宇宙里可供对照。\"}"
+    "push-rejected" =>
+      "{\"sender\":\"同组队友 · 阿明\",\"distress_msg\":\"下班前想把今天的代码 push 上去，结果终端直接报 [rejected] (fetch first) 把我拒了！组长刚说千万别手贱加 --force，不然明天我就得请全组喝奶茶……现在到底该怎么把代码安全推上去？\",\"clues\":[\"一级线索（排查方向）：先别强推！试试 git fetch 把远端最新情况拉到本地追踪分支，再用 git log 看看本地 main 和 origin/main 是怎么分叉的。\",\"二级线索（关键证据）：远端已经有队友的新提交 C3，你本地有 C2。先用 git merge origin/main 或 git rebase origin/main 把队友提交整合进来，再正常 git push。\",\"三级线索（完整目标）：先 git fetch 同步远程追踪分支，整合 origin/main 且不丢本地提交后成功 git push（目标清单已解锁）。\"],\"debrief\":\"push 被拒绝不是 Git 故障，而是保护机制防止你覆盖远端队友的新提交 C3。先 git fetch 更新 origin/main，再用 merge 或 rebase 整合双方改动，最后正常 git push，就能既保住本地提交又保护团队历史。\"}"
+    _ => "null"
+  }
 }
 
 ///|
@@ -343,7 +391,7 @@ fn build_response_json(
 }
 
 ///|
-/// 导出函数 1：列出全部 6 个救援场景元数据 + 自由沙盒模式
+/// 导出函数 1：列出全部 6 个救援场景元数据（含案发现场推理扩展字段）+ 自由沙盒模式
 #export_name("list_scenarios_json")
 pub fn list_scenarios_json() -> String {
   let buf = StringBuilder()
@@ -367,11 +415,13 @@ pub fn list_scenarios_json() -> String {
       json_str_array(sc.reference_commands) +
       ",\"teaching_points\":" +
       json_str_array(sc.teaching_points) +
+      ",\"forensics\":" +
+      scenario_forensics_json(sc.id) +
       "}",
     )
   }
   buf.write_string(
-    ",{\"id\":\"sandbox\",\"title\":\"自由沙盒模式\",\"background\":\"从干净仓库 C1 起步，自由练习分支、合并、重置与变基。\",\"goal\":\"无固定目标，可随时撤销试错。\",\"reference_commands\":[],\"teaching_points\":[\"可搭配 edit 与 git add 体验完整三区流转。\"]}]",
+    ",{\"id\":\"sandbox\",\"title\":\"自由沙盒模式\",\"background\":\"从干净仓库 C1 起步，自由练习分支、合并、重置与变基。\",\"goal\":\"无固定目标，可随时撤销试错。\",\"reference_commands\":[],\"teaching_points\":[\"可搭配 edit 与 git add 体验完整三区流转。\"],\"forensics\":null}]",
   )
   buf.to_string()
 }
@@ -391,8 +441,8 @@ pub fn load_scenario_json(id : String) -> String {
   build_response_json(
     true,
     "",
-    "已加载场景，可以开始输入 Git 命令。",
-    "点击左侧快捷命令或直接输入真实 Git 命令，系统会实时解释每一步的影响。",
+    "已加载场景，可以开始输入 Git 命令排查现场。",
+    "建议先敲 git status / git log / git reflog 摸清仓库现状，系统会实时解释每一步的影响。",
     [],
     [],
     repo,

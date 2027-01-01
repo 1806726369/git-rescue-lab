@@ -1,29 +1,29 @@
 # Git 事故救援实验室 (git-rescue-lab)
 
-不教「Git 是什么」，专门练「Git 搞砸了怎么救」。
+不教「Git 是什么」，专门练「Git 搞砸了怎么救」——**案发现场推理破案 + 平行宇宙提交图透视，让你一眼看懂被 `reset --hard` 丢弃和被 `rebase` 替换的提交去了哪。**
 
-基于 **MoonBit** 编写的纯状态机 Git 事故救援模拟器：每个场景给出一个已经搞砸的仓库和明确目标，用户敲真实 Git 命令把仓库救回来；系统用中文实时解释每条命令的影响和危险，并通过语义谓词自动判定是否救回。
+在线演示（零安装直接体验）：https://1806726369.github.io/git-rescue-lab/
+
+基于 **MoonBit** 编写的纯状态机 Git 事故救援模拟器：每个场景给出一个已经搞砸的仓库，用户敲真实 Git 命令把仓库救回来；系统用中文实时解释每条命令的影响和危险，并通过语义谓词自动判定是否救回。
 
 ## 与同类工具的差异
 
-国外已有成熟的 Learn Git Branching（偏关卡式命令教学）。本项目不做复刻，差异在三点：
+国外已有成熟的 Learn Git Branching（偏关卡式命令教学）。本项目不做复刻，差异在四点：
 
-1. **事故驱动**：从真实翻车现场出发（提交错分支、`reset --hard` 丢提交、合并冲突、detached HEAD、rebase 中止、push 被拒绝），而不是从零散命令出发。
-2. **中文实时诊断**：每条命令附带中文影响解释与危险警告，支持 Damerau-Levenshtein 拼写纠错（如 `gti`、`stauts`、`comit`）。
-3. **语义目标判定**：不绑死固定提交 ID，自动兼容多种合法解法（如场景六用 `merge` 或 `rebase` 均可通过），同时拦截破坏性操作（如 `push --force`）。
+1. **案发现场推理模式**：默认隐藏题目说明，只给你一句队友的崩溃求助消息和烂掉的仓库，自己敲 `git log` / `git reflog` / `git status` 查出真凶再救场，支持三级线索渐进解锁与通关「真相揭晓」复盘（也可随时一键切换回普通练习模式）。
+2. **平行宇宙提交图**：被 `reset --hard` 丢弃、被 `rebase` 替换的旧提交永远不从 SVG 图里消失，而是常驻显示为半透明虚线的「平行宇宙」，直接挂出 `reflog` 时间坐标（如 `HEAD@{1} · 可找回`）。
+3. **中文实时诊断**：每条命令附带中文影响解释与危险警告，支持 Damerau-Levenshtein 拼写纠错（如 `gti`、`stauts`、`brnach`）。
+4. **语义目标判定**：不绑死固定提交 ID，自动兼容多种合法解法（如场景六用 `merge` 或 `rebase` 均可通过），同时拦截破坏性操作（如 `push --force`）。
 
-## 网页版预览
+## 网页版功能与演示
 
-在线演示（零安装，打开即玩）：https://1806726369.github.io/git-rescue-lab/
+- **双模式切换**：顶部支持「案发现场推理」与「普通练习模式」随时切换，互不丢失进度。
+- **三栏响应式界面**：左侧终端 + 快捷命令、中间平行宇宙 SVG 提交图 + 时间旅行滑杆、右侧诊断/线索/冲突一键解决面板。
+- **步数挑战回放链接**：通关后一键复制带通关步数的挑战链接，打开即可发起步数挑战或自动重演命令序列。
 
-> 将本地运行的网页版三栏界面截图保存至 `docs/screenshot.png` 后即可在此展示：
+> 截图展示位（可将浏览器三栏界面截图保存至 `docs/screenshot.png` 后启用）：
 >
 > `![Git 事故救援实验室网页版](docs/screenshot.png)`
-
-网页版支持：
-- 三栏响应式布局（左侧终端 + 快捷命令、中间动态 SVG 提交图、右侧中文诊断 + 冲突一键解决面板 + 目标清单）。
-- **时间旅行滑杆**：拖动回看任意历史步骤的提交图快照，直观看到 `reset --hard` 前后提交对象的存在与恢复。
-- **步数挑战回放链接**：一键复制带场景、命令序列与通关步数的分享链接，打开自动重演并发起步数挑战。
 
 ## 支持命令一览
 
@@ -71,8 +71,8 @@ cp _build/js/debug/build/cmd/web/web.js web/lab.js
 # cp _build/js/release/build/cmd/web/web.js web/lab.js
 
 # 启动静态服务器（ES Module 需通过 HTTP 访问）
-python3 -m http.server 8000 -d web
-# 浏览器打开 http://localhost:8000
+python3 -m http.server 8000
+# 浏览器打开 http://localhost:8000（根目录 index.html）或 http://localhost:8000/web/
 ```
 
 ### 3. 发布到 mooncakes.io
@@ -88,6 +88,7 @@ moon publish
 ```
 git-rescue-lab/
   moon.mod
+  index.html         // GitHub Pages 根入口（加载 ./web/lab.js）
   README.md
   LICENSE
   docs/
@@ -117,11 +118,11 @@ git-rescue-lab/
       moon.pkg
       main.mbt
   web/
-    index.html
+    index.html       // 独立 web/ 入口（加载 ./lab.js，与根目录 index.html 同步）
 ```
 
 ## 设计文档与 AI 辅助开发说明
 
-- 详细架构、状态机不变量与取舍请见 [docs/设计说明.md](docs/设计说明.md)。
+- 详细架构、平行宇宙透视原理与取舍请见 [docs/设计说明.md](docs/设计说明.md)。
 - 6 个救援场景的完整参考解法与替代解法命令序列见 `examples/` 目录。
-- **AI 辅助范围说明**：本项目在项目规划评审、MoonBit 状态机代码实现、84 个自动化测试用例编写与网页版三栏 SVG 界面开发中借助了 AI 辅助编程；所有版本均通过 `moonc 1.0.0-rc3` 本地实跑 `moon check`、`moon test`、`moon build --target js` 与浏览器全流程交互验收，所有核心语义和架构取舍均可在 [docs/设计说明.md](docs/设计说明.md) 中追溯。
+- **AI 辅助范围说明**：本项目在项目规划评审、MoonBit 状态机实现、84 个自动化测试用例编写与网页版三栏 SVG 界面开发中借助了 AI 辅助编程；所有版本均通过 `moonc 1.0.0-rc3` 本地实跑 `moon check`、`moon test`、`moon build --target js` 与浏览器全流程交互验收，所有核心语义和架构取舍均可在 [docs/设计说明.md](docs/设计说明.md) 中追溯。
