@@ -1,24 +1,216 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Git 事故救援实验室 · git-rescue-lab</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("git-rescue-lab-theme");
+        var theme = saved === "light" || saved === "dark"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-alt: #162033;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+    /* ==================== 深色侦探风（Dark Detective） ==================== */
+    :root[data-theme="dark"] {
+      --bg: #0d1117;
+      --bg-subtle: #121821;
+      --panel: #161b22;
+      --panel-alt: #1c222b;
+      --panel-hover: #222a36;
+      --border: #2b3441;
+      --border-strong: #3d4a5c;
+      --focus-ring: rgba(56, 189, 248, 0.48);
+
+      --text: #e6edf3;
+      --text-secondary: #c9d1d9;
+      --muted: #8b949e;
+
       --accent: #38bdf8;
-      --ok: #22c55e;
+      --accent-strong: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-fg: #0b1117;
+
+      --ok: #3fb950;
+      --ok-soft: rgba(63, 185, 80, 0.14);
+      --ok-border: rgba(63, 185, 80, 0.5);
+      --ok-text: #86efac;
+
       --warn: #f59e0b;
-      --err: #ef4444;
+      --warn-soft: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.48);
+      --warn-text: #fde68a;
+
+      --err: #f85149;
+      --err-soft: rgba(248, 81, 73, 0.12);
+      --err-border: rgba(248, 81, 73, 0.55);
+      --err-text: #fca5a5;
+      --err-glow: rgba(248, 81, 73, 0.28);
+
       --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.14);
+      --purple-border: rgba(192, 132, 252, 0.48);
+      --purple-text: #e9d5ff;
+
+      --term-bg: #090d12;
+      --term-bar: #11161f;
+      --term-prompt: #38bdf8;
+      --term-cmd: #39d353;
+      --term-out: #d1d9e0;
+      --term-err: #ff7b72;
+      --term-warn: #f2cc60;
+      --term-cursor: #39d353;
+
+      --bubble-bg: rgba(248, 81, 73, 0.08);
+      --bubble-border: rgba(248, 81, 73, 0.36);
+      --avatar-bg: linear-gradient(135deg, #f97316, #ef4444);
+      --avatar-fg: #ffffff;
+      --caution-stripe: repeating-linear-gradient(-45deg, #eab308 0 7px, #111827 7px 14px);
+
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.34);
+      --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.48);
+      --scrollbar-track: #0d1117;
+      --scrollbar-thumb: #303a47;
+      --scrollbar-thumb-hover: #475569;
+
+      --svg-bg: #090d12;
+      --svg-grid: rgba(148, 163, 184, 0.06);
+      --svg-edge-main: #6e7681;
+      --svg-edge-ghost: #a855f7;
+      --svg-node-fill: #161b22;
+      --svg-node-stroke: #38bdf8;
+      --svg-node-head-fill: #0284c7;
+      --svg-node-head-stroke: #bae6fd;
+      --svg-node-ghost-fill: rgba(88, 28, 135, 0.34);
+      --svg-node-ghost-stroke: #c084fc;
+      --svg-node-text: #f0f6fc;
+      --svg-node-head-text: #ffffff;
+      --svg-node-ghost-text: #e9d5ff;
+      --svg-msg-text: #8b949e;
+      --svg-msg-ghost-text: #c4b5fd;
+      --svg-tag-head-bg: #22c55e;
+      --svg-tag-head-fg: #052e16;
+      --svg-tag-branch-bg: #38bdf8;
+      --svg-tag-branch-fg: #082f49;
+      --svg-tag-detached-bg: #f59e0b;
+      --svg-tag-detached-fg: #451a03;
+      --svg-tag-remote-bg: #a78bfa;
+      --svg-tag-remote-fg: #2e1065;
+      --svg-tag-ghost-bg: #581c87;
+      --svg-tag-ghost-fg: #f3e8ff;
+      --svg-glow-main: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55));
+      --svg-glow-ghost: drop-shadow(0 0 7px rgba(192, 132, 252, 0.58));
     }
+
+    /* ==================== 清新现代风（Light Modern） ==================== */
+    :root[data-theme="light"] {
+      --bg: #f3f6fb;
+      --bg-subtle: #eaf0f8;
+      --panel: #ffffff;
+      --panel-alt: #f8fafd;
+      --panel-hover: #eef3fb;
+      --border: #dce4f0;
+      --border-strong: #c2cfe2;
+      --focus-ring: rgba(79, 70, 229, 0.34);
+
+      --text: #1e293b;
+      --text-secondary: #334155;
+      --muted: #64748b;
+
+      --accent: #4f46e5;
+      --accent-strong: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-fg: #ffffff;
+
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.09);
+      --ok-border: rgba(22, 163, 74, 0.38);
+      --ok-text: #15803d;
+
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.1);
+      --warn-border: rgba(217, 119, 6, 0.36);
+      --warn-text: #92400e;
+
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.07);
+      --err-border: rgba(220, 38, 38, 0.36);
+      --err-text: #b91c1c;
+      --err-glow: rgba(220, 38, 38, 0.18);
+
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.09);
+      --purple-border: rgba(124, 58, 237, 0.34);
+      --purple-text: #5b21b6;
+
+      --term-bg: #f8fafc;
+      --term-bar: #eff4fa;
+      --term-prompt: #4f46e5;
+      --term-cmd: #2563eb;
+      --term-out: #1e293b;
+      --term-err: #dc2626;
+      --term-warn: #b45309;
+      --term-cursor: #2563eb;
+
+      --bubble-bg: rgba(79, 70, 229, 0.05);
+      --bubble-border: rgba(79, 70, 229, 0.24);
+      --avatar-bg: linear-gradient(135deg, #6366f1, #3b82f6);
+      --avatar-fg: #ffffff;
+      --caution-stripe: linear-gradient(90deg, #fbbf24, #f59e0b);
+
+      --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 8px 22px rgba(79, 70, 229, 0.12);
+      --scrollbar-track: #eef2f8;
+      --scrollbar-thumb: #cbd5e1;
+      --scrollbar-thumb-hover: #94a3b8;
+
+      --svg-bg: #fafbfe;
+      --svg-grid: rgba(100, 116, 139, 0.09);
+      --svg-edge-main: #94a3b8;
+      --svg-edge-ghost: #9333ea;
+      --svg-node-fill: #ffffff;
+      --svg-node-stroke: #3b82f6;
+      --svg-node-head-fill: #2563eb;
+      --svg-node-head-stroke: #1d4ed8;
+      --svg-node-ghost-fill: rgba(168, 85, 247, 0.14);
+      --svg-node-ghost-stroke: #9333ea;
+      --svg-node-text: #0f172a;
+      --svg-node-head-text: #ffffff;
+      --svg-node-ghost-text: #6b21a8;
+      --svg-msg-text: #475569;
+      --svg-msg-ghost-text: #7e22ce;
+      --svg-tag-head-bg: #16a34a;
+      --svg-tag-head-fg: #ffffff;
+      --svg-tag-branch-bg: #2563eb;
+      --svg-tag-branch-fg: #ffffff;
+      --svg-tag-detached-bg: #d97706;
+      --svg-tag-detached-fg: #ffffff;
+      --svg-tag-remote-bg: #7c3aed;
+      --svg-tag-remote-fg: #ffffff;
+      --svg-tag-ghost-bg: #ede9fe;
+      --svg-tag-ghost-fg: #5b21b6;
+      --svg-glow-main: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.25));
+      --svg-glow-ghost: drop-shadow(0 2px 6px rgba(124, 58, 237, 0.22));
+    }
+
+    /* ==================== 全局与滚动条 ==================== */
     * { box-sizing: border-box; }
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+    *::-webkit-scrollbar { width: 7px; height: 7px; }
+    *::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    *::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; }
+    *::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -27,264 +219,671 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background-color 200ms ease, color 200ms ease;
     }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px var(--focus-ring);
+    }
+
+    /* ==================== 顶栏与工具栏 ==================== */
     header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 18px;
+      padding: 12px 20px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      z-index: 10;
+      transition: background-color 200ms ease, border-color 200ms ease;
     }
-    .brand { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .brand span { font-size: 12px; color: var(--accent); background: rgba(56,189,248,.12); padding: 2px 8px; border-radius: 999px; }
-    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
     .mode-switch {
       display: inline-flex;
-      background: #0b1220;
+      background: var(--bg-subtle);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2px;
-      gap: 2px;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
     }
     .mode-switch button {
       border: none;
       background: transparent;
-      padding: 5px 10px;
+      padding: 6px 11px;
       font-size: 12.5px;
-      border-radius: 6px;
+      font-weight: 600;
+      border-radius: 7px;
       color: var(--muted);
+      position: relative;
+      overflow: hidden;
     }
     .mode-switch button.active {
-      background: #0284c7;
-      color: #fff;
-      font-weight: 600;
+      background: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: 0 2px 8px var(--focus-ring);
     }
-    select, button {
+    .mode-switch button.forensics-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: var(--caution-stripe);
+    }
+
+    button {
       background: var(--panel-alt);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 7px 12px;
       font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 150ms ease, box-shadow 180ms ease;
     }
-    button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-    button:disabled { opacity: .45; cursor: not-allowed; }
-    .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: #0369a1; color: #fff; }
-    .btn-clue { background: rgba(192,132,252,.14); border-color: rgba(192,132,252,.5); color: #e9d5ff; }
-    .btn-clue:hover:not(:disabled) { background: rgba(192,132,252,.24); color: #fff; }
+    button:hover:not(:disabled) {
+      background: var(--panel-hover);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: var(--accent-fg);
+    }
+    .btn-theme {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .btn-theme svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn-clue {
+      background: var(--purple-soft);
+      border-color: var(--purple-border);
+      color: var(--purple-text);
+      font-weight: 600;
+    }
+    .btn-clue:hover:not(:disabled) {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: var(--accent-fg);
+    }
+
+    /* ==================== 场景卡片条 ==================== */
+    .scenario-strip {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px 4px;
+      overflow-x: auto;
+      background: var(--bg);
+    }
+    .sc-card {
+      flex: 0 0 auto;
+      min-width: 168px;
+      max-width: 210px;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      position: relative;
+      overflow: hidden;
+    }
+    .sc-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .sc-card.active {
+      border-color: var(--accent);
+      background: var(--panel-alt);
+      box-shadow: 0 0 0 1px var(--accent), var(--shadow-hover);
+    }
+    .sc-card.active.is-forensics::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: var(--caution-stripe);
+    }
+    .sc-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+    .sc-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .banner {
       display: none;
-      background: rgba(245,158,11,.15);
-      border-bottom: 1px solid rgba(245,158,11,.4);
-      color: #fde68a;
+      background: var(--warn-soft);
+      border-bottom: 1px solid var(--warn-border);
+      color: var(--warn-text);
       padding: 10px 18px;
       font-size: 13px;
     }
     .challenge-banner {
       display: none;
-      background: rgba(56,189,248,.14);
-      border-bottom: 1px solid rgba(56,189,248,.4);
-      color: #bae6fd;
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--border-strong);
+      color: var(--text);
       padding: 9px 18px;
       font-size: 13px;
+      font-weight: 600;
     }
+
+    /* ==================== 主三栏网格 ==================== */
     .grid {
       flex: 1;
       display: grid;
-      grid-template-columns: 340px 1fr 370px;
+      grid-template-columns: 345px 1fr 375px;
       gap: 12px;
-      padding: 12px;
+      padding: 10px 14px 14px;
       min-height: 0;
     }
-    @media (max-width: 1024px) {
+    @media (max-width: 1080px) {
       .grid { grid-template-columns: 1fr; }
     }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
       overflow: hidden;
       min-height: 460px;
+      transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
     }
     .card-hd {
-      padding: 10px 14px;
+      padding: 11px 14px;
       font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
+      font-weight: 700;
+      color: var(--text-secondary);
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      background: var(--panel-alt);
     }
-    .legend {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 6px 14px;
+    .pill-badge {
       font-size: 11.5px;
-      color: var(--muted);
-      background: #111b2e;
-      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    .dot-main { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #0ea5e9; margin-right: 4px; vertical-align: -1px; }
-    .dot-ghost { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px dashed #c084fc; background: rgba(192,132,252,.18); margin-right: 4px; vertical-align: -1px; }
-    /* Terminal */
+    .pill-badge.passed {
+      background: var(--ok-soft);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    /* ==================== 左栏：真终端质感 ==================== */
     .term-log {
       flex: 1;
-      padding: 12px;
+      padding: 13px;
       overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
       font-size: 12.5px;
-      line-height: 1.55;
-      background: #0b1220;
+      line-height: 1.6;
+      background: var(--term-bg);
+      transition: background-color 200ms ease;
     }
-    .log-entry { margin-bottom: 10px; }
-    .log-cmd { color: var(--accent); font-weight: 600; }
-    .log-out { color: #e2e8f0; white-space: pre-wrap; margin-top: 2px; }
-    .log-err { color: #fca5a5; white-space: pre-wrap; margin-top: 2px; }
-    .log-warn { color: #fcd34d; margin-top: 3px; font-size: 12px; }
+    .log-entry { margin-bottom: 11px; animation: fadeSoft 180ms ease; }
+    .log-cmd { color: var(--term-cmd); font-weight: 700; }
+    .log-cmd::before { content: "$ "; color: var(--term-prompt); }
+    .log-out { color: var(--term-out); white-space: pre-wrap; margin-top: 3px; }
+    .log-err { color: var(--term-err); white-space: pre-wrap; margin-top: 3px; }
+    .log-warn { color: var(--term-warn); margin-top: 4px; font-size: 12px; }
+
     .quick-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border-top: 1px solid var(--border);
-      background: var(--panel-alt);
+      background: var(--term-bar);
     }
-    .quick-bar button { padding: 4px 8px; font-size: 11.5px; font-family: monospace; }
+    .quick-bar button {
+      padding: 4px 10px;
+      font-size: 11.5px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
     .term-form {
       display: flex;
-      gap: 6px;
-      padding: 10px;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 11px;
       border-top: 1px solid var(--border);
       background: var(--panel);
     }
+    .prompt-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--term-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0 10px;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .prompt-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+    .prompt-sign {
+      color: var(--term-prompt);
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 13px;
+      user-select: none;
+    }
+    .cursor-blink {
+      width: 7px;
+      height: 15px;
+      background: var(--term-cursor);
+      border-radius: 1px;
+      animation: blink 1.1s steps(1) infinite;
+      flex-shrink: 0;
+    }
+    .prompt-wrap:focus-within .cursor-blink { opacity: 0.25; animation: none; }
     .term-form input {
       flex: 1;
-      background: #0b1220;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--text);
-      padding: 8px 10px;
-      font-family: ui-monospace, monospace;
+      background: transparent;
+      border: none;
+      color: var(--term-out);
+      padding: 9px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
+      outline: none;
+      box-shadow: none;
     }
-    .term-form input:focus { outline: none; border-color: var(--accent); }
-    /* Graph & Time-Travel */
-    .graph-wrap { flex: 1; overflow: auto; background: #0b1220; position: relative; }
+    .term-form input:focus-visible { outline: none; box-shadow: none; }
+
+    /* ==================== 中栏：平行宇宙 SVG 图 ==================== */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 7px 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    .dot-main {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--svg-node-head-fill);
+      margin-right: 5px;
+      vertical-align: -1px;
+    }
+    .dot-ghost {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--svg-node-ghost-stroke);
+      background: var(--svg-node-ghost-fill);
+      margin-right: 5px;
+      vertical-align: -1px;
+    }
+    .graph-wrap {
+      flex: 1;
+      overflow: auto;
+      background-color: var(--svg-bg);
+      background-image: radial-gradient(var(--svg-grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+      position: relative;
+      transition: background-color 200ms ease;
+    }
     svg#dag { width: 100%; height: 100%; min-height: 400px; display: block; }
-    .node-circle { transition: all 0.25s ease; }
-    .node-new { animation: pulse 0.8s ease; }
-    @keyframes pulse {
-      0% { transform: scale(0.7); opacity: 0.3; }
-      100% { transform: scale(1); opacity: 1; }
-    }
+    .node-main { filter: var(--svg-glow-main); transition: opacity 220ms ease; }
+    .node-ghost { filter: var(--svg-glow-ghost); opacity: 0.78; transition: opacity 220ms ease; }
+    .node-new { animation: nodePop 360ms cubic-bezier(0.22, 1, 0.36, 1); transform-box: fill-box; transform-origin: center; }
+
     .timeline-bar {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 12px;
+      padding: 9px 14px;
       background: var(--panel-alt);
       border-top: 1px solid var(--border);
       font-size: 12px;
       color: var(--muted);
     }
-    .timeline-bar input[type="range"] { flex: 1; accent-color: var(--accent); }
-    .timeline-label { min-width: 140px; text-align: right; font-family: monospace; color: var(--text); }
-    /* Right panel */
-    .side-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .timeline-bar input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .timeline-label { min-width: 145px; text-align: right; font-family: ui-monospace, monospace; color: var(--text); font-weight: 600; }
+
+    /* ==================== 右栏：案发现场 / 诊断 / 冲突 ==================== */
+    .side-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
     .box {
       background: var(--panel-alt);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 12px;
+      border-radius: 12px;
+      padding: 12px 13px;
       font-size: 13px;
-      line-height: 1.55;
+      line-height: 1.6;
+      transition: background-color 200ms ease, border-color 200ms ease;
     }
-    .box h3 { margin: 0 0 6px; font-size: 13.5px; color: var(--accent); }
-    .goal-pass { border-color: var(--ok); background: rgba(34,197,94,.12); }
-    .goal-pass h3 { color: var(--ok); }
+    .box.fade-in { animation: fadeSoft 200ms ease; }
+    .box h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .caution-rule {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--caution-stripe);
+      margin-bottom: 10px;
+      opacity: 0.9;
+    }
+    .goal-pass {
+      border-color: var(--ok-border);
+      background: var(--ok-soft);
+    }
+    .goal-pass h3 { color: var(--ok-text); }
+
+    /* 聊天软件气泡 */
+    .chat-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 6px 0 10px;
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--avatar-bg);
+      color: var(--avatar-fg);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-card);
+    }
     .distress-bubble {
-      background: rgba(239,68,68,.09);
-      border: 1px solid rgba(239,68,68,.35);
-      border-radius: 10px;
+      flex: 1;
+      background: var(--bubble-bg);
+      border: 1px solid var(--bubble-border);
+      border-radius: 4px 12px 12px 12px;
       padding: 10px 12px;
-      margin: 6px 0 8px;
     }
-    .distress-sender { font-size: 12px; color: #fca5a5; font-weight: 600; margin-bottom: 4px; }
-    .clue-item {
-      background: rgba(192,132,252,.1);
-      border-left: 3px solid var(--purple);
-      padding: 7px 10px;
-      border-radius: 6px;
-      margin-top: 6px;
-      font-size: 12.5px;
-      color: #f3e8ff;
+    .distress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
-    .debrief-card {
+    .distress-sender { color: var(--err-text); font-weight: 700; }
+
+    .clue-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin-top: 8px;
-      background: rgba(34,197,94,.14);
-      border: 1px solid rgba(34,197,94,.5);
-      border-radius: 8px;
-      padding: 9px 11px;
     }
-    .debrief-stats {
-      display: inline-block;
-      font-size: 12px;
+    .count-chips {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-chip {
+      font-size: 11.5px;
       font-weight: 600;
-      color: #86efac;
-      background: rgba(34,197,94,.18);
       padding: 2px 8px;
       border-radius: 999px;
-      margin-bottom: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
     }
-    .warn-box { border-color: rgba(245,158,11,.5); background: rgba(245,158,11,.1); color: #fde68a; }
-    .conflict-box { border-color: rgba(239,68,68,.55); background: rgba(239,68,68,.08); }
+    .clue-item {
+      background: var(--purple-soft);
+      border-left: 3px solid var(--purple);
+      padding: 8px 10px;
+      border-radius: 7px;
+      margin-top: 7px;
+      font-size: 12.5px;
+      color: var(--purple-text);
+      animation: clueReveal 220ms ease;
+    }
+    .debrief-card {
+      margin-top: 10px;
+      background: var(--panel);
+      border: 1px solid var(--ok-border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      box-shadow: var(--shadow-card);
+      animation: slideInUp 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .debrief-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ok-text);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    /* 危险警告呼吸动效 */
+    .warn-box {
+      border-color: var(--err-border);
+      background: var(--err-soft);
+      color: var(--err-text);
+      animation: dangerBreath 2.2s ease-in-out infinite;
+    }
+    .warn-box h3 { color: var(--err-text); }
+
+    .conflict-box {
+      border-color: var(--err-border);
+      background: var(--err-soft);
+    }
+    .conflict-box h3 { color: var(--err-text); }
     .conflict-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .conflict-actions button { border-radius: 999px; padding: 5px 11px; font-size: 12px; }
+
     .file-pre {
-      background: #0b1220;
-      border-radius: 6px;
-      padding: 8px;
-      font-family: monospace;
+      background: var(--term-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
       white-space: pre-wrap;
       margin: 6px 0 0;
-      color: #cbd5e1;
+      color: var(--term-out);
+    }
+    ul.goal-list {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    ul.goal-list li {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+    }
+    .goal-check {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border-strong);
+      color: var(--muted);
+    }
+    .goal-check.done {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: var(--accent-fg);
+      animation: checkPop 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     ul.clean { margin: 6px 0 0; padding-left: 18px; }
-    details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+    details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+
+    /* ==================== 克制动效定义 ==================== */
+    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+    @keyframes fadeSoft { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes clueReveal {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes nodePop {
+      0% { transform: scale(0.75); opacity: 0.35; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes checkPop {
+      0% { transform: scale(0.6); }
+      70% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+    @keyframes dangerBreath {
+      0%, 100% { box-shadow: 0 0 0 0 var(--err-glow); }
+      50% { box-shadow: 0 0 14px 2px var(--err-glow); }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 10px 12px; }
+      .brand { font-size: 16px; }
+      .toolbar { width: 100%; justify-content: space-between; }
+      .grid { padding: 8px 10px 12px; gap: 10px; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">Git 事故救援实验室 <span>MoonBit v0.5</span></div>
+    <div class="brand">
+      <span>Git 事故救援实验室</span>
+      <span class="brand-badge">MoonBit v0.6</span>
+    </div>
     <div class="toolbar">
       <div class="mode-switch" role="group" aria-label="模式切换">
-        <button id="modeForensics" class="active">案发现场推理</button>
+        <button id="modeForensics" class="forensics-btn active">案发现场推理</button>
         <button id="modeNormal">普通练习模式</button>
       </div>
-      <select id="scenarioSelect"></select>
       <button id="undoBtn" disabled>撤销上一步</button>
       <button id="resetBtn">重置场景</button>
-      <button id="shareBtn">复制挑战回放链接</button>
+      <button id="shareBtn">复制挑战链接</button>
+      <button id="themeToggle" class="btn-theme" aria-label="切换深浅主题"></button>
     </div>
   </header>
+
   <div id="loadBanner" class="banner"></div>
   <div id="challengeBanner" class="challenge-banner"></div>
+  <nav id="scenarioStrip" class="scenario-strip" aria-label="选择救援场景"></nav>
 
   <main class="grid">
-    <!-- 左栏：终端输入 -->
+    <!-- 左栏：真终端质感 -->
     <section class="card">
-      <div class="card-hd"><span>救援终端</span><span id="headBadge">HEAD</span></div>
+      <div class="card-hd">
+        <span>救援终端</span>
+        <span id="headBadge" class="pill-badge">HEAD</span>
+      </div>
       <div id="termLog" class="term-log"></div>
       <div class="quick-bar">
         <button data-cmd="git status">git status</button>
@@ -295,14 +894,21 @@
         <button data-cmd="git rebase --abort">rebase --abort</button>
       </div>
       <form id="termForm" class="term-form">
-        <input id="cmdInput" type="text" placeholder="输入 Git 命令，例如 git status" autocomplete="off" />
+        <div class="prompt-wrap">
+          <span class="prompt-sign">$</span>
+          <input id="cmdInput" type="text" placeholder="输入 Git 命令，例如 git status" autocomplete="off" />
+          <span class="cursor-blink" aria-hidden="true"></span>
+        </div>
         <button type="submit" class="btn-primary">执行</button>
       </form>
     </section>
 
     <!-- 中栏：平行宇宙 SVG 提交图 + 时间旅行滑杆 -->
     <section class="card">
-      <div class="card-hd"><span>平行宇宙提交图（SVG）</span><span id="graphMeta"></span></div>
+      <div class="card-hd">
+        <span>平行宇宙提交图</span>
+        <span id="graphMeta" class="pill-badge"></span>
+      </div>
       <div class="legend">
         <span><i class="dot-main"></i>主宇宙（分支 / HEAD 可达）</span>
         <span><i class="dot-ghost"></i>平行宇宙（已丢弃 / 被替换，挂 reflog 坐标可找回）</span>
@@ -312,14 +918,17 @@
       </div>
       <div class="timeline-bar">
         <span>时间旅行</span>
-        <input id="timeSlider" type="range" min="0" max="0" value="0" />
+        <input id="timeSlider" type="range" min="0" max="0" value="0" aria-label="时间旅行滑杆" />
         <span id="timeLabel" class="timeline-label">当前第 0 步</span>
       </div>
     </section>
 
     <!-- 右栏：案发现场 / 中文诊断与目标清单 -->
     <section class="card">
-      <div class="card-hd"><span id="rightPanelTitle">案发现场与线索</span><span id="statusBadge">调查中</span></div>
+      <div class="card-hd">
+        <span id="rightPanelTitle">案发现场与线索</span>
+        <span id="statusBadge" class="pill-badge">调查中</span>
+      </div>
       <div class="side-body">
         <div id="goalBox" class="box"></div>
         <div id="explainBox" class="box">
@@ -338,12 +947,14 @@
 
   <script type="module">
     const LAB_JS_PATH = "./lab.js";
+    const THEME_KEY = "git-rescue-lab-theme";
     const banner = document.getElementById("loadBanner");
     const challengeBanner = document.getElementById("challengeBanner");
+    const scenarioStrip = document.getElementById("scenarioStrip");
     const modeForensicsBtn = document.getElementById("modeForensics");
     const modeNormalBtn = document.getElementById("modeNormal");
+    const themeToggleBtn = document.getElementById("themeToggle");
     const rightPanelTitle = document.getElementById("rightPanelTitle");
-    const scenarioSelect = document.getElementById("scenarioSelect");
     const undoBtn = document.getElementById("undoBtn");
     const resetBtn = document.getElementById("resetBtn");
     const shareBtn = document.getElementById("shareBtn");
@@ -354,25 +965,56 @@
     const timeSlider = document.getElementById("timeSlider");
     const timeLabel = document.getElementById("timeLabel");
 
+    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
     let api = null;
     let scenarios = [];
     let currentState = null;
     let timeline = [];
     let challengePar = null;
-    let playMode = "forensics"; // "forensics" | "normal"
-    let clueLevel = 0; // 0..3
+    let playMode = "forensics";
+    let clueLevel = 0;
     const inputHistory = [];
     let historyCursor = -1;
 
+    function updateThemeBtn() {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      if (cur === "dark") {
+        themeToggleBtn.innerHTML = `${ICON_SUN}<span>浅色风</span>`;
+        themeToggleBtn.title = "切换到清新现代浅色风";
+      } else {
+        themeToggleBtn.innerHTML = `${ICON_MOON}<span>侦探暗色</span>`;
+        themeToggleBtn.title = "切换到深色侦探风";
+      }
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      updateThemeBtn();
+    }
+
+    updateThemeBtn();
+    themeToggleBtn.addEventListener("click", toggleTheme);
+
     function escHtml(s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function senderInitial(sender) {
+      const parts = String(sender || "友").split("·");
+      const name = (parts[parts.length - 1] || "友").trim();
+      return name.slice(-1) || "友";
     }
 
     function appendLog(cmd, output, ok, warnings) {
       const div = document.createElement("div");
       div.className = "log-entry";
       let html = "";
-      if (cmd) html += `<div class="log-cmd">$ ${escHtml(cmd)}</div>`;
+      if (cmd) html += `<div class="log-cmd">${escHtml(cmd)}</div>`;
       if (output) html += `<div class="${ok ? "log-out" : "log-err"}">${escHtml(output)}</div>`;
       for (const w of warnings || []) {
         html += `<div class="log-warn">⚠ ${escHtml(w)}</div>`;
@@ -380,6 +1022,27 @@
       div.innerHTML = html;
       termLog.appendChild(div);
       termLog.scrollTop = termLog.scrollHeight;
+    }
+
+    function renderScenarioStrip(activeId) {
+      scenarioStrip.innerHTML = scenarios.map((s, idx) => {
+        const isActive = s.id === activeId;
+        const shortTitle = s.title.replace(/^场景[一二三四五六]：/, "");
+        const tag = s.id === "sandbox" ? "SANDBOX" : `CASE 0${idx + 1}`;
+        const cls = `sc-card${isActive ? " active" : ""}${playMode === "forensics" && s.forensics ? " is-forensics" : ""}`;
+        return `<button class="${cls}" data-sc="${escHtml(s.id)}"><span class="sc-num">${tag}</span><span class="sc-title">${escHtml(shortTitle)}</span></button>`;
+      }).join("");
+      scenarioStrip.querySelectorAll("button[data-sc]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const nextId = btn.getAttribute("data-sc");
+          if (!api || !nextId) return;
+          challengePar = null;
+          challengeBanner.style.display = "none";
+          clueLevel = 0;
+          termLog.innerHTML = "";
+          renderState(JSON.parse(api.load_scenario_json(nextId)), { logCmd: true, resetTimeline: true });
+        });
+      });
     }
 
     function computeReachable(repo) {
@@ -400,12 +1063,9 @@
     }
 
     function buildReflogMap(repo) {
-      // 每个 commit 取最近（最小 index）的一条 HEAD@{n} 坐标
       const map = new Map();
       for (const entry of repo.reflog || []) {
-        if (!map.has(entry.commit)) {
-          map.set(entry.commit, entry.ref);
-        }
+        if (!map.has(entry.commit)) map.set(entry.commit, entry.ref);
       }
       return map;
     }
@@ -424,16 +1084,12 @@
         }
         depthMap.set(c.id, d);
       }
-      // 同深度中主宇宙排左侧，平行宇宙（不可达提交）排右侧独立车道
       const rows = new Map();
       for (const c of commits) {
         const d = depthMap.get(c.id) ?? 0;
         if (!rows.has(d)) rows.set(d, { main: [], ghost: [] });
-        if (reachable.has(c.id)) {
-          rows.get(d).main.push(c.id);
-        } else {
-          rows.get(d).ghost.push(c.id);
-        }
+        if (reachable.has(c.id)) rows.get(d).main.push(c.id);
+        else rows.get(d).ghost.push(c.id);
       }
       const maxD = Math.max(0, ...depthMap.values());
       const height = Math.max(420, (maxD + 2) * 90);
@@ -443,23 +1099,22 @@
         group.main.forEach((id, idx) => {
           const x = 135 + idx * 170;
           pos.set(id, { x, y });
-          maxX = Math.max(maxX, x + 220);
+          maxX = Math.max(maxX, x + 225);
         });
-        const ghostStart = group.main.length > 0 ? 135 + group.main.length * 185 : 320;
+        const ghostStart = group.main.length > 0 ? 135 + group.main.length * 190 : 320;
         group.ghost.forEach((id, idx) => {
-          const x = ghostStart + idx * 185;
+          const x = ghostStart + idx * 190;
           pos.set(id, { x, y });
-          maxX = Math.max(maxX, x + 220);
+          maxX = Math.max(maxX, x + 225);
         });
       }
       dag.setAttribute("viewBox", `0 0 ${maxX} ${height}`);
 
       let svg = `<defs>
-        <marker id="arrow-main" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
-        <marker id="arrow-ghost" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a855f7"/></marker>
+        <marker id="arrow-main" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--svg-edge-main)"/></marker>
+        <marker id="arrow-ghost" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--svg-edge-ghost)"/></marker>
       </defs>`;
 
-      // 绘制边（子 -> 父）：主宇宙实线，平行宇宙半透明紫色虚线
       for (const c of commits) {
         const from = pos.get(c.id);
         const ghost = !reachable.has(c.id);
@@ -468,28 +1123,32 @@
           if (!from || !to) continue;
           const midY = (from.y + to.y) / 2;
           if (ghost) {
-            svg += `<path d="M ${from.x} ${from.y + 18} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y - 18}" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="5 4" opacity="0.58" marker-end="url(#arrow-ghost)" />`;
+            svg += `<path d="M ${from.x} ${from.y + 18} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y - 18}" fill="none" stroke="var(--svg-edge-ghost)" stroke-width="2" stroke-dasharray="5 4" opacity="0.62" marker-end="url(#arrow-ghost)" />`;
           } else {
-            svg += `<path d="M ${from.x} ${from.y + 18} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y - 18}" fill="none" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow-main)" />`;
+            svg += `<path d="M ${from.x} ${from.y + 18} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y - 18}" fill="none" stroke="var(--svg-edge-main)" stroke-width="2.2" marker-end="url(#arrow-main)" />`;
           }
         }
       }
 
-      // 收集指针标签与平行宇宙 reflog 坐标标签
       const labelsByCommit = new Map();
-      const pushLabel = (cid, text, bg, fg = "#0f172a") => {
+      const pushLabel = (cid, text, bg, fg) => {
         if (!labelsByCommit.has(cid)) labelsByCommit.set(cid, []);
         labelsByCommit.get(cid).push({ text, bg, fg });
       };
       if (repo.head.kind === "Detached") {
-        pushLabel(repo.head.commit, "HEAD (游离)", "#f59e0b");
+        pushLabel(repo.head.commit, "HEAD (游离)", "var(--svg-tag-detached-bg)", "var(--svg-tag-detached-fg)");
       }
       for (const b of repo.branches || []) {
         const isHead = repo.head.kind === "Attached" && repo.head.value === b.name;
-        pushLabel(b.commit, isHead ? `HEAD → ${b.name}` : b.name, isHead ? "#22c55e" : "#38bdf8");
+        pushLabel(
+          b.commit,
+          isHead ? `HEAD → ${b.name}` : b.name,
+          isHead ? "var(--svg-tag-head-bg)" : "var(--svg-tag-branch-bg)",
+          isHead ? "var(--svg-tag-head-fg)" : "var(--svg-tag-branch-fg)"
+        );
       }
       for (const rb of repo.remote_branches || []) {
-        pushLabel(rb.commit, rb.name, "#a78bfa");
+        pushLabel(rb.commit, rb.name, "var(--svg-tag-remote-bg)", "var(--svg-tag-remote-fg)");
       }
       let ghostCount = 0;
       for (const c of commits) {
@@ -497,25 +1156,25 @@
           ghostCount++;
           const refCoord = reflogMap.get(c.id);
           const tagText = refCoord ? `${refCoord} · 可找回` : "平行宇宙 · 可找回";
-          pushLabel(c.id, tagText, "#581c87", "#f3e8ff");
+          pushLabel(c.id, tagText, "var(--svg-tag-ghost-bg)", "var(--svg-tag-ghost-fg)");
         }
       }
 
-      // 绘制提交节点
       for (const c of commits) {
         const p = pos.get(c.id);
         if (!p) continue;
         const ghost = !reachable.has(c.id);
         const isHeadCommit = repo.head.commit === c.id;
-        const fill = ghost ? "rgba(88,28,135,0.28)" : (isHeadCommit ? "#0ea5e9" : "#1e293b");
-        const stroke = ghost ? "#c084fc" : (isHeadCommit ? "#e0f2fe" : "#38bdf8");
-        const cls = newIds.has(c.id) ? "node-circle node-new" : "node-circle";
-        const op = ghost ? `opacity="0.68"` : "";
+        const fill = ghost ? "var(--svg-node-ghost-fill)" : (isHeadCommit ? "var(--svg-node-head-fill)" : "var(--svg-node-fill)");
+        const stroke = ghost ? "var(--svg-node-ghost-stroke)" : (isHeadCommit ? "var(--svg-node-head-stroke)" : "var(--svg-node-stroke)");
+        const textFill = ghost ? "var(--svg-node-ghost-text)" : (isHeadCommit ? "var(--svg-node-head-text)" : "var(--svg-node-text)");
+        const msgFill = ghost ? "var(--svg-msg-ghost-text)" : "var(--svg-msg-text)";
+        const cls = `${ghost ? "node-ghost" : "node-main"}${newIds.has(c.id) ? " node-new" : ""}`;
         const dash = ghost ? `stroke-dasharray="4 3"` : "";
-        svg += `<g class="${cls}" ${op}>`;
+        svg += `<g class="${cls}">`;
         svg += `<circle cx="${p.x}" cy="${p.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="2.5" ${dash} />`;
-        svg += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="${ghost ? "#e9d5ff" : "#f8fafc"}" font-size="12" font-weight="700" font-family="monospace">${escHtml(c.id)}</text>`;
-        svg += `<text x="${p.x + 26}" y="${p.y + 4}" fill="${ghost ? "#c4b5fd" : "#94a3b8"}" font-size="11.5">${escHtml(c.message)}</text>`;
+        svg += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="${textFill}" font-size="12" font-weight="700" font-family="monospace">${escHtml(c.id)}</text>`;
+        svg += `<text x="${p.x + 26}" y="${p.y + 4}" fill="${msgFill}" font-size="11.5">${escHtml(c.message)}</text>`;
         const tags = labelsByCommit.get(c.id) || [];
         tags.forEach((t, idx) => {
           const ty = p.y - 26 - idx * 21;
@@ -526,8 +1185,8 @@
         svg += `</g>`;
       }
       dag.innerHTML = svg;
-      const ghostMeta = ghostCount > 0 ? ` · ${ghostCount} 个平行宇宙提交` : "";
-      document.getElementById("graphMeta").textContent = `${commits.length} 个提交 · ${(repo.branches || []).length} 个分支${ghostMeta}`;
+      const ghostMeta = ghostCount > 0 ? ` · ${ghostCount} 平行宇宙` : "";
+      document.getElementById("graphMeta").textContent = `${commits.length} 提交 · ${(repo.branches || []).length} 分支${ghostMeta}`;
     }
 
     function updateTimelineUI(index) {
@@ -541,26 +1200,41 @@
       renderGraph(snap.repo, isLive ? snap.events : []);
     }
 
-    function renderGoalBox(state) {
+    function renderGoalChecklist(details) {
+      if (!details || !details.length) return "";
+      return `<ul class="goal-list">` + details.map(d => {
+        const done = d.startsWith("[达成]");
+        const clean = d.replace(/^\[(达成|未达成)\]\s*/, "");
+        return `<li><span class="goal-check${done ? " done" : ""}">${done ? "✓" : ""}</span><span>${escHtml(clean)}</span></li>`;
+      }).join("") + `</ul>`;
+    }
+
+    function renderGoalBox(state, animate = false) {
       const sc = scenarios.find(s => s.id === state.scenario_id);
       const steps = (state.command_log || []).length;
       const goalBox = document.getElementById("goalBox");
+      const statusBadge = document.getElementById("statusBadge");
       const hasForensics = Boolean(sc && sc.forensics);
       const isForensics = playMode === "forensics" && hasForensics;
 
       rightPanelTitle.textContent = isForensics ? "案发现场与线索" : "中文诊断与目标";
-      goalBox.className = state.goal.passed ? "box goal-pass" : "box";
-      document.getElementById("statusBadge").textContent = state.goal.passed
-        ? (isForensics ? `已破案（${steps} 步）` : `已通关（${steps} 步）`)
-        : (isForensics ? `调查中（${steps} 步）` : `进行中（${steps} 步）`);
+      goalBox.className = `box${state.goal.passed ? " goal-pass" : ""}${animate ? " fade-in" : ""}`;
+      statusBadge.className = `pill-badge${state.goal.passed ? " passed" : ""}`;
+      statusBadge.textContent = state.goal.passed
+        ? (isForensics ? `已破案 · ${steps} 步` : `已通关 · ${steps} 步`)
+        : (isForensics ? `调查中 · ${steps} 步` : `进行中 · ${steps} 步`);
 
       if (isForensics) {
         const f = sc.forensics;
-        let html = `<h3>案发现场求助</h3>`;
-        html += `<div class="distress-bubble"><div class="distress-sender">${escHtml(f.sender)} 发来紧急消息：</div><div>${escHtml(f.distress_msg)}</div></div>`;
+        let html = `<h3><span>案发现场求助</span><span class="count-chips"><span class="mini-chip">${steps} 步</span><span class="mini-chip">线索 ${clueLevel}/3</span></span></h3>`;
+        html += `<div class="caution-rule"></div>`;
+        html += `<div class="chat-row">`;
+        html += `<div class="avatar" aria-hidden="true">${escHtml(senderInitial(f.sender))}</div>`;
+        html += `<div class="distress-bubble"><div class="distress-meta"><span class="distress-sender">${escHtml(f.sender)}</span><span>刚刚 · 紧急求助</span></div><div>${escHtml(f.distress_msg)}</div></div>`;
+        html += `</div>`;
         if (!state.goal.passed) {
-          html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px">`;
-          html += `<span style="font-size:12px;color:var(--muted)">已解锁线索：${clueLevel} / 3 级（不扣分）</span>`;
+          html += `<div class="clue-row">`;
+          html += `<span style="font-size:12px;color:var(--muted)">逐级解锁线索（不扣分）</span>`;
           if (clueLevel < 3) {
             html += `<button id="unlockClueBtn" class="btn-clue">查看第 ${clueLevel + 1} 级线索</button>`;
           }
@@ -569,17 +1243,17 @@
         for (let i = 0; i < clueLevel && i < f.clues.length; i++) {
           html += `<div class="clue-item">${escHtml(f.clues[i])}</div>`;
         }
-        if (clueLevel >= 3 && !state.goal.passed && state.goal.details && state.goal.details.length) {
-          html += `<ul class="clean">${state.goal.details.map(d => `<li>${escHtml(d)}</li>`).join("")}</ul>`;
+        if (clueLevel >= 3 && !state.goal.passed) {
+          html += renderGoalChecklist(state.goal.details);
         }
         if (state.goal.passed) {
-          const clueBadge = clueLevel === 0 ? "零线索独立破案！" : `使用了 ${clueLevel} 级线索`;
+          const clueBadge = clueLevel === 0 ? "零线索独立破案" : `使用 ${clueLevel} 级线索`;
           html += `<div class="debrief-card">`;
-          html += `<div class="debrief-stats">真相揭晓 · 共 ${steps} 步 · ${clueBadge}</div>`;
+          html += `<div class="debrief-stats">✓ 真相揭晓 · ${steps} 步 · ${clueBadge}</div>`;
           html += `<div><b>事故复盘：</b>${escHtml(f.debrief)}</div>`;
           if (challengePar !== null) {
             const cmp = steps <= challengePar ? `你只用了 ${steps} 步，追平或超越了 ${challengePar} 步挑战！` : `你用了 ${steps} 步通关，挑战目标是 ${challengePar} 步。`;
-            html += `<div style="margin-top:4px;color:#86efac">${escHtml(cmp)}</div>`;
+            html += `<div style="margin-top:5px;color:var(--ok-text);font-weight:600">${escHtml(cmp)}</div>`;
           }
           if (sc.teaching_points && sc.teaching_points.length) {
             html += `<ul class="clean">${sc.teaching_points.map(p => `<li>${escHtml(p)}</li>`).join("")}</ul>`;
@@ -591,14 +1265,13 @@
         if (clueBtn) {
           clueBtn.addEventListener("click", () => {
             clueLevel = Math.min(3, clueLevel + 1);
-            renderGoalBox(currentState);
+            renderGoalBox(currentState, false);
           });
         }
         return;
       }
 
-      // 普通练习模式（保留 v0.4 熟悉界面）
-      let gHtml = `<h3>${escHtml(sc ? sc.title : "自由沙盒")}</h3>`;
+      let gHtml = `<h3><span>${escHtml(sc ? sc.title : "自由沙盒")}</span><span class="mini-chip">${steps} 步</span></h3>`;
       if (sc) {
         gHtml += `<div><b>背景：</b>${escHtml(sc.background)}</div>`;
         gHtml += `<div style="margin-top:4px"><b>目标：</b>${escHtml(sc.goal)}</div>`;
@@ -606,13 +1279,11 @@
       gHtml += `<div style="margin-top:6px;font-weight:600">${escHtml(state.goal.summary)}</div>`;
       if (state.goal.passed && challengePar !== null) {
         const cmp = steps <= challengePar ? `你只用了 ${steps} 步，追平或超越了 ${challengePar} 步挑战！` : `你用了 ${steps} 步通关，挑战目标是 ${challengePar} 步，可以试试更精简的救法。`;
-        gHtml += `<div style="margin-top:4px;color:#86efac">${escHtml(cmp)}</div>`;
+        gHtml += `<div style="margin-top:4px;color:var(--ok-text);font-weight:600">${escHtml(cmp)}</div>`;
       }
-      if (state.goal.details && state.goal.details.length) {
-        gHtml += `<ul class="clean">${state.goal.details.map(d => `<li>${escHtml(d)}</li>`).join("")}</ul>`;
-      }
+      gHtml += renderGoalChecklist(state.goal.details);
       if (sc && sc.reference_commands.length) {
-        gHtml += `<details style="margin-top:8px"><summary>查看参考解法与教学要点</summary>`;
+        gHtml += `<details style="margin-top:10px"><summary>查看参考解法与教学要点</summary>`;
         gHtml += `<pre class="file-pre">${escHtml(sc.reference_commands.join("\n"))}</pre>`;
         gHtml += `<ul class="clean">${sc.teaching_points.map(p => `<li>${escHtml(p)}</li>`).join("")}</ul></details>`;
       }
@@ -626,6 +1297,7 @@
       } else if (recordTimeline) {
         timeline.push({ cmd: state.command || "状态更新", repo: state.repo, events: state.events || [] });
       }
+      renderScenarioStrip(state.scenario_id);
       updateTimelineUI(timeline.length - 1);
 
       if (logCmd && (state.command || state.output)) {
@@ -634,9 +1306,9 @@
       undoBtn.disabled = !state.can_undo;
       const head = state.repo.head;
       document.getElementById("headBadge").textContent =
-        head.kind === "Attached" ? `HEAD → ${head.value} (${head.commit})` : `detached HEAD (${head.commit})`;
+        head.kind === "Attached" ? `HEAD → ${head.value} (${head.commit})` : `detached (${head.commit})`;
 
-      renderGoalBox(state);
+      renderGoalBox(state, resetTimeline);
 
       document.getElementById("explainText").textContent = state.explanation || "";
       const warnBox = document.getElementById("warnBox");
@@ -681,7 +1353,10 @@
       playMode = mode;
       modeForensicsBtn.classList.toggle("active", mode === "forensics");
       modeNormalBtn.classList.toggle("active", mode === "normal");
-      if (currentState) renderGoalBox(currentState);
+      if (currentState) {
+        renderScenarioStrip(currentState.scenario_id);
+        renderGoalBox(currentState, true);
+      }
     }
 
     function runCmd(cmd) {
@@ -701,7 +1376,6 @@
         return;
       }
       scenarios = JSON.parse(api.list_scenarios_json());
-      scenarioSelect.innerHTML = scenarios.map(s => `<option value="${escHtml(s.id)}">${escHtml(s.title)}</option>`).join("");
 
       const params = new URLSearchParams(location.search);
       const initId = params.get("scenario") || scenarios[0].id;
@@ -713,7 +1387,6 @@
         challengeBanner.style.display = "block";
         challengeBanner.textContent = `步数挑战：分享者用 ${challengePar} 步救回了这个仓库，试试你能几步？`;
       }
-      scenarioSelect.value = initId;
       clueLevel = 0;
       termLog.innerHTML = "";
       const initState = JSON.parse(api.load_scenario_json(initId));
@@ -729,14 +1402,6 @@
     modeForensicsBtn.addEventListener("click", () => setMode("forensics"));
     modeNormalBtn.addEventListener("click", () => setMode("normal"));
     timeSlider.addEventListener("input", () => updateTimelineUI(Number(timeSlider.value)));
-    scenarioSelect.addEventListener("change", () => {
-      if (!api) return;
-      challengePar = null;
-      challengeBanner.style.display = "none";
-      clueLevel = 0;
-      termLog.innerHTML = "";
-      renderState(JSON.parse(api.load_scenario_json(scenarioSelect.value)), { logCmd: true, resetTimeline: true });
-    });
     undoBtn.addEventListener("click", () => {
       if (!api) return;
       if (timeline.length > 1) timeline.pop();
