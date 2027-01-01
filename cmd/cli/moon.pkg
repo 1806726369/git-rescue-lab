@@ -1,0 +1,5 @@
+import {
+  "1806726369/git_rescue_lab/src" @lab,
+}
+
+pkgtype(kind: "executable")
