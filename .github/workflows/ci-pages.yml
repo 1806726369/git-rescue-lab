@@ -1,8 +1,8 @@
-name: CI and Deploy Pages
+name: CI & Deploy GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: "pages"
   cancel-in-progress: false
 
 jobs:
@@ -31,14 +31,17 @@ jobs:
           moon check
           moon test
       - name: Build web
-        run: |
-          moon build --target js --release
-          cp _build/js/release/build/cmd/web/web.js web/lab.js
+        run: moon build --target js --release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
       - name: Stage site
         run: |
           mkdir -p _site/web
+          npx --yes esbuild _build/js/release/build/cmd/web/web.js --minify --format=esm --outfile=_site/web/lab.js
           cp index.html _site/
-          cp web/lab.js _site/web/
+          cp web/index.html web/styles.css web/app.js web/tutorial.js _site/web/
+          ls -lh _site/web/lab.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
