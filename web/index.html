@@ -2,8 +2,8 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Git 事故救援实验室 · git-rescue-lab</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Git 事故救援实验室 · git-rescue-lab v0.7</title>
   <script>
     (function () {
       try {
@@ -18,83 +18,106 @@
     })();
   </script>
   <style>
-    /* ==================== 深色侦探风（Dark Detective） ==================== */
+    /* ==================== 深色侦探风（Dark Detective · Aurora Glass） ==================== */
     :root[data-theme="dark"] {
-      --bg: #0d1117;
-      --bg-subtle: #121821;
-      --panel: #161b22;
-      --panel-alt: #1c222b;
-      --panel-hover: #222a36;
-      --border: #2b3441;
-      --border-strong: #3d4a5c;
-      --focus-ring: rgba(56, 189, 248, 0.48);
+      --bg: #070b12;
+      --bg-subtle: #0d1320;
+      --bg-aurora:
+        radial-gradient(60% 50% at 10% 0%, rgba(56, 189, 248, 0.16), transparent 62%),
+        radial-gradient(50% 48% at 92% 100%, rgba(168, 85, 247, 0.18), transparent 64%),
+        radial-gradient(38% 36% at 54% 48%, rgba(14, 165, 233, 0.06), transparent 70%);
+      --bg-grid: radial-gradient(rgba(148, 163, 184, 0.13) 1px, transparent 1px);
 
-      --text: #e6edf3;
-      --text-secondary: #c9d1d9;
-      --muted: #8b949e;
+      --panel: rgba(18, 24, 36, 0.74);
+      --panel-solid: #121824;
+      --panel-alt: rgba(24, 32, 48, 0.72);
+      --panel-hover: rgba(34, 46, 68, 0.84);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --focus-ring: rgba(56, 189, 248, 0.52);
+
+      --brand-grad: linear-gradient(120deg, #38bdf8 0%, #818cf8 52%, #c084fc 100%);
+      --sheen-grad: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.14) 50%, transparent 80%);
+
+      --text: #edf2f7;
+      --text-secondary: #cbd5e1;
+      --muted: #8b9bb4;
 
       --accent: #38bdf8;
       --accent-strong: #0ea5e9;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --accent-fg: #0b1117;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --accent-border: rgba(56, 189, 248, 0.44);
+      --accent-fg: #06101a;
+      --accent-glow: rgba(56, 189, 248, 0.32);
 
-      --ok: #3fb950;
-      --ok-soft: rgba(63, 185, 80, 0.14);
-      --ok-border: rgba(63, 185, 80, 0.5);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --ok-border: rgba(52, 211, 153, 0.48);
       --ok-text: #86efac;
 
-      --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.12);
-      --warn-border: rgba(245, 158, 11, 0.48);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.13);
+      --warn-border: rgba(251, 191, 36, 0.46);
       --warn-text: #fde68a;
 
-      --err: #f85149;
-      --err-soft: rgba(248, 81, 73, 0.12);
-      --err-border: rgba(248, 81, 73, 0.55);
+      --err: #f87171;
+      --err-soft: rgba(248, 113, 113, 0.13);
+      --err-border: rgba(248, 113, 113, 0.54);
       --err-text: #fca5a5;
-      --err-glow: rgba(248, 81, 73, 0.28);
+      --err-glow: rgba(248, 113, 113, 0.3);
 
       --purple: #c084fc;
-      --purple-soft: rgba(192, 132, 252, 0.14);
+      --purple-soft: rgba(192, 132, 252, 0.15);
       --purple-border: rgba(192, 132, 252, 0.48);
       --purple-text: #e9d5ff;
+      --purple-glow: rgba(192, 132, 252, 0.36);
 
-      --term-bg: #090d12;
-      --term-bar: #11161f;
+      --term-bg: rgba(7, 10, 16, 0.86);
+      --term-bar: rgba(13, 19, 31, 0.9);
       --term-prompt: #38bdf8;
-      --term-cmd: #39d353;
-      --term-out: #d1d9e0;
+      --term-out: #d6e0ec;
       --term-err: #ff7b72;
-      --term-warn: #f2cc60;
-      --term-cursor: #39d353;
+      --term-warn: #f6cf65;
+      --term-cursor: #34d399;
 
-      --bubble-bg: rgba(248, 81, 73, 0.08);
-      --bubble-border: rgba(248, 81, 73, 0.36);
+      /* 终端语法高亮 */
+      --syn-bin: #38bdf8;
+      --syn-sub: #34d399;
+      --syn-flag: #fbbf24;
+      --syn-arg: #d8b4fe;
+
+      --bubble-bg: rgba(248, 113, 113, 0.09);
+      --bubble-border: rgba(248, 113, 113, 0.36);
       --avatar-bg: linear-gradient(135deg, #f97316, #ef4444);
       --avatar-fg: #ffffff;
-      --caution-stripe: repeating-linear-gradient(-45deg, #eab308 0 7px, #111827 7px 14px);
+      --caution-stripe: repeating-linear-gradient(-45deg, #eab308 0 6px, #0f172a 6px 12px);
 
-      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.34);
-      --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.48);
-      --scrollbar-track: #0d1117;
-      --scrollbar-thumb: #303a47;
-      --scrollbar-thumb-hover: #475569;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --shadow-hover: 0 14px 34px rgba(0, 0, 0, 0.56);
+      --scrollbar-track: transparent;
+      --scrollbar-thumb: rgba(148, 163, 184, 0.28);
+      --scrollbar-thumb-hover: rgba(148, 163, 184, 0.48);
 
-      --svg-bg: #090d12;
+      /* SVG 平行宇宙图变量 */
+      --svg-bg: rgba(6, 10, 17, 0.72);
+      --svg-nebula-1: rgba(168, 85, 247, 0.24);
+      --svg-nebula-2: rgba(56, 189, 248, 0.14);
       --svg-grid: rgba(148, 163, 184, 0.06);
-      --svg-edge-main: #6e7681;
-      --svg-edge-ghost: #a855f7;
-      --svg-node-fill: #161b22;
+      --svg-edge-main-start: #38bdf8;
+      --svg-edge-main-end: #818cf8;
+      --svg-edge-ghost: #c084fc;
+      --svg-node-fill: #131c2e;
       --svg-node-stroke: #38bdf8;
       --svg-node-head-fill: #0284c7;
-      --svg-node-head-stroke: #bae6fd;
-      --svg-node-ghost-fill: rgba(88, 28, 135, 0.34);
+      --svg-node-head-stroke: #e0f2fe;
+      --svg-node-ghost-fill: rgba(88, 28, 135, 0.38);
       --svg-node-ghost-stroke: #c084fc;
       --svg-node-text: #f0f6fc;
       --svg-node-head-text: #ffffff;
-      --svg-node-ghost-text: #e9d5ff;
-      --svg-msg-text: #8b949e;
-      --svg-msg-ghost-text: #c4b5fd;
+      --svg-node-ghost-text: #f3e8ff;
+      --svg-msg-text: #94a3b8;
+      --svg-msg-ghost-text: #d8b4fe;
       --svg-tag-head-bg: #22c55e;
       --svg-tag-head-fg: #052e16;
       --svg-tag-branch-bg: #38bdf8;
@@ -105,81 +128,110 @@
       --svg-tag-remote-fg: #2e1065;
       --svg-tag-ghost-bg: #581c87;
       --svg-tag-ghost-fg: #f3e8ff;
-      --svg-glow-main: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55));
-      --svg-glow-ghost: drop-shadow(0 0 7px rgba(192, 132, 252, 0.58));
+      --svg-glow-main: drop-shadow(0 0 8px rgba(56, 189, 248, 0.58));
+      --svg-glow-head: drop-shadow(0 0 11px rgba(56, 189, 248, 0.85));
+      --svg-glow-ghost: drop-shadow(0 0 9px rgba(192, 132, 252, 0.68));
+      --confetti-1: #38bdf8;
+      --confetti-2: #34d399;
+      --confetti-3: #c084fc;
+      --confetti-4: #fbbf24;
+      --confetti-5: #f472b6;
     }
 
-    /* ==================== 清新现代风（Light Modern） ==================== */
+    /* ==================== 清新现代风（Light Modern · Pastel Glass） ==================== */
     :root[data-theme="light"] {
-      --bg: #f3f6fb;
-      --bg-subtle: #eaf0f8;
-      --panel: #ffffff;
-      --panel-alt: #f8fafd;
-      --panel-hover: #eef3fb;
-      --border: #dce4f0;
-      --border-strong: #c2cfe2;
+      --bg: #eef2fb;
+      --bg-subtle: #e5ecf9;
+      --bg-aurora:
+        radial-gradient(56% 48% at 8% 0%, rgba(99, 102, 241, 0.16), transparent 64%),
+        radial-gradient(50% 48% at 94% 96%, rgba(168, 85, 247, 0.15), transparent 65%),
+        radial-gradient(42% 40% at 52% 22%, rgba(56, 189, 248, 0.14), transparent 68%);
+      --bg-grid: radial-gradient(rgba(79, 70, 229, 0.09) 1px, transparent 1px);
+
+      --panel: rgba(255, 255, 255, 0.8);
+      --panel-solid: #ffffff;
+      --panel-alt: rgba(246, 249, 255, 0.85);
+      --panel-hover: rgba(236, 242, 254, 0.94);
+      --glass-highlight: rgba(255, 255, 255, 0.9);
+      --border: rgba(99, 102, 241, 0.16);
+      --border-strong: rgba(99, 102, 241, 0.3);
       --focus-ring: rgba(79, 70, 229, 0.34);
 
-      --text: #1e293b;
+      --brand-grad: linear-gradient(120deg, #4f46e5 0%, #2563eb 52%, #9333ea 100%);
+      --sheen-grad: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
+
+      --text: #162033;
       --text-secondary: #334155;
-      --muted: #64748b;
+      --muted: #5d6e87;
 
       --accent: #4f46e5;
       --accent-strong: #4338ca;
       --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-border: rgba(79, 70, 229, 0.35);
       --accent-fg: #ffffff;
+      --accent-glow: rgba(79, 70, 229, 0.22);
 
       --ok: #16a34a;
-      --ok-soft: rgba(22, 163, 74, 0.09);
+      --ok-soft: rgba(22, 163, 74, 0.1);
       --ok-border: rgba(22, 163, 74, 0.38);
       --ok-text: #15803d;
 
       --warn: #d97706;
       --warn-soft: rgba(217, 119, 6, 0.1);
-      --warn-border: rgba(217, 119, 6, 0.36);
+      --warn-border: rgba(217, 119, 6, 0.38);
       --warn-text: #92400e;
 
       --err: #dc2626;
-      --err-soft: rgba(220, 38, 38, 0.07);
+      --err-soft: rgba(220, 38, 38, 0.08);
       --err-border: rgba(220, 38, 38, 0.36);
       --err-text: #b91c1c;
       --err-glow: rgba(220, 38, 38, 0.18);
 
       --purple: #7c3aed;
-      --purple-soft: rgba(124, 58, 237, 0.09);
+      --purple-soft: rgba(124, 58, 237, 0.1);
       --purple-border: rgba(124, 58, 237, 0.34);
       --purple-text: #5b21b6;
+      --purple-glow: rgba(124, 58, 237, 0.22);
 
-      --term-bg: #f8fafc;
-      --term-bar: #eff4fa;
+      --term-bg: rgba(248, 250, 255, 0.92);
+      --term-bar: rgba(238, 243, 252, 0.92);
       --term-prompt: #4f46e5;
-      --term-cmd: #2563eb;
       --term-out: #1e293b;
       --term-err: #dc2626;
       --term-warn: #b45309;
-      --term-cursor: #2563eb;
+      --term-cursor: #4f46e5;
 
-      --bubble-bg: rgba(79, 70, 229, 0.05);
-      --bubble-border: rgba(79, 70, 229, 0.24);
+      /* 浅色终端语法高亮 */
+      --syn-bin: #4f46e5;
+      --syn-sub: #0284c7;
+      --syn-flag: #b45309;
+      --syn-arg: #7c3aed;
+
+      --bubble-bg: rgba(79, 70, 229, 0.06);
+      --bubble-border: rgba(79, 70, 229, 0.22);
       --avatar-bg: linear-gradient(135deg, #6366f1, #3b82f6);
       --avatar-fg: #ffffff;
       --caution-stripe: linear-gradient(90deg, #fbbf24, #f59e0b);
 
-      --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
-      --shadow-hover: 0 8px 22px rgba(79, 70, 229, 0.12);
-      --scrollbar-track: #eef2f8;
-      --scrollbar-thumb: #cbd5e1;
-      --scrollbar-thumb-hover: #94a3b8;
+      --shadow-card: 0 8px 26px rgba(30, 41, 59, 0.07);
+      --shadow-hover: 0 12px 28px rgba(79, 70, 229, 0.14);
+      --scrollbar-track: transparent;
+      --scrollbar-thumb: rgba(100, 116, 139, 0.26);
+      --scrollbar-thumb-hover: rgba(100, 116, 139, 0.45);
 
-      --svg-bg: #fafbfe;
-      --svg-grid: rgba(100, 116, 139, 0.09);
-      --svg-edge-main: #94a3b8;
+      /* SVG 平行宇宙图变量 */
+      --svg-bg: rgba(250, 252, 255, 0.85);
+      --svg-nebula-1: rgba(147, 51, 234, 0.12);
+      --svg-nebula-2: rgba(59, 130, 246, 0.1);
+      --svg-grid: rgba(79, 70, 229, 0.07);
+      --svg-edge-main-start: #3b82f6;
+      --svg-edge-main-end: #6366f1;
       --svg-edge-ghost: #9333ea;
       --svg-node-fill: #ffffff;
       --svg-node-stroke: #3b82f6;
-      --svg-node-head-fill: #2563eb;
-      --svg-node-head-stroke: #1d4ed8;
-      --svg-node-ghost-fill: rgba(168, 85, 247, 0.14);
+      --svg-node-head-fill: #4f46e5;
+      --svg-node-head-stroke: #312e81;
+      --svg-node-ghost-fill: rgba(168, 85, 247, 0.13);
       --svg-node-ghost-stroke: #9333ea;
       --svg-node-text: #0f172a;
       --svg-node-head-text: #ffffff;
@@ -196,110 +248,168 @@
       --svg-tag-remote-fg: #ffffff;
       --svg-tag-ghost-bg: #ede9fe;
       --svg-tag-ghost-fg: #5b21b6;
-      --svg-glow-main: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.25));
-      --svg-glow-ghost: drop-shadow(0 2px 6px rgba(124, 58, 237, 0.22));
+      --svg-glow-main: drop-shadow(0 2px 7px rgba(59, 130, 246, 0.28));
+      --svg-glow-head: drop-shadow(0 3px 10px rgba(79, 70, 229, 0.42));
+      --svg-glow-ghost: drop-shadow(0 2px 7px rgba(124, 58, 237, 0.28));
+      --confetti-1: #4f46e5;
+      --confetti-2: #16a34a;
+      --confetti-3: #9333ea;
+      --confetti-4: #f59e0b;
+      --confetti-5: #ec4899;
     }
 
-    /* ==================== 全局与滚动条 ==================== */
+    /* ==================== 全局与 100dvh 全屏壳层 ==================== */
     * { box-sizing: border-box; }
-    * {
-      scrollbar-width: thin;
-      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-    }
-    *::-webkit-scrollbar { width: 7px; height: 7px; }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
     *::-webkit-scrollbar-track { background: var(--scrollbar-track); }
     *::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; }
     *::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: var(--bg-aurora), var(--bg-grid);
+      background-size: 100% 100%, 24px 24px;
       color: var(--text);
-      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    .app-shell {
       display: flex;
       flex-direction: column;
-      transition: background-color 200ms ease, color 200ms ease;
+      height: 100dvh;
+      overflow: hidden;
     }
 
-    button:focus-visible,
-    input:focus-visible,
-    select:focus-visible,
-    summary:focus-visible {
-      outline: 2px solid var(--accent);
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--focus-ring);
       outline-offset: 2px;
-      box-shadow: 0 0 0 4px var(--focus-ring);
     }
 
-    /* ==================== 顶栏与工具栏 ==================== */
+    /* ==================== 顶栏（紧凑高质感） ==================== */
     header {
+      flex: 0 0 auto;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 20px;
+      gap: 10px;
+      padding: 8px 16px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow-card);
-      position: relative;
-      z-index: 10;
-      transition: background-color 200ms ease, border-color 200ms ease;
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      box-shadow: inset 0 -1px 0 var(--glass-highlight);
+      z-index: 20;
     }
-    .brand {
+
+    .brand-group {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 18px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--brand-grad);
+      color: var(--avatar-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.15;
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .brand-title {
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: -0.02em;
+      background: var(--brand-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
     }
     .brand-badge {
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
-      border: 1px solid var(--border);
-      padding: 2px 9px;
+      border: 1px solid var(--accent-border);
+      padding: 1px 7px;
       border-radius: 999px;
+      white-space: nowrap;
     }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .toolbar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
+
     .mode-switch {
       display: inline-flex;
-      background: var(--bg-subtle);
+      background: var(--panel-alt);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 999px;
       padding: 3px;
-      gap: 3px;
+      gap: 2px;
     }
     .mode-switch button {
       border: none;
       background: transparent;
-      padding: 6px 11px;
-      font-size: 12.5px;
+      padding: 4px 11px;
+      font-size: 12px;
       font-weight: 600;
-      border-radius: 7px;
+      border-radius: 999px;
       color: var(--muted);
       position: relative;
       overflow: hidden;
+      transition: background 180ms ease, color 180ms ease, transform 140ms ease, box-shadow 180ms ease;
     }
+    .mode-switch button:hover { color: var(--text); }
     .mode-switch button.active {
       background: var(--accent);
       color: var(--accent-fg);
-      box-shadow: 0 2px 8px var(--focus-ring);
+      box-shadow: 0 2px 10px var(--accent-glow);
     }
     .mode-switch button.forensics-btn.active::after {
       content: "";
       position: absolute;
-      left: 0;
-      right: 0;
+      left: 10px;
+      right: 10px;
       bottom: 0;
-      height: 3px;
+      height: 2.5px;
+      border-radius: 999px;
       background: var(--caution-stripe);
     }
 
@@ -308,227 +418,271 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 7px 12px;
-      font-size: 13px;
+      padding: 5px 11px;
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 150ms ease, box-shadow 180ms ease;
+      transition: transform 140ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
     }
     button:hover:not(:disabled) {
       background: var(--panel-hover);
-      border-color: var(--accent);
-      color: var(--accent);
+      border-color: var(--border-strong);
     }
-    button:active:not(:disabled) { transform: scale(0.97); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:active:not(:disabled) { transform: scale(0.96); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
     .btn-primary {
       background: var(--accent);
-      border-color: var(--accent);
       color: var(--accent-fg);
-      font-weight: 600;
+      border-color: var(--accent);
+      font-weight: 700;
+      box-shadow: 0 3px 12px var(--accent-glow);
     }
     .btn-primary:hover:not(:disabled) {
       background: var(--accent-strong);
       border-color: var(--accent-strong);
-      color: var(--accent-fg);
     }
+
     .btn-theme {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
+      padding: 5px 10px;
     }
-    .btn-theme svg { width: 15px; height: 15px; flex-shrink: 0; }
-    .btn-clue {
-      background: var(--purple-soft);
+    .btn-theme svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    /* 顶部提示条 */
+    .banner, .challenge-banner {
+      flex: 0 0 auto;
+      display: none;
+      margin: 6px 14px 0;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.45;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-soft);
+      color: var(--warn-text);
+    }
+    .challenge-banner {
       border-color: var(--purple-border);
+      background: var(--purple-soft);
       color: var(--purple-text);
       font-weight: 600;
     }
-    .btn-clue:hover:not(:disabled) {
-      background: var(--purple);
-      border-color: var(--purple);
-      color: var(--accent-fg);
-    }
 
-    /* ==================== 场景卡片条 ==================== */
-    .scenario-strip {
+    /* ==================== 场景 / 课时导航条（单行压缩） ==================== */
+    .strip-bar {
+      flex: 0 0 auto;
       display: flex;
-      gap: 8px;
-      padding: 10px 14px 4px;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px 4px;
       overflow-x: auto;
-      background: var(--bg);
+      scrollbar-width: thin;
     }
     .sc-card {
-      flex: 0 0 auto;
-      min-width: 168px;
-      max-width: 210px;
-      text-align: left;
-      padding: 9px 12px;
-      border-radius: 11px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
       position: relative;
       overflow: hidden;
-    }
-    .sc-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-hover);
-      border-color: var(--accent);
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       color: var(--text);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+      transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease, background 170ms ease;
+    }
+    .sc-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--sheen-grad);
+      transform: translateX(-115%);
+      transition: transform 480ms ease;
+      pointer-events: none;
+    }
+    .sc-card:hover::after { transform: translateX(115%); }
+    .sc-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-hover);
     }
     .sc-card.active {
       border-color: var(--accent);
-      background: var(--panel-alt);
-      box-shadow: 0 0 0 1px var(--accent), var(--shadow-hover);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent-border), 0 4px 14px var(--accent-glow);
     }
-    .sc-card.active.is-forensics::after {
+    .sc-card.active.is-forensics::before {
       content: "";
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
-      height: 3px;
+      height: 2.5px;
       background: var(--caution-stripe);
     }
+    .sc-card.done-lesson {
+      border-color: var(--ok-border);
+    }
     .sc-num {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .sc-card.done-lesson .sc-num { color: var(--ok); }
+    .sc-title {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tut-progress-pill {
+      margin-left: auto;
+      flex-shrink: 0;
       font-size: 11px;
       font-weight: 700;
-      color: var(--accent);
-      letter-spacing: 0.02em;
-    }
-    .sc-title {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--ok-text);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .banner {
-      display: none;
-      background: var(--warn-soft);
-      border-bottom: 1px solid var(--warn-border);
-      color: var(--warn-text);
-      padding: 10px 18px;
-      font-size: 13px;
-    }
-    .challenge-banner {
-      display: none;
-      background: var(--accent-soft);
-      border-bottom: 1px solid var(--border-strong);
-      color: var(--text);
-      padding: 9px 18px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    /* ==================== 主三栏网格 ==================== */
+    /* ==================== 主体三栏（占满剩余 100dvh） ==================== */
     .grid {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 345px 1fr 375px;
-      gap: 12px;
-      padding: 10px 14px 14px;
+      flex: 1 1 0;
       min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(320px, 1.04fr) minmax(380px, 1.36fr) minmax(310px, 1fr);
+      gap: 11px;
+      padding: 6px 14px 12px;
+      overflow: hidden;
     }
-    @media (max-width: 1080px) {
-      .grid { grid-template-columns: 1fr; }
-    }
+
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      box-shadow: var(--shadow-card);
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--glass-highlight);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
       display: flex;
       flex-direction: column;
+      min-height: 0;
+      height: 100%;
       overflow: hidden;
-      min-height: 460px;
-      transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
     }
+
     .card-hd {
-      padding: 11px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-secondary);
+      flex: 0 0 auto;
+      padding: 8px 13px;
       border-bottom: 1px solid var(--border);
+      background: var(--panel-alt);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
-      background: var(--panel-alt);
-    }
-    .pill-badge {
-      font-size: 11.5px;
       font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       padding: 2px 9px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text-secondary);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: nowrap;
     }
     .pill-badge.passed {
-      background: var(--ok-soft);
       color: var(--ok-text);
-      border: 1px solid var(--ok-border);
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
     }
 
-    /* ==================== 左栏：真终端质感 ==================== */
+    /* ==================== 左栏：语法高亮终端（输入框固定底部） ==================== */
     .term-log {
-      flex: 1;
-      padding: 13px;
+      flex: 1 1 0;
+      min-height: 0;
+      padding: 11px 13px;
       overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-      font-size: 12.5px;
-      line-height: 1.6;
       background: var(--term-bg);
-      transition: background-color 200ms ease;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.56;
     }
-    .log-entry { margin-bottom: 11px; animation: fadeSoft 180ms ease; }
-    .log-cmd { color: var(--term-cmd); font-weight: 700; }
+    .log-entry {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+      animation: logFadeIn 190ms ease both;
+    }
+    .log-entry:last-child { border-bottom: none; margin-bottom: 0; }
+    .log-cmd { font-weight: 700; word-break: break-word; }
     .log-cmd::before { content: "$ "; color: var(--term-prompt); }
-    .log-out { color: var(--term-out); white-space: pre-wrap; margin-top: 3px; }
-    .log-err { color: var(--term-err); white-space: pre-wrap; margin-top: 3px; }
-    .log-warn { color: var(--term-warn); margin-top: 4px; font-size: 12px; }
+    .syn-bin { color: var(--syn-bin); }
+    .syn-sub { color: var(--syn-sub); }
+    .syn-flag { color: var(--syn-flag); }
+    .syn-arg { color: var(--syn-arg); }
+    .log-out { white-space: pre-wrap; color: var(--term-out); margin-top: 3px; }
+    .log-err { white-space: pre-wrap; color: var(--term-err); margin-top: 3px; }
+    .log-warn { white-space: pre-wrap; color: var(--term-warn); margin-top: 3px; }
 
     .quick-bar {
+      flex: 0 0 auto;
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 9px 11px;
+      gap: 5px;
+      padding: 6px 10px;
       border-top: 1px solid var(--border);
       background: var(--term-bar);
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .quick-bar::-webkit-scrollbar { display: none; }
     .quick-bar button {
-      padding: 4px 10px;
-      font-size: 11.5px;
+      flex: 0 0 auto;
       border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-    .term-form {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 10px 11px;
-      border-top: 1px solid var(--border);
       background: var(--panel);
+      color: var(--text-secondary);
+    }
+    .quick-bar button:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .term-form {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 7px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+      background: var(--term-bar);
     }
     .prompt-wrap {
       flex: 1;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       background: var(--term-bg);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 9px;
       padding: 0 10px;
       transition: border-color 180ms ease, box-shadow 180ms ease;
@@ -539,113 +693,178 @@
     }
     .prompt-sign {
       color: var(--term-prompt);
-      font-family: ui-monospace, monospace;
-      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
       font-size: 13px;
       user-select: none;
     }
-    .cursor-blink {
-      width: 7px;
-      height: 15px;
-      background: var(--term-cursor);
-      border-radius: 1px;
-      animation: blink 1.1s steps(1) infinite;
-      flex-shrink: 0;
-    }
-    .prompt-wrap:focus-within .cursor-blink { opacity: 0.25; animation: none; }
     .term-form input {
       flex: 1;
+      min-width: 0;
       background: transparent;
+      color: var(--text);
       border: none;
-      color: var(--term-out);
-      padding: 9px 0;
+      padding: 8px 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
       outline: none;
-      box-shadow: none;
     }
-    .term-form input:focus-visible { outline: none; box-shadow: none; }
+    .term-form input::placeholder { color: var(--muted); }
+    .cursor-blink {
+      width: 7px;
+      height: 15px;
+      border-radius: 2px;
+      background: var(--term-cursor);
+      animation: blink 1.05s steps(1, end) infinite;
+      flex-shrink: 0;
+    }
 
-    /* ==================== 中栏：平行宇宙 SVG 图 ==================== */
+    /* ==================== 中栏：平行宇宙提交图 + 三区透视条 + 时间旅行 ==================== */
     .legend {
+      flex: 0 0 auto;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-      padding: 7px 14px;
+      gap: 12px;
+      padding: 6px 13px;
       font-size: 11.5px;
       color: var(--muted);
-      background: var(--bg-subtle);
       border-bottom: 1px solid var(--border);
+      background: var(--panel-alt);
     }
-    .dot-main {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot-main, .dot-ghost {
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: var(--svg-node-head-fill);
-      margin-right: 5px;
-      vertical-align: -1px;
-    }
-    .dot-ghost {
       display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 1.5px dashed var(--svg-node-ghost-stroke);
-      background: var(--svg-node-ghost-fill);
-      margin-right: 5px;
-      vertical-align: -1px;
     }
+    .dot-main { background: var(--accent); box-shadow: 0 0 7px var(--accent-glow); }
+    .dot-ghost { background: var(--purple); border: 1.5px dashed var(--purple-text); box-shadow: 0 0 7px var(--purple-glow); }
+
     .graph-wrap {
-      flex: 1;
+      flex: 1 1 0;
+      min-height: 0;
       overflow: auto;
-      background-color: var(--svg-bg);
-      background-image: radial-gradient(var(--svg-grid) 1px, transparent 1px);
-      background-size: 20px 20px;
       position: relative;
-      transition: background-color 200ms ease;
+      background-color: var(--svg-bg);
+      background-image:
+        radial-gradient(60% 60% at 78% 28%, var(--svg-nebula-1), transparent 72%),
+        radial-gradient(50% 50% at 22% 82%, var(--svg-nebula-2), transparent 70%),
+        linear-gradient(var(--svg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--svg-grid) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
     }
-    svg#dag { width: 100%; height: 100%; min-height: 400px; display: block; }
-    .node-main { filter: var(--svg-glow-main); transition: opacity 220ms ease; }
-    .node-ghost { filter: var(--svg-glow-ghost); opacity: 0.78; transition: opacity 220ms ease; }
-    .node-new { animation: nodePop 360ms cubic-bezier(0.22, 1, 0.36, 1); transform-box: fill-box; transform-origin: center; }
+    svg#dag {
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      display: block;
+    }
+    .node-main { filter: var(--svg-glow-main); }
+    .node-head { filter: var(--svg-glow-head); }
+    .node-ghost { filter: var(--svg-glow-ghost); opacity: 0.92; }
+    .node-new {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nodeEntrance 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .node-pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: haloExpand 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      pointer-events: none;
+    }
+    .tag-highlight {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: beaconPulse 1.6s ease-in-out infinite;
+    }
+
+    /* 三区流转联动透视条 */
+    .zones-bar {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--panel-alt);
+      transition: box-shadow 220ms ease, border-color 220ms ease;
+    }
+    .zones-bar.highlight-zones {
+      border-top-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent-border), 0 0 16px var(--accent-glow);
+    }
+    .zone-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      font-size: 11px;
+    }
+    .zone-pill.dirty {
+      border-color: var(--warn-border);
+      background: var(--warn-soft);
+    }
+    .zone-pill.staged {
+      border-color: var(--ok-border);
+      background: var(--ok-soft);
+    }
+    .zone-title { font-weight: 700; color: var(--text); display: flex; justify-content: space-between; }
+    .zone-sub { color: var(--muted); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .zone-arrow { color: var(--muted); font-size: 12px; font-weight: 700; }
 
     .timeline-bar {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 9px 14px;
-      background: var(--panel-alt);
+      padding: 7px 13px;
       border-top: 1px solid var(--border);
-      font-size: 12px;
+      background: var(--panel-alt);
+      font-size: 11.5px;
       color: var(--muted);
     }
     .timeline-bar input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
-    .timeline-label { min-width: 145px; text-align: right; font-family: ui-monospace, monospace; color: var(--text); font-weight: 600; }
+    .timeline-label {
+      min-width: 112px;
+      text-align: right;
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+    }
 
-    /* ==================== 右栏：案发现场 / 诊断 / 冲突 ==================== */
+    /* ==================== 右栏：新手教程 / 案发现场 / 诊断 ==================== */
     .side-body {
-      flex: 1;
+      flex: 1 1 0;
+      min-height: 0;
+      padding: 10px 12px;
       overflow-y: auto;
-      padding: 13px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 9px;
     }
+
     .box {
-      background: var(--panel-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 13px;
-      font-size: 13px;
-      line-height: 1.6;
-      transition: background-color 200ms ease, border-color 200ms ease;
+      padding: 10px 12px;
+      background: var(--panel-alt);
+      font-size: 12.5px;
+      line-height: 1.56;
     }
     .box.fade-in { animation: fadeSoft 200ms ease; }
     .box h3 {
-      margin: 0 0 8px;
-      font-size: 14px;
+      margin: 0 0 7px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--accent);
       display: flex;
@@ -653,112 +872,220 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .caution-rule {
-      height: 3px;
-      border-radius: 999px;
-      background: var(--caution-stripe);
-      margin-bottom: 10px;
-      opacity: 0.9;
-    }
     .goal-pass {
       border-color: var(--ok-border);
       background: var(--ok-soft);
     }
     .goal-pass h3 { color: var(--ok-text); }
 
-    /* 聊天软件气泡 */
-    .chat-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      margin: 6px 0 10px;
+    .count-chips { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+    .mini-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text-secondary);
     }
+
+    /* 新手教程专属样式 */
+    .tut-box {
+      border-color: var(--accent-border);
+      background: var(--panel-alt);
+    }
+    .tut-steps-bar {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .tut-step-dot {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: background 220ms ease, transform 220ms ease;
+    }
+    .tut-step-dot.done { background: var(--ok); }
+    .tut-step-dot.current { background: var(--accent); transform: scaleY(1.25); }
+
+    .tut-analogy {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .tut-analogy-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .tut-task-card {
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+    .tut-task-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+    .tut-cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--term-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin-top: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .tut-feedback {
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+      margin-top: 7px;
+      animation: fadeSoft 180ms ease;
+    }
+    .tut-feedback.hint {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+    .tut-feedback.ok {
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+    .tut-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .grad-card {
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      animation: slideInUp 260ms ease;
+    }
+    .grad-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--ok);
+      color: var(--accent-fg);
+      font-weight: 800;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    /* 案发现场聊天求助气泡 + 警戒线 + 翻牌线索 */
+    .caution-rule {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--caution-stripe);
+      margin-bottom: 9px;
+    }
+    .chat-row { display: flex; align-items: flex-start; gap: 9px; }
     .avatar {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       background: var(--avatar-bg);
       color: var(--avatar-fg);
-      font-size: 13.5px;
-      font-weight: 700;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
       flex-shrink: 0;
-      box-shadow: var(--shadow-card);
     }
     .distress-bubble {
       flex: 1;
       background: var(--bubble-bg);
       border: 1px solid var(--bubble-border);
       border-radius: 4px 12px 12px 12px;
-      padding: 10px 12px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      line-height: 1.56;
     }
     .distress-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
+      margin-bottom: 3px;
+      font-size: 11px;
       color: var(--muted);
-      margin-bottom: 4px;
     }
-    .distress-sender { color: var(--err-text); font-weight: 700; }
+    .distress-sender { font-weight: 700; color: var(--err-text); font-size: 12px; }
 
     .clue-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 9px;
     }
-    .count-chips {
-      display: inline-flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .mini-chip {
+    .btn-clue {
+      border-radius: 999px;
+      padding: 4px 11px;
       font-size: 11.5px;
       font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
+      border-color: var(--warn-border);
+      background: var(--warn-soft);
+      color: var(--warn-text);
     }
     .clue-item {
-      background: var(--purple-soft);
-      border-left: 3px solid var(--purple);
-      padding: 8px 10px;
+      background: var(--warn-soft);
+      border-left: 3px solid var(--warn);
       border-radius: 7px;
+      padding: 7px 10px;
       margin-top: 7px;
-      font-size: 12.5px;
-      color: var(--purple-text);
-      animation: clueReveal 220ms ease;
+      font-size: 12px;
+      color: var(--text);
+      transform-origin: top center;
+      animation: clueFlip 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+
     .debrief-card {
-      margin-top: 10px;
+      margin-top: 9px;
       background: var(--panel);
       border: 1px solid var(--ok-border);
-      border-radius: 10px;
-      padding: 11px 12px;
-      box-shadow: var(--shadow-card);
+      border-radius: 11px;
+      padding: 10px 11px;
       animation: slideInUp 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .debrief-stats {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
+      gap: 5px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--ok-text);
       background: var(--ok-soft);
       border: 1px solid var(--ok-border);
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
-    /* 危险警告呼吸动效 */
     .warn-box {
       border-color: var(--err-border);
       background: var(--err-soft);
@@ -772,42 +1099,37 @@
       background: var(--err-soft);
     }
     .conflict-box h3 { color: var(--err-text); }
-    .conflict-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .conflict-actions button { border-radius: 999px; padding: 5px 11px; font-size: 12px; }
+    .conflict-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .conflict-actions button { border-radius: 999px; padding: 4px 10px; font-size: 11.5px; }
 
     .file-pre {
       background: var(--term-bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 10px;
+      padding: 7px 9px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       white-space: pre-wrap;
-      margin: 6px 0 0;
+      margin: 5px 0 0;
       color: var(--term-out);
     }
     ul.goal-list {
       list-style: none;
-      margin: 8px 0 0;
+      margin: 7px 0 0;
       padding: 0;
       display: flex;
       flex-direction: column;
       gap: 5px;
     }
-    ul.goal-list li {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12.5px;
-    }
+    ul.goal-list li { display: flex; align-items: center; gap: 7px; font-size: 12px; }
     .goal-check {
-      width: 17px;
-      height: 17px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       flex-shrink: 0;
       border: 1.5px solid var(--border-strong);
@@ -819,138 +1141,272 @@
       color: var(--accent-fg);
       animation: checkPop 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    ul.clean { margin: 6px 0 0; padding-left: 18px; }
-    details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+    ul.clean { margin: 5px 0 0; padding-left: 17px; font-size: 12px; }
+    details summary { cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 600; }
 
-    /* ==================== 克制动效定义 ==================== */
+    /* ==================== 克制全屏通关庆祝层（1.4s 自动结束，可点击跳过） ==================== */
+    .celebration-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      overflow: hidden;
+      display: none;
+    }
+    .celebration-layer.active { display: block; pointer-events: auto; }
+    .confetti-piece {
+      position: absolute;
+      top: -12px;
+      width: 8px;
+      height: 14px;
+      border-radius: 2px;
+      opacity: 0;
+      animation: confettiFall 1.35s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+    }
+    .celebration-toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--panel-solid);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-hover), 0 0 24px var(--accent-glow);
+      animation: toastPop 1.4s ease forwards;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* ==================== 仅使用 transform / opacity 的高性能动画 ==================== */
     @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
     @keyframes fadeSoft { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes clueReveal {
-      from { opacity: 0; transform: translateY(-4px); }
+    @keyframes logFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes clueFlip {
+      from { opacity: 0; transform: perspective(500px) rotateX(-24deg) translateY(-4px); }
+      to { opacity: 1; transform: perspective(500px) rotateX(0deg) translateY(0); }
     }
     @keyframes slideInUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes nodePop {
-      0% { transform: scale(0.75); opacity: 0.35; }
+    @keyframes nodeEntrance {
+      0% { transform: scale(0.55); opacity: 0.2; }
+      70% { transform: scale(1.1); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes haloExpand {
+      0% { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(2.15); opacity: 0; }
+    }
+    @keyframes beaconPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.07); opacity: 0.88; }
     }
     @keyframes checkPop {
       0% { transform: scale(0.6); }
-      70% { transform: scale(1.15); }
+      70% { transform: scale(1.18); }
       100% { transform: scale(1); }
     }
     @keyframes dangerBreath {
-      0%, 100% { box-shadow: 0 0 0 0 var(--err-glow); }
-      50% { box-shadow: 0 0 14px 2px var(--err-glow); }
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.92; transform: scale(1.005); }
+    }
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+      80% { opacity: 0.95; }
+      100% { opacity: 0; transform: translate3d(var(--dx, 0px), 78dvh, 0) rotate(var(--rot, 360deg)); }
+    }
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, -10px) scale(0.94); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -8px) scale(0.97); }
     }
 
+    /* ==================== 响应式：平板与手机端（375x667 友好） ==================== */
+    @media (max-width: 1180px) {
+      .brand-sub { display: none; }
+    }
+    @media (max-width: 1080px) {
+      html, body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+      .app-shell {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+      header {
+        flex-wrap: wrap;
+        padding: 8px 12px;
+      }
+      .grid {
+        flex: none;
+        grid-template-columns: 1fr;
+        overflow: visible;
+        padding: 6px 10px 18px;
+      }
+      .card { height: auto; }
+      .term-card { max-height: 58dvh; min-height: 300px; }
+      .graph-card { min-height: 360px; }
+      .graph-wrap { min-height: 240px; }
+      .side-body { max-height: none; overflow: visible; }
+    }
     @media (max-width: 640px) {
-      header { padding: 10px 12px; }
-      .brand { font-size: 16px; }
-      .toolbar { width: 100%; justify-content: space-between; }
-      .grid { padding: 8px 10px 12px; gap: 10px; }
+      .toolbar { width: 100%; justify-content: space-between; gap: 5px; }
+      .mode-switch { width: 100%; justify-content: space-between; }
+      .mode-switch button { flex: 1; padding: 5px 6px; font-size: 11.5px; }
+      .zones-bar { grid-template-columns: 1fr; }
+      .zone-arrow { display: none; }
+    }
+
+    /* ==================== 减弱动态效果无障碍适配 ==================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .celebration-layer { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span>Git 事故救援实验室</span>
-      <span class="brand-badge">MoonBit v0.6</span>
-    </div>
-    <div class="toolbar">
-      <div class="mode-switch" role="group" aria-label="模式切换">
-        <button id="modeForensics" class="forensics-btn active">案发现场推理</button>
-        <button id="modeNormal">普通练习模式</button>
-      </div>
-      <button id="undoBtn" disabled>撤销上一步</button>
-      <button id="resetBtn">重置场景</button>
-      <button id="shareBtn">复制挑战链接</button>
-      <button id="themeToggle" class="btn-theme" aria-label="切换深浅主题"></button>
-    </div>
-  </header>
-
-  <div id="loadBanner" class="banner"></div>
-  <div id="challengeBanner" class="challenge-banner"></div>
-  <nav id="scenarioStrip" class="scenario-strip" aria-label="选择救援场景"></nav>
-
-  <main class="grid">
-    <!-- 左栏：真终端质感 -->
-    <section class="card">
-      <div class="card-hd">
-        <span>救援终端</span>
-        <span id="headBadge" class="pill-badge">HEAD</span>
-      </div>
-      <div id="termLog" class="term-log"></div>
-      <div class="quick-bar">
-        <button data-cmd="git status">git status</button>
-        <button data-cmd="git log">git log</button>
-        <button data-cmd="git reflog">git reflog</button>
-        <button data-cmd="git branch">git branch</button>
-        <button data-cmd="git merge --abort">merge --abort</button>
-        <button data-cmd="git rebase --abort">rebase --abort</button>
-      </div>
-      <form id="termForm" class="term-form">
-        <div class="prompt-wrap">
-          <span class="prompt-sign">$</span>
-          <input id="cmdInput" type="text" placeholder="输入 Git 命令，例如 git status" autocomplete="off" />
-          <span class="cursor-blink" aria-hidden="true"></span>
-        </div>
-        <button type="submit" class="btn-primary">执行</button>
-      </form>
-    </section>
-
-    <!-- 中栏：平行宇宙 SVG 提交图 + 时间旅行滑杆 -->
-    <section class="card">
-      <div class="card-hd">
-        <span>平行宇宙提交图</span>
-        <span id="graphMeta" class="pill-badge"></span>
-      </div>
-      <div class="legend">
-        <span><i class="dot-main"></i>主宇宙（分支 / HEAD 可达）</span>
-        <span><i class="dot-ghost"></i>平行宇宙（已丢弃 / 被替换，挂 reflog 坐标可找回）</span>
-      </div>
-      <div class="graph-wrap">
-        <svg id="dag" viewBox="0 0 680 460"></svg>
-      </div>
-      <div class="timeline-bar">
-        <span>时间旅行</span>
-        <input id="timeSlider" type="range" min="0" max="0" value="0" aria-label="时间旅行滑杆" />
-        <span id="timeLabel" class="timeline-label">当前第 0 步</span>
-      </div>
-    </section>
-
-    <!-- 右栏：案发现场 / 中文诊断与目标清单 -->
-    <section class="card">
-      <div class="card-hd">
-        <span id="rightPanelTitle">案发现场与线索</span>
-        <span id="statusBadge" class="pill-badge">调查中</span>
-      </div>
-      <div class="side-body">
-        <div id="goalBox" class="box"></div>
-        <div id="explainBox" class="box">
-          <h3>实时中文解释</h3>
-          <div id="explainText">等待输入命令……</div>
-        </div>
-        <div id="warnBox" class="box warn-box" style="display:none"></div>
-        <div id="conflictBox" class="box conflict-box" style="display:none"></div>
-        <div id="filesBox" class="box">
-          <h3>虚拟工作区文件</h3>
-          <div id="filesContent"></div>
+  <div class="app-shell">
+    <header>
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">G&gt;</div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-title">Git 事故救援实验室</span>
+            <span class="brand-badge">v0.7 · MoonBit</span>
+          </div>
+          <span class="brand-sub">在平行宇宙里零风险学 Git · 破案式演练真实事故</span>
         </div>
       </div>
-    </section>
-  </main>
+
+      <div class="toolbar">
+        <div class="mode-switch" role="group" aria-label="模式切换">
+          <button id="modeTutorial">新手教程</button>
+          <button id="modeForensics" class="forensics-btn active">案发现场推理</button>
+          <button id="modeNormal">普通练习</button>
+        </div>
+        <button id="undoBtn" disabled title="撤销上一步">撤销</button>
+        <button id="resetBtn" title="重置当前场景或课时">重置</button>
+        <button id="shareBtn" title="复制步数挑战或回放链接">分享</button>
+        <button id="themeToggle" class="btn-theme" aria-label="切换深浅主题"></button>
+      </div>
+    </header>
+
+    <div id="loadBanner" class="banner"></div>
+    <div id="challengeBanner" class="challenge-banner"></div>
+    <nav id="stripBar" class="strip-bar" aria-label="选择场景或教程课时"></nav>
+
+    <main class="grid">
+      <!-- 左栏：真终端质感 + 语法高亮 + 底部常驻输入框 -->
+      <section class="card term-card">
+        <div class="card-hd">
+          <span>救援终端</span>
+          <span id="headBadge" class="pill-badge">HEAD</span>
+        </div>
+        <div id="termLog" class="term-log"></div>
+        <div id="quickBar" class="quick-bar">
+          <button data-cmd="git status">git status</button>
+          <button data-cmd="git log">git log</button>
+          <button data-cmd="git reflog">git reflog</button>
+          <button data-cmd="git branch">git branch</button>
+          <button data-cmd="git merge --abort">merge --abort</button>
+          <button data-cmd="git rebase --abort">rebase --abort</button>
+        </div>
+        <form id="termForm" class="term-form">
+          <div class="prompt-wrap">
+            <span class="prompt-sign">$</span>
+            <input id="cmdInput" type="text" placeholder="输入 Git 命令，例如 git status" autocomplete="off" />
+            <span class="cursor-blink" aria-hidden="true"></span>
+          </div>
+          <button type="submit" class="btn-primary">执行</button>
+        </form>
+      </section>
+
+      <!-- 中栏：平行宇宙提交图 + 三区透视条 + 时间旅行 -->
+      <section class="card graph-card">
+        <div class="card-hd">
+          <span>平行宇宙提交图</span>
+          <span id="graphMeta" class="pill-badge"></span>
+        </div>
+        <div class="legend">
+          <span><i class="dot-main"></i>主宇宙（分支 / HEAD 可达）</span>
+          <span><i class="dot-ghost"></i>平行宇宙（已丢弃 / 被替换，挂 reflog 坐标可找回）</span>
+        </div>
+        <div class="graph-wrap">
+          <svg id="dag" viewBox="0 0 680 420"></svg>
+        </div>
+        <div id="zonesBar" class="zones-bar" aria-label="Git 三区流转状态">
+          <div id="zoneWorktree" class="zone-pill">
+            <span class="zone-title"><span>工作区</span><span id="zoneWtTag">干净</span></span>
+            <span id="zoneWtDesc" class="zone-sub">你的书桌（随时修改）</span>
+          </div>
+          <span class="zone-arrow" aria-hidden="true">→</span>
+          <div id="zoneIndex" class="zone-pill">
+            <span class="zone-title"><span>暂存区</span><span id="zoneIdxTag">空</span></span>
+            <span id="zoneIdxDesc" class="zone-sub">git add 装进纸箱</span>
+          </div>
+          <span class="zone-arrow" aria-hidden="true">→</span>
+          <div id="zoneRepo" class="zone-pill">
+            <span class="zone-title"><span>仓库区</span><span id="zoneRepoTag">C1</span></span>
+            <span id="zoneRepoDesc" class="zone-sub">git commit 永久存档</span>
+          </div>
+        </div>
+        <div class="timeline-bar">
+          <span>时间旅行</span>
+          <input id="timeSlider" type="range" min="0" max="0" value="0" aria-label="时间旅行滑杆" />
+          <span id="timeLabel" class="timeline-label">当前第 0 步</span>
+        </div>
+      </section>
+
+      <!-- 右栏：新手教程引导 / 案发现场线索 / 实时中文诊断 -->
+      <section class="card">
+        <div class="card-hd">
+          <span id="rightPanelTitle">案发现场与线索</span>
+          <span id="statusBadge" class="pill-badge">调查中</span>
+        </div>
+        <div class="side-body">
+          <div id="goalBox" class="box"></div>
+          <div id="explainBox" class="box">
+            <h3>实时中文解释</h3>
+            <div id="explainText">等待输入命令……</div>
+          </div>
+          <div id="warnBox" class="box warn-box" style="display:none"></div>
+          <div id="conflictBox" class="box conflict-box" style="display:none"></div>
+          <div id="filesBox" class="box">
+            <h3>虚拟工作区文件</h3>
+            <div id="filesContent"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="celebrationLayer" class="celebration-layer" aria-hidden="true"></div>
 
   <script type="module">
     const LAB_JS_PATH = "./lab.js";
     const THEME_KEY = "git-rescue-lab-theme";
+    const TUTORIAL_KEY = "git-rescue-lab-tutorial-v07";
+
     const banner = document.getElementById("loadBanner");
     const challengeBanner = document.getElementById("challengeBanner");
-    const scenarioStrip = document.getElementById("scenarioStrip");
+    const stripBar = document.getElementById("stripBar");
+    const modeTutorialBtn = document.getElementById("modeTutorial");
     const modeForensicsBtn = document.getElementById("modeForensics");
     const modeNormalBtn = document.getElementById("modeNormal");
     const themeToggleBtn = document.getElementById("themeToggle");
@@ -964,27 +1420,334 @@
     const dag = document.getElementById("dag");
     const timeSlider = document.getElementById("timeSlider");
     const timeLabel = document.getElementById("timeLabel");
+    const zonesBar = document.getElementById("zonesBar");
+    const celebrationLayer = document.getElementById("celebrationLayer");
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+    /* ==================== 6 节新手教程数据（复用 MoonBit 纯状态机） ==================== */
+    const TUTORIAL_LESSONS = [
+      {
+        id: "l1-basics",
+        shortTitle: "仓库与提交",
+        title: "第 1 课：什么是仓库和提交",
+        initScenario: "sandbox",
+        setupCmds: [],
+        analogy: "把 Git 仓库想象成单机游戏的「存档文件夹」，每一次 commit（提交）都是一个带编号的永久存档点（如 C1），HEAD 就是你此刻站着的存档位置。",
+        steps: [
+          {
+            title: "第一步：先看看仓库现在长什么样",
+            explain: "刚打开一个项目时，最安全的习惯就是先问 Git「现在什么情况」。",
+            task: "在左侧终端输入 git status 并回车",
+            sampleCmd: "git status",
+            highlight: "head",
+            check: (cmd, state) => state.ok && /^git\s+status\b/i.test(cmd.trim()),
+            wrongHint: "试试输入 git status（不用加其他参数），查看当前分支与文件状态。"
+          },
+          {
+            title: "第二步：翻开存档本看看历史记录",
+            explain: "git log 会按时间顺序列出已经拍好的所有存档，目前仓库里只有初始存档 C1。",
+            task: "输入 git log 查看提交历史",
+            sampleCmd: "git log",
+            highlight: "commits",
+            check: (cmd, state) => state.ok && /^git\s+log\b/i.test(cmd.trim()),
+            wrongHint: "这一步请敲 git log，看看历史提交列表里显示的 C1。"
+          },
+          {
+            title: "第三步：看看现在有几条时间线",
+            explain: "Git 默认会建一条叫 main 的主时间线，前面带 * 号的代表你现在正站在它上面。",
+            task: "输入 git branch 查看分支列表",
+            sampleCmd: "git branch",
+            highlight: "branches",
+            check: (cmd, state) => state.ok && /^git\s+branch\b/i.test(cmd.trim()),
+            wrongHint: "输入 git branch 回车即可查看当前所有分支。"
+          }
+        ]
+      },
+      {
+        id: "l2-three-zones",
+        shortTitle: "add/commit 三区",
+        title: "第 2 课：add / commit 三区流转",
+        initScenario: "sandbox",
+        setupCmds: [],
+        analogy: "保存代码像寄快递三步走：「工作区」是书桌（随便改），「暂存区」是纸箱（git add 装进去），「仓库区」是永久存档柜（git commit 封箱贴标签）。注意观察中栏下方的三区透视条！",
+        steps: [
+          {
+            title: "第一步：在书桌（工作区）改一下文件",
+            explain: "本实验室提供 edit 命令模拟改文件。改完后，变动只留在工作区，还没装进暂存区。",
+            task: "输入 edit app.txt \"version = 2\"",
+            sampleCmd: "edit app.txt \"version = 2\"",
+            highlight: "zones",
+            check: (cmd, state) => state.ok && /^edit\s+/i.test(cmd.trim()),
+            wrongHint: "请敲 edit app.txt \"version = 2\"（或点右侧「填入命令」直接体验）。"
+          },
+          {
+            title: "第二步：看看 Git 发现了什么变动",
+            explain: "现在工作区和暂存区已经不一样了，用 git status 能立刻看到改动停在哪一区。",
+            task: "输入 git status 观察三区状态",
+            sampleCmd: "git status",
+            highlight: "zones",
+            check: (cmd, state) => state.ok && /^git\s+status\b/i.test(cmd.trim()),
+            wrongHint: "先敲 git status，看看提示里未暂存的 app.txt。"
+          },
+          {
+            title: "第三步：把改动装进快递纸箱（暂存区）",
+            explain: "git add 把你挑好的改动放进暂存区，准备一起打包成下一次存档。",
+            task: "输入 git add app.txt（或 git add .）",
+            sampleCmd: "git add app.txt",
+            highlight: "zones",
+            check: (cmd, state) => state.ok && /^git\s+add\b/i.test(cmd.trim()),
+            wrongHint: "试试敲 git add app.txt 或 git add . 把修改放入暂存区。"
+          },
+          {
+            title: "第四步：封箱拍下永久存档 C2",
+            explain: "git commit -m \"说明\" 会把暂存区拍成一张永久快照，中栏提交图会立刻长出新节点 C2！",
+            task: "输入 git commit -m \"升级到 v2\"",
+            sampleCmd: "git commit -m \"升级到 v2\"",
+            highlight: "zones",
+            check: (cmd, state) => state.ok && (state.repo.commits || []).length >= 2,
+            wrongHint: "记得带上 -m 和引号里的提交说明，例如：git commit -m \"升级到 v2\"。"
+          }
+        ]
+      },
+      {
+        id: "l3-branches",
+        shortTitle: "分支是什么",
+        title: "第 3 课：分支是什么",
+        initScenario: "sandbox",
+        setupCmds: [],
+        analogy: "分支不是把整个文件夹复制一份，而是贴在存档上的「便利贴书签」。开新分支，就是多开一条草稿时间线，在上面随便折腾也不会弄脏 main 主线。",
+        steps: [
+          {
+            title: "第一步：撕张新书签并站上去",
+            explain: "git checkout -b feature（或 git switch -c feature）会新建名为 feature 的分支，并立刻切过去。",
+            task: "输入 git checkout -b feature",
+            sampleCmd: "git checkout -b feature",
+            highlight: "branches",
+            check: (cmd, state) => state.ok && state.repo.head.kind === "Attached" && state.repo.head.value !== "main",
+            wrongHint: "试试敲 git checkout -b feature（或 git switch -c feature）创建并切换到新分支。"
+          },
+          {
+            title: "第二步：在草稿分支里改点内容",
+            explain: "现在 HEAD 跟着 feature 走，你的改动完全隔离在这条分支上。",
+            task: "输入 edit app.txt \"new feature\"",
+            sampleCmd: "edit app.txt \"new feature\"",
+            highlight: "zones",
+            check: (cmd, state) => state.ok && /^edit\s+/i.test(cmd.trim()),
+            wrongHint: "先敲 edit app.txt \"new feature\" 模拟写新功能。"
+          },
+          {
+            title: "第三步：暂存改动",
+            explain: "老规矩，先把新功能的改动装进暂存区。",
+            task: "输入 git add .",
+            sampleCmd: "git add .",
+            highlight: "zones",
+            check: (cmd, state) => state.ok && /^git\s+add\b/i.test(cmd.trim()),
+            wrongHint: "输入 git add . 或 git add app.txt 暂存修改。"
+          },
+          {
+            title: "第四步：在 feature 上提交 C2",
+            explain: "提交后看提交图：只有 feature 往前迈了一步到 C2，main 还稳稳留在 C1！",
+            task: "输入 git commit -m \"完成新功能\"",
+            sampleCmd: "git commit -m \"完成新功能\"",
+            highlight: "branches",
+            check: (cmd, state) => state.ok && (state.repo.commits || []).length >= 2 && state.repo.head.value !== "main",
+            wrongHint: "输入 git commit -m \"完成新功能\" 生成分支上的新提交。"
+          },
+          {
+            title: "第五步：切回 main 亲眼验证隔离效果",
+            explain: "切回 main 后，右侧工作区文件瞬间变回初始版本——主线丝毫没受影响。",
+            task: "输入 git checkout main（或 git switch main）",
+            sampleCmd: "git checkout main",
+            highlight: "branches",
+            check: (cmd, state) => state.ok && state.repo.head.kind === "Attached" && state.repo.head.value === "main",
+            wrongHint: "输入 git checkout main 或 git switch main 切回主分支。"
+          }
+        ]
+      },
+      {
+        id: "l4-merge-conflict",
+        shortTitle: "合并与冲突",
+        title: "第 4 课：合并与冲突初体验",
+        initScenario: "merge-conflict",
+        setupCmds: [],
+        analogy: "冲突不是仓库炸了！就像两个人同时改了共享文档的同一行，Git 不敢替你删掉任何人的心血，只好停下来请你当裁判选一份，再盖章完成合并。",
+        steps: [
+          {
+            title: "第一步：尝试把 feature 合并进 main",
+            explain: "现在 main（C2）和 feature（C3）都改了 app.txt。勇敢敲一次合并，亲眼看看冲突提示长啥样。",
+            task: "输入 git merge feature",
+            sampleCmd: "git merge feature",
+            highlight: "branches",
+            check: (cmd, state) => state.repo.merging === true,
+            wrongHint: "输入 git merge feature，触发并观察合并冲突状态。"
+          },
+          {
+            title: "第二步：当裁判决定保留哪份修改",
+            explain: "看右侧弹出的「冲突解决面板」：ours 是 main，theirs 是 feature。你可以敲命令，也可以直接点按钮！",
+            task: "输入 resolve app.txt both（或点面板里的保留按钮）",
+            sampleCmd: "resolve app.txt both",
+            highlight: "conflict",
+            check: (cmd, state) => (state.repo.conflicts || []).length > 0 && state.repo.conflicts.every(c => c.resolved),
+            wrongHint: "输入 resolve app.txt both（或 ours / theirs），也可以直接点右侧冲突面板的按钮。"
+          },
+          {
+            title: "第三步：告诉 Git 冲突已处理完毕",
+            explain: "选完保留内容后，必须 git add 标记这个冲突文件已经解决。",
+            task: "输入 git add app.txt",
+            sampleCmd: "git add app.txt",
+            highlight: "zones",
+            check: (cmd, state) => state.ok && /^git\s+add\b/i.test(cmd.trim()),
+            wrongHint: "输入 git add app.txt，把已解决的冲突文件加入暂存区。"
+          },
+          {
+            title: "第四步：盖章生成双父合并提交",
+            explain: "最后一次 git commit，提交图上会出现同时连着 C2 和 C3 的合并节点 C4！",
+            task: "输入 git commit -m \"解决冲突\"",
+            sampleCmd: "git commit -m \"解决冲突\"",
+            highlight: "commits",
+            check: (cmd, state) => state.ok && !state.repo.merging && (state.repo.commits || []).length >= 4,
+            wrongHint: "输入 git commit -m \"解决冲突\" 完成本次合并提交。"
+          }
+        ]
+      },
+      {
+        id: "l5-reset",
+        shortTitle: "reset 后悔药",
+        title: "第 5 课：reset 与后悔药",
+        initScenario: "sandbox",
+        setupCmds: [
+          "edit app.txt \"step = 2\"",
+          "git add .",
+          "git commit -m \"功能 A\"",
+          "edit app.txt \"step = 3\"",
+          "git add .",
+          "git commit -m \"写歪的一步\""
+        ],
+        analogy: "git reset 就是把分支书签往回拨：--soft 只拨书签、改动还稳稳留在暂存区；--hard 连书桌和纸箱一起还原，但被跳过的提交不会灰飞烟灭，而是进入「平行宇宙」！",
+        steps: [
+          {
+            title: "第一步：先看看现在的三个存档",
+            explain: "当前 main 上有 C1 → C2 → C3，假设 C3 是我们刚写歪的一步。",
+            task: "输入 git log 查看当前历史",
+            sampleCmd: "git log",
+            highlight: "commits",
+            check: (cmd, state) => state.ok && /^git\s+log\b/i.test(cmd.trim()),
+            wrongHint: "先敲 git log 确认当前的 C1、C2、C3 提交链。"
+          },
+          {
+            title: "第二步：吃一颗温柔后悔药（--soft）",
+            explain: "HEAD~1 表示当前位置往回退 1 步。用 --soft 退回 C2，看三区透视条：改动还帮你留在暂存区里！",
+            task: "输入 git reset --soft HEAD~1",
+            sampleCmd: "git reset --soft HEAD~1",
+            highlight: "ghost",
+            check: (cmd, state) => state.ok && /reset\s+.*--soft/i.test(cmd) && state.repo.head.commit === "C2",
+            wrongHint: "输入 git reset --soft HEAD~1，把 main 退回 C2 同时保留暂存区改动。"
+          },
+          {
+            title: "第三步：体验彻底回退（--hard）并观察平行宇宙",
+            explain: "这次用 --hard 退回 C1。别怕——看提交图，紫色虚线的 C2 和 C3 变成了平行宇宙节点，依然静静等着被找回！",
+            task: "输入 git reset --hard C1",
+            sampleCmd: "git reset --hard C1",
+            highlight: "ghost",
+            check: (cmd, state) => state.ok && /reset\s+.*--hard/i.test(cmd) && state.repo.head.commit === "C1",
+            wrongHint: "输入 git reset --hard C1（或 git reset --hard HEAD~1），观察紫色平行宇宙节点出现。"
+          }
+        ]
+      },
+      {
+        id: "l6-reflog",
+        shortTitle: "reflog 时间机",
+        title: "第 6 课：reflog 时间机器",
+        initScenario: "lost-reset",
+        setupCmds: [],
+        analogy: "git log 只看得到你现在站着的这条路；而 git reflog 是仓库里的「监控录像」，忠实记下 HEAD 每一次跳到过哪——就算手滑 reset --hard 丢了提交，也能凭编号一键穿越回去！",
+        steps: [
+          {
+            title: "第一步：确认普通 log 里真的看不见 C4 了",
+            explain: "有人刚误敲了 git reset --hard HEAD~2，现在 main 退回了 C2，log 里只剩 C1 和 C2。",
+            task: "输入 git log 看看现状",
+            sampleCmd: "git log",
+            highlight: "ghost",
+            check: (cmd, state) => state.ok && /^git\s+log\b/i.test(cmd.trim()),
+            wrongHint: "先输入 git log，看看普通历史里是不是找不到 C3 和 C4。"
+          },
+          {
+            title: "第二步：调出监控录像找到失踪的 C4",
+            explain: "git reflog 会把 HEAD 走过的每一个坐标（HEAD@{0}、HEAD@{1}...）全亮出来，C4 就在里面！",
+            task: "输入 git reflog 查出丢失的提交编号",
+            sampleCmd: "git reflog",
+            highlight: "ghost",
+            check: (cmd, state) => state.ok && /^git\s+reflog\b/i.test(cmd.trim()),
+            wrongHint: "输入 git reflog，在输出中寻找 C4 的踪迹。"
+          },
+          {
+            title: "第三步：启动时间机器，把 main 拉回 C4",
+            explain: "只要让分支重新指回 C4，平行宇宙里的 C3、C4 就会瞬间复活回主宇宙！",
+            task: "输入 git reset --hard C4（或 git branch rescue C4）",
+            sampleCmd: "git reset --hard C4",
+            highlight: "ghost",
+            check: (cmd, state) => state.ok && (state.repo.branches || []).some(b => b.commit === "C4"),
+            wrongHint: "输入 git reset --hard C4 把 main 拨回 C4，完成时间机器救援！"
+          }
+        ]
+      }
+    ];
 
     let api = null;
     let scenarios = [];
     let currentState = null;
     let timeline = [];
     let challengePar = null;
-    let playMode = "forensics";
+    let playMode = "forensics"; // "tutorial" | "forensics" | "normal"
     let clueLevel = 0;
+    let wasPassed = false;
     const inputHistory = [];
     let historyCursor = -1;
 
+    // 教程状态
+    let tutState = loadTutorialProgress();
+    let tutFeedback = null; // { type: "ok" | "hint", text: string }
+
+    function loadTutorialProgress() {
+      try {
+        const raw = localStorage.getItem(TUTORIAL_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            lessonIdx: Math.min(TUTORIAL_LESSONS.length - 1, Math.max(0, Number(parsed.lessonIdx) || 0)),
+            stepIdx: Math.max(0, Number(parsed.stepIdx) || 0),
+            completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : []
+          };
+        }
+      } catch (e) {}
+      return { lessonIdx: 0, stepIdx: 0, completedLessons: [] };
+    }
+
+    function saveTutorialProgress() {
+      try { localStorage.setItem(TUTORIAL_KEY, JSON.stringify(tutState)); } catch (e) {}
+    }
+
+    function currentLesson() {
+      return TUTORIAL_LESSONS[tutState.lessonIdx] || TUTORIAL_LESSONS[0];
+    }
+
+    function currentTutorialHighlight() {
+      if (playMode !== "tutorial") return null;
+      const lesson = currentLesson();
+      const step = lesson.steps[tutState.stepIdx];
+      return step ? step.highlight : null;
+    }
+
+    /* ==================== 主题切换 ==================== */
     function updateThemeBtn() {
       const cur = document.documentElement.getAttribute("data-theme") || "dark";
       if (cur === "dark") {
-        themeToggleBtn.innerHTML = `${ICON_SUN}<span>浅色风</span>`;
+        themeToggleBtn.innerHTML = `${ICON_SUN}<span>浅色</span>`;
         themeToggleBtn.title = "切换到清新现代浅色风";
       } else {
-        themeToggleBtn.innerHTML = `${ICON_MOON}<span>侦探暗色</span>`;
+        themeToggleBtn.innerHTML = `${ICON_MOON}<span>暗色</span>`;
         themeToggleBtn.title = "切换到深色侦探风";
       }
     }
@@ -1000,8 +1763,20 @@
     updateThemeBtn();
     themeToggleBtn.addEventListener("click", toggleTheme);
 
+    /* ==================== 工具函数与语法高亮 ==================== */
     function escHtml(s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightCommand(cmd) {
+      const tokens = String(cmd).match(/"[^"]*"|'[^']*'|\S+/g) || [cmd];
+      return tokens.map((tok, i) => {
+        const safe = escHtml(tok);
+        if (i === 0) return `<span class="syn-bin">${safe}</span>`;
+        if (i === 1 && (tokens[0] === "git" || tokens[0] === "resolve")) return `<span class="syn-sub">${safe}</span>`;
+        if (/^-/.test(tok)) return `<span class="syn-flag">${safe}</span>`;
+        return `<span class="syn-arg">${safe}</span>`;
+      }).join(" ");
     }
 
     function senderInitial(sender) {
@@ -1014,7 +1789,7 @@
       const div = document.createElement("div");
       div.className = "log-entry";
       let html = "";
-      if (cmd) html += `<div class="log-cmd">${escHtml(cmd)}</div>`;
+      if (cmd) html += `<div class="log-cmd">${highlightCommand(cmd)}</div>`;
       if (output) html += `<div class="${ok ? "log-out" : "log-err"}">${escHtml(output)}</div>`;
       for (const w of warnings || []) {
         html += `<div class="log-warn">⚠ ${escHtml(w)}</div>`;
@@ -1024,27 +1799,113 @@
       termLog.scrollTop = termLog.scrollHeight;
     }
 
-    function renderScenarioStrip(activeId) {
-      scenarioStrip.innerHTML = scenarios.map((s, idx) => {
+    /* ==================== 克制全屏通关庆祝（1.4s 自动消散，点击可跳过） ==================== */
+    let celebrationTimer = null;
+    function triggerCelebration(message) {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      clearTimeout(celebrationTimer);
+      const colors = ["var(--confetti-1)", "var(--confetti-2)", "var(--confetti-3)", "var(--confetti-4)", "var(--confetti-5)"];
+      let html = `<div class="celebration-toast">${escHtml(message)} · 点击跳过</div>`;
+      for (let i = 0; i < 28; i++) {
+        const left = (i * 3.5 + (i % 3) * 1.4).toFixed(1);
+        const dx = ((i % 2 === 0 ? 1 : -1) * (25 + (i * 17) % 90)) + "px";
+        const rot = ((i % 2 === 0 ? 1 : -1) * (220 + (i * 37) % 340)) + "deg";
+        const delay = ((i % 7) * 0.045).toFixed(2) + "s";
+        const bg = colors[i % colors.length];
+        html += `<span class="confetti-piece" style="left:${left}%;background:${bg};--dx:${dx};--rot:${rot};animation-delay:${delay}"></span>`;
+      }
+      celebrationLayer.innerHTML = html;
+      celebrationLayer.classList.add("active");
+      const dismiss = () => {
+        celebrationLayer.classList.remove("active");
+        celebrationLayer.innerHTML = "";
+      };
+      celebrationLayer.onclick = dismiss;
+      celebrationTimer = setTimeout(dismiss, 1450);
+    }
+
+    /* ==================== 顶部导航条（场景 / 课时） ==================== */
+    function renderStrip(activeId) {
+      if (playMode === "tutorial") {
+        const doneSet = new Set(tutState.completedLessons);
+        const cards = TUTORIAL_LESSONS.map((les, idx) => {
+          const isActive = idx === tutState.lessonIdx;
+          const isDone = doneSet.has(les.id);
+          return `<button class="sc-card${isActive ? " active" : ""}${isDone ? " done-lesson" : ""}" data-lesson="${idx}">
+            <span class="sc-num">${isDone ? "✓" : `0${idx + 1}`}</span>
+            <span class="sc-title">${escHtml(les.shortTitle)}</span>
+          </button>`;
+        }).join("");
+        stripBar.innerHTML = `${cards}<span class="tut-progress-pill">进度 ${doneSet.size}/${TUTORIAL_LESSONS.length} 课</span>`;
+        stripBar.querySelectorAll("button[data-lesson]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-lesson"));
+            startTutorialLesson(idx, 0);
+          });
+        });
+        return;
+      }
+
+      stripBar.innerHTML = scenarios.map((s, idx) => {
         const isActive = s.id === activeId;
         const shortTitle = s.title.replace(/^场景[一二三四五六]：/, "");
         const tag = s.id === "sandbox" ? "SANDBOX" : `CASE 0${idx + 1}`;
         const cls = `sc-card${isActive ? " active" : ""}${playMode === "forensics" && s.forensics ? " is-forensics" : ""}`;
         return `<button class="${cls}" data-sc="${escHtml(s.id)}"><span class="sc-num">${tag}</span><span class="sc-title">${escHtml(shortTitle)}</span></button>`;
       }).join("");
-      scenarioStrip.querySelectorAll("button[data-sc]").forEach(btn => {
+      stripBar.querySelectorAll("button[data-sc]").forEach(btn => {
         btn.addEventListener("click", () => {
           const nextId = btn.getAttribute("data-sc");
           if (!api || !nextId) return;
           challengePar = null;
           challengeBanner.style.display = "none";
           clueLevel = 0;
+          wasPassed = false;
           termLog.innerHTML = "";
           renderState(JSON.parse(api.load_scenario_json(nextId)), { logCmd: true, resetTimeline: true });
         });
       });
     }
 
+    /* ==================== 三区流转透视条更新 ==================== */
+    function treesDiffCount(a, b) {
+      const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+      let diff = 0;
+      for (const k of keys) {
+        const va = JSON.stringify((a || {})[k] || null);
+        const vb = JSON.stringify((b || {})[k] || null);
+        if (va !== vb) diff++;
+      }
+      return diff;
+    }
+
+    function renderZonesBar(repo) {
+      const highlight = currentTutorialHighlight();
+      zonesBar.classList.toggle("highlight-zones", highlight === "zones");
+
+      const wt = repo.worktree || {};
+      const idx = repo.index || {};
+      const wtDiff = treesDiffCount(wt, idx);
+      const wtEl = document.getElementById("zoneWorktree");
+      wtEl.classList.toggle("dirty", wtDiff > 0);
+      document.getElementById("zoneWtTag").textContent = wtDiff > 0 ? `${wtDiff} 处未暂存` : "已同步";
+      document.getElementById("zoneWtDesc").textContent = wtDiff > 0 ? "已修改，等待 git add" : "工作区与暂存区一致";
+
+      // 通过检查最新提交与暂存区差异来粗略标识暂存区状态（兼容纯前端无额外接口）
+      const headCid = repo.head && repo.head.commit ? repo.head.commit : "C1";
+      const hasConflicts = (repo.conflicts || []).length > 0;
+      const idxEl = document.getElementById("zoneIndex");
+      const lastCmd = currentState && currentState.command ? currentState.command : "";
+      const stagedHint = /^git\s+add\b/i.test(lastCmd) || /reset\s+.*--soft/i.test(lastCmd);
+      idxEl.classList.toggle("staged", stagedHint && !hasConflicts);
+      document.getElementById("zoneIdxTag").textContent = hasConflicts ? "冲突中" : (stagedHint ? "已装箱" : `${Object.keys(idx).length} 文件`);
+      document.getElementById("zoneIdxDesc").textContent = hasConflicts ? "解决冲突后 git add" : (stagedHint ? "可 git commit 存档" : "git add 放进纸箱");
+
+      document.getElementById("zoneRepoTag").textContent = headCid;
+      document.getElementById("zoneRepoDesc").textContent = `共 ${(repo.commits || []).length} 个永久存档`;
+    }
+
+    /* ==================== 平行宇宙 SVG 提交图（星云 + 渐变边 + 扩散光圈 + 教程联动） ==================== */
     function computeReachable(repo) {
       const byId = new Map((repo.commits || []).map(c => [c.id, c]));
       const reach = new Set();
@@ -1075,6 +1936,7 @@
       const reachable = computeReachable(repo);
       const reflogMap = buildReflogMap(repo);
       const newIds = new Set((events || []).filter(e => e.type === "CommitCreated").map(e => e.id));
+      const highlight = currentTutorialHighlight();
       const pos = new Map();
       const depthMap = new Map();
       for (const c of commits) {
@@ -1092,26 +1954,30 @@
         else rows.get(d).ghost.push(c.id);
       }
       const maxD = Math.max(0, ...depthMap.values());
-      const height = Math.max(420, (maxD + 2) * 90);
-      let maxX = 680;
+      const height = Math.max(360, (maxD + 2) * 86);
+      let maxX = 640;
       for (const [d, group] of rows.entries()) {
-        const y = height - 60 - d * 86;
+        const y = height - 56 - d * 82;
         group.main.forEach((id, idx) => {
-          const x = 135 + idx * 170;
+          const x = 130 + idx * 170;
           pos.set(id, { x, y });
-          maxX = Math.max(maxX, x + 225);
+          maxX = Math.max(maxX, x + 220);
         });
-        const ghostStart = group.main.length > 0 ? 135 + group.main.length * 190 : 320;
+        const ghostStart = group.main.length > 0 ? 130 + group.main.length * 188 : 300;
         group.ghost.forEach((id, idx) => {
-          const x = ghostStart + idx * 190;
+          const x = ghostStart + idx * 188;
           pos.set(id, { x, y });
-          maxX = Math.max(maxX, x + 225);
+          maxX = Math.max(maxX, x + 220);
         });
       }
       dag.setAttribute("viewBox", `0 0 ${maxX} ${height}`);
 
       let svg = `<defs>
-        <marker id="arrow-main" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--svg-edge-main)"/></marker>
+        <linearGradient id="edge-grad-main" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="var(--svg-edge-main-start)" />
+          <stop offset="100%" stop-color="var(--svg-edge-main-end)" />
+        </linearGradient>
+        <marker id="arrow-main" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--svg-edge-main-end)"/></marker>
         <marker id="arrow-ghost" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--svg-edge-ghost)"/></marker>
       </defs>`;
 
@@ -1123,32 +1989,34 @@
           if (!from || !to) continue;
           const midY = (from.y + to.y) / 2;
           if (ghost) {
-            svg += `<path d="M ${from.x} ${from.y + 18} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y - 18}" fill="none" stroke="var(--svg-edge-ghost)" stroke-width="2" stroke-dasharray="5 4" opacity="0.62" marker-end="url(#arrow-ghost)" />`;
+            svg += `<path d="M ${from.x} ${from.y + 18} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y - 18}" fill="none" stroke="var(--svg-edge-ghost)" stroke-width="2.2" stroke-dasharray="5 4" opacity="0.68" marker-end="url(#arrow-ghost)" />`;
           } else {
-            svg += `<path d="M ${from.x} ${from.y + 18} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y - 18}" fill="none" stroke="var(--svg-edge-main)" stroke-width="2.2" marker-end="url(#arrow-main)" />`;
+            svg += `<path d="M ${from.x} ${from.y + 18} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y - 18}" fill="none" stroke="url(#edge-grad-main)" stroke-width="2.5" marker-end="url(#arrow-main)" />`;
           }
         }
       }
 
       const labelsByCommit = new Map();
-      const pushLabel = (cid, text, bg, fg) => {
+      const pushLabel = (cid, text, bg, fg, isBeacon = false) => {
         if (!labelsByCommit.has(cid)) labelsByCommit.set(cid, []);
-        labelsByCommit.get(cid).push({ text, bg, fg });
+        labelsByCommit.get(cid).push({ text, bg, fg, isBeacon });
       };
       if (repo.head.kind === "Detached") {
-        pushLabel(repo.head.commit, "HEAD (游离)", "var(--svg-tag-detached-bg)", "var(--svg-tag-detached-fg)");
+        pushLabel(repo.head.commit, "HEAD (游离)", "var(--svg-tag-detached-bg)", "var(--svg-tag-detached-fg)", highlight === "head");
       }
       for (const b of repo.branches || []) {
         const isHead = repo.head.kind === "Attached" && repo.head.value === b.name;
+        const beacon = (highlight === "head" && isHead) || highlight === "branches";
         pushLabel(
           b.commit,
           isHead ? `HEAD → ${b.name}` : b.name,
           isHead ? "var(--svg-tag-head-bg)" : "var(--svg-tag-branch-bg)",
-          isHead ? "var(--svg-tag-head-fg)" : "var(--svg-tag-branch-fg)"
+          isHead ? "var(--svg-tag-head-fg)" : "var(--svg-tag-branch-fg)",
+          beacon
         );
       }
       for (const rb of repo.remote_branches || []) {
-        pushLabel(rb.commit, rb.name, "var(--svg-tag-remote-bg)", "var(--svg-tag-remote-fg)");
+        pushLabel(rb.commit, rb.name, "var(--svg-tag-remote-bg)", "var(--svg-tag-remote-fg)", false);
       }
       let ghostCount = 0;
       for (const c of commits) {
@@ -1156,7 +2024,7 @@
           ghostCount++;
           const refCoord = reflogMap.get(c.id);
           const tagText = refCoord ? `${refCoord} · 可找回` : "平行宇宙 · 可找回";
-          pushLabel(c.id, tagText, "var(--svg-tag-ghost-bg)", "var(--svg-tag-ghost-fg)");
+          pushLabel(c.id, tagText, "var(--svg-tag-ghost-bg)", "var(--svg-tag-ghost-fg)", highlight === "ghost");
         }
       }
 
@@ -1165,22 +2033,30 @@
         if (!p) continue;
         const ghost = !reachable.has(c.id);
         const isHeadCommit = repo.head.commit === c.id;
+        const isNew = newIds.has(c.id);
         const fill = ghost ? "var(--svg-node-ghost-fill)" : (isHeadCommit ? "var(--svg-node-head-fill)" : "var(--svg-node-fill)");
         const stroke = ghost ? "var(--svg-node-ghost-stroke)" : (isHeadCommit ? "var(--svg-node-head-stroke)" : "var(--svg-node-stroke)");
         const textFill = ghost ? "var(--svg-node-ghost-text)" : (isHeadCommit ? "var(--svg-node-head-text)" : "var(--svg-node-text)");
         const msgFill = ghost ? "var(--svg-msg-ghost-text)" : "var(--svg-msg-text)";
-        const cls = `${ghost ? "node-ghost" : "node-main"}${newIds.has(c.id) ? " node-new" : ""}`;
+        const baseCls = ghost ? "node-ghost" : (isHeadCommit ? "node-head" : "node-main");
+        const cls = `${baseCls}${isNew ? " node-new" : ""}${(highlight === "commits" || (highlight === "ghost" && ghost)) ? " tag-highlight" : ""}`;
         const dash = ghost ? `stroke-dasharray="4 3"` : "";
         svg += `<g class="${cls}">`;
-        svg += `<circle cx="${p.x}" cy="${p.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="2.5" ${dash} />`;
+        if (isNew) {
+          svg += `<circle class="node-pulse-ring" cx="${p.x}" cy="${p.y}" r="18" fill="none" stroke="${stroke}" stroke-width="2.5" />`;
+        }
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="2.6" ${dash} />`;
         svg += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="${textFill}" font-size="12" font-weight="700" font-family="monospace">${escHtml(c.id)}</text>`;
         svg += `<text x="${p.x + 26}" y="${p.y + 4}" fill="${msgFill}" font-size="11.5">${escHtml(c.message)}</text>`;
         const tags = labelsByCommit.get(c.id) || [];
         tags.forEach((t, idx) => {
           const ty = p.y - 26 - idx * 21;
           const tw = Math.max(60, t.text.length * 8.2 + 16);
+          const tagCls = t.isBeacon ? ` class="tag-highlight"` : "";
+          svg += `<g${tagCls}>`;
           svg += `<rect x="${p.x - tw / 2}" y="${ty - 13}" width="${tw}" height="18" rx="6" fill="${t.bg}" />`;
           svg += `<text x="${p.x}" y="${ty}" text-anchor="middle" fill="${t.fg}" font-size="11" font-weight="700" font-family="monospace">${escHtml(t.text)}</text>`;
+          svg += `</g>`;
         });
         svg += `</g>`;
       }
@@ -1198,8 +2074,10 @@
       const isLive = index === maxIdx;
       timeLabel.textContent = isLive ? `当前第 ${index} 步` : `回看第 ${index} 步（只读）`;
       renderGraph(snap.repo, isLive ? snap.events : []);
+      renderZonesBar(snap.repo);
     }
 
+    /* ==================== 右栏渲染：教程 / 案发现场 / 普通练习 ==================== */
     function renderGoalChecklist(details) {
       if (!details || !details.length) return "";
       return `<ul class="goal-list">` + details.map(d => {
@@ -1209,7 +2087,102 @@
       }).join("") + `</ul>`;
     }
 
+    function renderTutorialBox(animate = false) {
+      const goalBox = document.getElementById("goalBox");
+      const statusBadge = document.getElementById("statusBadge");
+      const lesson = currentLesson();
+      const totalSteps = lesson.steps.length;
+      const lessonDone = tutState.stepIdx >= totalSteps;
+      const allGraduated = tutState.completedLessons.length >= TUTORIAL_LESSONS.length;
+
+      rightPanelTitle.textContent = "互动新手教程";
+      goalBox.className = `box tut-box${lessonDone ? " goal-pass" : ""}${animate ? " fade-in" : ""}`;
+      statusBadge.className = `pill-badge${lessonDone ? " passed" : ""}`;
+      statusBadge.textContent = lessonDone
+        ? `本课完成 · ${tutState.completedLessons.length}/${TUTORIAL_LESSONS.length}`
+        : `第 ${tutState.lessonIdx + 1} 课 · 步骤 ${tutState.stepIdx + 1}/${totalSteps}`;
+
+      const dots = lesson.steps.map((_, i) => {
+        const cls = i < tutState.stepIdx ? "done" : (i === tutState.stepIdx ? "current" : "");
+        return `<span class="tut-step-dot ${cls}"></span>`;
+      }).join("");
+
+      let html = `<h3><span>${escHtml(lesson.title)}</span><span class="mini-chip">${Math.min(tutState.stepIdx, totalSteps)}/${totalSteps}</span></h3>`;
+      html += `<div class="tut-steps-bar">${dots}</div>`;
+      html += `<div class="tut-analogy"><div class="tut-analogy-tag">大白话类比</div><div>${escHtml(lesson.analogy)}</div></div>`;
+
+      if (lessonDone) {
+        if (allGraduated) {
+          html += `<div class="grad-card">
+            <div class="grad-badge">★ Git 新手结业徽章 · 6/6 全部通关</div>
+            <div style="font-weight:700;margin-bottom:5px">恭喜！你已经掌握了 Git 最核心的 6 项救援基本功！</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px">现在去「案发现场推理」模式，帮崩溃的队友把真实线上事故救回来吧！</div>
+            <button id="goForensicsBtn" class="btn-primary">进入案发现场实战 →</button>
+          </div>`;
+        } else {
+          const nextIdx = (tutState.lessonIdx + 1) % TUTORIAL_LESSONS.length;
+          html += `<div class="grad-card">
+            <div class="grad-badge">✓ ${escHtml(lesson.shortTitle)} · 本课通关</div>
+            <div style="font-size:12.5px;margin-bottom:9px">手感很棒！下一课将带你继续解锁更多 Git 超能力。</div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <button id="nextLessonBtn" class="btn-primary">下一课：${escHtml(TUTORIAL_LESSONS[nextIdx].shortTitle)} →</button>
+              <button id="replayLessonBtn">重练本课</button>
+            </div>
+          </div>`;
+        }
+      } else {
+        const step = lesson.steps[tutState.stepIdx];
+        html += `<div class="tut-task-card">
+          <div class="tut-task-title">${escHtml(step.title)}</div>
+          <div style="color:var(--text-secondary)">${escHtml(step.explain)}</div>
+          <div style="margin-top:7px;font-weight:600;color:var(--accent)">动手任务：${escHtml(step.task)}</div>
+          <div class="tut-cmd-row">
+            <span>${highlightCommand(step.sampleCmd)}</span>
+            <button id="fillCmdBtn" type="button">填入命令</button>
+          </div>
+        </div>`;
+
+        if (tutFeedback) {
+          html += `<div class="tut-feedback ${tutFeedback.type}">${escHtml(tutFeedback.text)}</div>`;
+        }
+
+        html += `<div class="tut-actions">
+          <button id="replayLessonBtn" type="button">重头开始本课</button>
+          <button id="skipToForensicsBtn" type="button">直接去案发现场 →</button>
+        </div>`;
+      }
+
+      goalBox.innerHTML = html;
+
+      const fillBtn = document.getElementById("fillCmdBtn");
+      if (fillBtn) {
+        fillBtn.addEventListener("click", () => {
+          const step = lesson.steps[tutState.stepIdx];
+          if (!step) return;
+          cmdInput.value = step.sampleCmd;
+          cmdInput.focus();
+        });
+      }
+      const nextBtn = document.getElementById("nextLessonBtn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => startTutorialLesson((tutState.lessonIdx + 1) % TUTORIAL_LESSONS.length, 0));
+      }
+      const replayBtn = document.getElementById("replayLessonBtn");
+      if (replayBtn) {
+        replayBtn.addEventListener("click", () => startTutorialLesson(tutState.lessonIdx, 0));
+      }
+      const goBtn = document.getElementById("goForensicsBtn") || document.getElementById("skipToForensicsBtn");
+      if (goBtn) {
+        goBtn.addEventListener("click", () => setMode("forensics"));
+      }
+    }
+
     function renderGoalBox(state, animate = false) {
+      if (playMode === "tutorial") {
+        renderTutorialBox(animate);
+        return;
+      }
+
       const sc = scenarios.find(s => s.id === state.scenario_id);
       const steps = (state.command_log || []).length;
       const goalBox = document.getElementById("goalBox");
@@ -1224,6 +2197,11 @@
         ? (isForensics ? `已破案 · ${steps} 步` : `已通关 · ${steps} 步`)
         : (isForensics ? `调查中 · ${steps} 步` : `进行中 · ${steps} 步`);
 
+      if (state.goal.passed && !wasPassed) {
+        wasPassed = true;
+        triggerCelebration(isForensics ? `破案成功！共 ${steps} 步` : `救援通关！共 ${steps} 步`);
+      }
+
       if (isForensics) {
         const f = sc.forensics;
         let html = `<h3><span>案发现场求助</span><span class="count-chips"><span class="mini-chip">${steps} 步</span><span class="mini-chip">线索 ${clueLevel}/3</span></span></h3>`;
@@ -1234,7 +2212,7 @@
         html += `</div>`;
         if (!state.goal.passed) {
           html += `<div class="clue-row">`;
-          html += `<span style="font-size:12px;color:var(--muted)">逐级解锁线索（不扣分）</span>`;
+          html += `<span style="font-size:11.5px;color:var(--muted)">逐级解锁线索（不扣分）</span>`;
           if (clueLevel < 3) {
             html += `<button id="unlockClueBtn" class="btn-clue">查看第 ${clueLevel + 1} 级线索</button>`;
           }
@@ -1283,7 +2261,7 @@
       }
       gHtml += renderGoalChecklist(state.goal.details);
       if (sc && sc.reference_commands.length) {
-        gHtml += `<details style="margin-top:10px"><summary>查看参考解法与教学要点</summary>`;
+        gHtml += `<details style="margin-top:9px"><summary>查看参考解法与教学要点</summary>`;
         gHtml += `<pre class="file-pre">${escHtml(sc.reference_commands.join("\n"))}</pre>`;
         gHtml += `<ul class="clean">${sc.teaching_points.map(p => `<li>${escHtml(p)}</li>`).join("")}</ul></details>`;
       }
@@ -1297,7 +2275,7 @@
       } else if (recordTimeline) {
         timeline.push({ cmd: state.command || "状态更新", repo: state.repo, events: state.events || [] });
       }
-      renderScenarioStrip(state.scenario_id);
+      renderStrip(state.scenario_id);
       updateTimelineUI(timeline.length - 1);
 
       if (logCmd && (state.command || state.output)) {
@@ -1349,13 +2327,81 @@
       ).join("");
     }
 
+    /* ==================== 教程引擎：加载课时 + 自动检测步进 ==================== */
+    function startTutorialLesson(lessonIdx, stepIdx = 0) {
+      if (!api) return;
+      tutState.lessonIdx = Math.min(TUTORIAL_LESSONS.length - 1, Math.max(0, lessonIdx));
+      tutState.stepIdx = stepIdx;
+      tutFeedback = null;
+      saveTutorialProgress();
+
+      const lesson = currentLesson();
+      termLog.innerHTML = "";
+      let state = JSON.parse(api.load_scenario_json(lesson.initScenario));
+      for (const setupCmd of lesson.setupCmds || []) {
+        state = JSON.parse(api.exec_command_json(setupCmd));
+      }
+      state.command = "";
+      state.output = `已进入「${lesson.title}」，跟着右侧引导敲下第一条命令吧！`;
+      state.explanation = lesson.analogy;
+      renderState(state, { logCmd: true, resetTimeline: true });
+    }
+
+    function evaluateTutorialStep(cmd, state) {
+      if (playMode !== "tutorial") return;
+      const lesson = currentLesson();
+      const step = lesson.steps[tutState.stepIdx];
+      if (!step) return;
+
+      if (step.check(cmd, state)) {
+        tutState.stepIdx += 1;
+        if (tutState.stepIdx >= lesson.steps.length) {
+          if (!tutState.completedLessons.includes(lesson.id)) {
+            tutState.completedLessons.push(lesson.id);
+          }
+          tutFeedback = { type: "ok", text: `太棒了！「${lesson.shortTitle}」全部步骤已通关！` };
+          const allDone = tutState.completedLessons.length >= TUTORIAL_LESSONS.length;
+          triggerCelebration(allDone ? "恭喜获得 Git 新手结业徽章！" : `完成「${lesson.shortTitle}」！`);
+        } else {
+          tutFeedback = { type: "ok", text: "✓ 敲对了！已自动进入下一步。" };
+        }
+        saveTutorialProgress();
+      } else {
+        tutFeedback = { type: "hint", text: `小提示：${step.wrongHint}` };
+      }
+      renderStrip(state.scenario_id);
+      renderTutorialBox(false);
+      updateTimelineUI(timeline.length - 1);
+    }
+
+    /* ==================== 模式切换与命令执行 ==================== */
     function setMode(mode) {
+      const prevMode = playMode;
       playMode = mode;
+      modeTutorialBtn.classList.toggle("active", mode === "tutorial");
       modeForensicsBtn.classList.toggle("active", mode === "forensics");
       modeNormalBtn.classList.toggle("active", mode === "normal");
+
+      if (mode === "tutorial") {
+        challengeBanner.style.display = "none";
+        const resumeStep = tutState.stepIdx >= currentLesson().steps.length ? 0 : 0;
+        startTutorialLesson(tutState.lessonIdx, resumeStep);
+        return;
+      }
+
+      if (prevMode === "tutorial" && api) {
+        clueLevel = 0;
+        wasPassed = false;
+        termLog.innerHTML = "";
+        const targetSc = scenarios[0] ? scenarios[0].id : "wrong-branch";
+        renderState(JSON.parse(api.load_scenario_json(targetSc)), { logCmd: true, resetTimeline: true });
+        return;
+      }
+
       if (currentState) {
-        renderScenarioStrip(currentState.scenario_id);
+        renderStrip(currentState.scenario_id);
         renderGoalBox(currentState, true);
+        updateTimelineUI(timeline.length - 1);
       }
     }
 
@@ -1365,6 +2411,7 @@
       historyCursor = inputHistory.length;
       const state = JSON.parse(api.exec_command_json(cmd));
       renderState(state, { logCmd: true, recordTimeline: true });
+      evaluateTutorialStep(cmd, state);
     }
 
     async function boot() {
@@ -1380,14 +2427,26 @@
       const params = new URLSearchParams(location.search);
       const initId = params.get("scenario") || scenarios[0].id;
       const modeParam = params.get("mode");
-      if (modeParam === "normal") setMode("normal");
       const parParam = params.get("par");
       if (parParam && !Number.isNaN(Number(parParam))) {
         challengePar = Number(parParam);
         challengeBanner.style.display = "block";
         challengeBanner.textContent = `步数挑战：分享者用 ${challengePar} 步救回了这个仓库，试试你能几步？`;
       }
+
+      if (modeParam === "tutorial") {
+        setMode("tutorial");
+        return;
+      }
+      if (modeParam === "normal") {
+        playMode = "normal";
+        modeTutorialBtn.classList.remove("active");
+        modeForensicsBtn.classList.remove("active");
+        modeNormalBtn.classList.add("active");
+      }
+
       clueLevel = 0;
+      wasPassed = false;
       termLog.innerHTML = "";
       const initState = JSON.parse(api.load_scenario_json(initId));
       renderState(initState, { logCmd: true, resetTimeline: true });
@@ -1399,27 +2458,36 @@
       }
     }
 
+    modeTutorialBtn.addEventListener("click", () => setMode("tutorial"));
     modeForensicsBtn.addEventListener("click", () => setMode("forensics"));
     modeNormalBtn.addEventListener("click", () => setMode("normal"));
     timeSlider.addEventListener("input", () => updateTimelineUI(Number(timeSlider.value)));
+
     undoBtn.addEventListener("click", () => {
       if (!api) return;
       if (timeline.length > 1) timeline.pop();
       renderState(JSON.parse(api.undo_json()), { logCmd: true, recordTimeline: false });
     });
+
     resetBtn.addEventListener("click", () => {
       if (!api) return;
+      if (playMode === "tutorial") {
+        startTutorialLesson(tutState.lessonIdx, 0);
+        return;
+      }
       clueLevel = 0;
+      wasPassed = false;
       termLog.innerHTML = "";
       renderState(JSON.parse(api.reset_scenario_json()), { logCmd: true, resetTimeline: true });
     });
+
     shareBtn.addEventListener("click", async () => {
       if (!currentState) return;
       const steps = (currentState.command_log || []).length;
       const url = new URL(location.href);
       url.searchParams.set("scenario", currentState.scenario_id);
       url.searchParams.set("mode", playMode);
-      if (currentState.goal && currentState.goal.passed && steps > 0) {
+      if (playMode !== "tutorial" && currentState.goal && currentState.goal.passed && steps > 0) {
         url.searchParams.delete("cmds");
         url.searchParams.set("par", String(steps));
         await navigator.clipboard.writeText(url.toString());
@@ -1431,6 +2499,7 @@
         appendLog("", "已复制命令回放链接到剪贴板。", true, []);
       }
     });
+
     termForm.addEventListener("submit", e => {
       e.preventDefault();
       const val = cmdInput.value.trim();
@@ -1438,6 +2507,7 @@
       cmdInput.value = "";
       runCmd(val);
     });
+
     cmdInput.addEventListener("keydown", e => {
       if (e.key === "ArrowUp" && historyCursor > 0) {
         historyCursor--;
@@ -1449,7 +2519,8 @@
         e.preventDefault();
       }
     });
-    document.querySelectorAll(".quick-bar button").forEach(btn => {
+
+    document.querySelectorAll("#quickBar button").forEach(btn => {
       btn.addEventListener("click", () => runCmd(btn.getAttribute("data-cmd")));
     });
 
