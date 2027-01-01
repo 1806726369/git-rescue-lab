@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Git 事故救援实验室 · git-rescue-lab</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #162033;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .brand span { font-size: 12px; color: var(--accent); background: rgba(56,189,248,.12); padding: 2px 8px; border-radius: 999px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    select, button {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #0369a1; color: #fff; }
+    .banner {
+      display: none;
+      background: rgba(245,158,11,.15);
+      border-bottom: 1px solid rgba(245,158,11,.4);
+      color: #fde68a;
+      padding: 10px 18px;
+      font-size: 13px;
+    }
+    .challenge-banner {
+      display: none;
+      background: rgba(56,189,248,.14);
+      border-bottom: 1px solid rgba(56,189,248,.4);
+      color: #bae6fd;
+      padding: 9px 18px;
+      font-size: 13px;
+    }
+    .grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 340px 1fr 360px;
+      gap: 12px;
+      padding: 12px;
+      min-height: 0;
+    }
+    @media (max-width: 1024px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 460px;
+    }
+    .card-hd {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    /* Terminal */
+    .term-log {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      background: #0b1220;
+    }
+    .log-entry { margin-bottom: 10px; }
+    .log-cmd { color: var(--accent); font-weight: 600; }
+    .log-out { color: #e2e8f0; white-space: pre-wrap; margin-top: 2px; }
+    .log-err { color: #fca5a5; white-space: pre-wrap; margin-top: 2px; }
+    .log-warn { color: #fcd34d; margin-top: 3px; font-size: 12px; }
+    .quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+      background: var(--panel-alt);
+    }
+    .quick-bar button { padding: 4px 8px; font-size: 11.5px; font-family: monospace; }
+    .term-form {
+      display: flex;
+      gap: 6px;
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .term-form input {
+      flex: 1;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+    }
+    .term-form input:focus { outline: none; border-color: var(--accent); }
+    /* Graph & Time-Travel */
+    .graph-wrap { flex: 1; overflow: auto; background: #0b1220; position: relative; }
+    svg#dag { width: 100%; height: 100%; min-height: 410px; display: block; }
+    .node-circle { transition: all 0.25s ease; }
+    .node-new { animation: pulse 0.8s ease; }
+    @keyframes pulse {
+      0% { transform: scale(0.7); opacity: 0.3; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .timeline-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--panel-alt);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .timeline-bar input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .timeline-label { min-width: 140px; text-align: right; font-family: monospace; color: var(--text); }
+    /* Right panel */
+    .side-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .box h3 { margin: 0 0 6px; font-size: 13.5px; color: var(--accent); }
+    .goal-pass { border-color: var(--ok); background: rgba(34,197,94,.12); }
+    .goal-pass h3 { color: var(--ok); }
+    .warn-box { border-color: rgba(245,158,11,.5); background: rgba(245,158,11,.1); color: #fde68a; }
+    .conflict-box { border-color: rgba(239,68,68,.55); background: rgba(239,68,68,.08); }
+    .conflict-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .file-pre {
+      background: #0b1220;
+      border-radius: 6px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      margin: 6px 0 0;
+      color: #cbd5e1;
+    }
+    ul.clean { margin: 6px 0 0; padding-left: 18px; }
+    details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Git 事故救援实验室 <span>MoonBit v0.4</span></div>
+    <div class="toolbar">
+      <select id="scenarioSelect"></select>
+      <button id="undoBtn" disabled>撤销上一步</button>
+      <button id="resetBtn">重置场景</button>
+      <button id="shareBtn">复制挑战回放链接</button>
+    </div>
+  </header>
+  <div id="loadBanner" class="banner"></div>
+  <div id="challengeBanner" class="challenge-banner"></div>
+
+  <main class="grid">
+    <!-- 左栏：终端输入 -->
+    <section class="card">
+      <div class="card-hd"><span>救援终端</span><span id="headBadge">HEAD</span></div>
+      <div id="termLog" class="term-log"></div>
+      <div class="quick-bar">
+        <button data-cmd="git status">git status</button>
+        <button data-cmd="git log">git log</button>
+        <button data-cmd="git reflog">git reflog</button>
+        <button data-cmd="git branch">git branch</button>
+        <button data-cmd="git merge --abort">merge --abort</button>
+        <button data-cmd="git rebase --abort">rebase --abort</button>
+      </div>
+      <form id="termForm" class="term-form">
+        <input id="cmdInput" type="text" placeholder="输入 Git 命令，例如 git status" autocomplete="off" />
+        <button type="submit" class="btn-primary">执行</button>
+      </form>
+    </section>
+
+    <!-- 中栏：SVG 提交图 + 时间旅行滑杆 -->
+    <section class="card">
+      <div class="card-hd"><span>实时提交图（SVG）</span><span id="graphMeta"></span></div>
+      <div class="graph-wrap">
+        <svg id="dag" viewBox="0 0 640 480"></svg>
+      </div>
+      <div class="timeline-bar">
+        <span>时间旅行</span>
+        <input id="timeSlider" type="range" min="0" max="0" value="0" />
+        <span id="timeLabel" class="timeline-label">当前第 0 步</span>
+      </div>
+    </section>
+
+    <!-- 右栏：中文诊断与目标清单 -->
+    <section class="card">
+      <div class="card-hd"><span>中文诊断与目标</span><span id="statusBadge">进行中</span></div>
+      <div class="side-body">
+        <div id="goalBox" class="box"></div>
+        <div id="explainBox" class="box">
+          <h3>实时中文解释</h3>
+          <div id="explainText">等待输入命令……</div>
+        </div>
+        <div id="warnBox" class="box warn-box" style="display:none"></div>
+        <div id="conflictBox" class="box conflict-box" style="display:none"></div>
+        <div id="filesBox" class="box">
+          <h3>虚拟工作区文件</h3>
+          <div id="filesContent"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    const banner = document.getElementById("loadBanner");
+    const challengeBanner = document.getElementById("challengeBanner");
+    const scenarioSelect = document.getElementById("scenarioSelect");
+    const undoBtn = document.getElementById("undoBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const termLog = document.getElementById("termLog");
+    const termForm = document.getElementById("termForm");
+    const cmdInput = document.getElementById("cmdInput");
+    const dag = document.getElementById("dag");
+    const timeSlider = document.getElementById("timeSlider");
+    const timeLabel = document.getElementById("timeLabel");
+
+    let api = null;
+    let scenarios = [];
+    let currentState = null;
+    let timeline = [];
+    let challengePar = null;
+    const inputHistory = [];
+    let historyCursor = -1;
+
+    function escHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function appendLog(cmd, output, ok, warnings) {
+      const div = document.createElement("div");
+      div.className = "log-entry";
+      let html = "";
+      if (cmd) html += `<div class="log-cmd">$ ${escHtml(cmd)}</div>`;
+      if (output) html += `<div class="${ok ? "log-out" : "log-err"}">${escHtml(output)}</div>`;
+      for (const w of warnings || []) {
+        html += `<div class="log-warn">⚠ ${escHtml(w)}</div>`;
+      }
+      div.innerHTML = html;
+      termLog.appendChild(div);
+      termLog.scrollTop = termLog.scrollHeight;
+    }
+
+    function computeReachable(repo) {
+      const byId = new Map((repo.commits || []).map(c => [c.id, c]));
+      const reach = new Set();
+      const queue = [];
+      if (repo.head && repo.head.commit) queue.push(repo.head.commit);
+      for (const b of repo.branches || []) queue.push(b.commit);
+      for (const rb of repo.remote_branches || []) queue.push(rb.commit);
+      while (queue.length) {
+        const id = queue.shift();
+        if (!id || reach.has(id)) continue;
+        reach.add(id);
+        const c = byId.get(id);
+        if (c) for (const p of c.parents) queue.push(p);
+      }
+      return reach;
+    }
+
+    function renderGraph(repo, events) {
+      const commits = repo.commits || [];
+      const reachable = computeReachable(repo);
+      const newIds = new Set((events || []).filter(e => e.type === "CommitCreated").map(e => e.id));
+      const pos = new Map();
+      const depthMap = new Map();
+      for (const c of commits) {
+        let d = 0;
+        for (const p of c.parents) {
+          d = Math.max(d, (depthMap.get(p) ?? 0) + 1);
+        }
+        depthMap.set(c.id, d);
+      }
+      const rows = new Map();
+      for (const c of commits) {
+        const d = depthMap.get(c.id) ?? 0;
+        if (!rows.has(d)) rows.set(d, []);
+        rows.get(d).push(c.id);
+      }
+      const maxD = Math.max(0, ...depthMap.values());
+      const height = Math.max(430, (maxD + 2) * 86);
+      dag.setAttribute("viewBox", `0 0 640 ${height}`);
+      for (const [d, ids] of rows.entries()) {
+        const y = height - 60 - d * 82;
+        ids.forEach((id, idx) => {
+          const x = 150 + idx * 145;
+          pos.set(id, { x, y });
+        });
+      }
+
+      let svg = `<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker></defs>`;
+      for (const c of commits) {
+        const from = pos.get(c.id);
+        const ghost = !reachable.has(c.id);
+        for (const pid of c.parents) {
+          const to = pos.get(pid);
+          if (!from || !to) continue;
+          const midY = (from.y + to.y) / 2;
+          const dash = ghost ? `stroke-dasharray="4 4" opacity="0.45"` : "";
+          svg += `<path d="M ${from.x} ${from.y + 18} C ${from.x} ${midY}, ${to.x} ${midY}, ${to.x} ${to.y - 18}" fill="none" stroke="#475569" stroke-width="2.2" ${dash} marker-end="url(#arrow)" />`;
+        }
+      }
+
+      const labelsByCommit = new Map();
+      const pushLabel = (cid, text, color) => {
+        if (!labelsByCommit.has(cid)) labelsByCommit.set(cid, []);
+        labelsByCommit.get(cid).push({ text, color });
+      };
+      if (repo.head.kind === "Detached") {
+        pushLabel(repo.head.commit, "HEAD (游离)", "#f59e0b");
+      }
+      for (const b of repo.branches || []) {
+        const isHead = repo.head.kind === "Attached" && repo.head.value === b.name;
+        pushLabel(b.commit, isHead ? `HEAD → ${b.name}` : b.name, isHead ? "#22c55e" : "#38bdf8");
+      }
+      for (const rb of repo.remote_branches || []) {
+        pushLabel(rb.commit, rb.name, "#a78bfa");
+      }
+
+      for (const c of commits) {
+        const p = pos.get(c.id);
+        if (!p) continue;
+        const ghost = !reachable.has(c.id);
+        const isHeadCommit = repo.head.commit === c.id;
+        const fill = isHeadCommit ? "#0ea5e9" : "#1e293b";
+        const stroke = ghost ? "#64748b" : (isHeadCommit ? "#e0f2fe" : "#38bdf8");
+        const cls = newIds.has(c.id) ? "node-circle node-new" : "node-circle";
+        const op = ghost ? `opacity="0.48"` : "";
+        const dash = ghost ? `stroke-dasharray="4 3"` : "";
+        svg += `<g class="${cls}" ${op}>`;
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="2.5" ${dash} />`;
+        svg += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" font-family="monospace">${escHtml(c.id)}</text>`;
+        const msgText = ghost ? `${c.message} (reflog 可找回)` : c.message;
+        svg += `<text x="${p.x + 28}" y="${p.y + 4}" fill="#94a3b8" font-size="11.5">${escHtml(msgText)}</text>`;
+        const tags = labelsByCommit.get(c.id) || [];
+        tags.forEach((t, idx) => {
+          const ty = p.y - 26 - idx * 20;
+          const tw = Math.max(54, t.text.length * 8 + 14);
+          svg += `<rect x="${p.x - tw / 2}" y="${ty - 13}" width="${tw}" height="18" rx="6" fill="${t.color}" />`;
+          svg += `<text x="${p.x}" y="${ty}" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700" font-family="monospace">${escHtml(t.text)}</text>`;
+        });
+        svg += `</g>`;
+      }
+      dag.innerHTML = svg;
+      document.getElementById("graphMeta").textContent = `${commits.length} 个提交 · ${(repo.branches || []).length} 个分支`;
+    }
+
+    function updateTimelineUI(index) {
+      const maxIdx = Math.max(0, timeline.length - 1);
+      timeSlider.max = String(maxIdx);
+      timeSlider.value = String(index);
+      const snap = timeline[index];
+      if (!snap) return;
+      const isLive = index === maxIdx;
+      timeLabel.textContent = isLive ? `当前第 ${index} 步` : `回看第 ${index} 步（只读）`;
+      renderGraph(snap.repo, isLive ? snap.events : []);
+    }
+
+    function renderState(state, { logCmd = true, recordTimeline = true, resetTimeline = false } = {}) {
+      currentState = state;
+      if (resetTimeline) {
+        timeline = [{ cmd: "初始状态", repo: state.repo, events: [] }];
+      } else if (recordTimeline) {
+        timeline.push({ cmd: state.command || "状态更新", repo: state.repo, events: state.events || [] });
+      }
+      updateTimelineUI(timeline.length - 1);
+
+      if (logCmd && (state.command || state.output)) {
+        appendLog(state.command, state.output, state.ok, state.warnings);
+      }
+      undoBtn.disabled = !state.can_undo;
+      const head = state.repo.head;
+      document.getElementById("headBadge").textContent =
+        head.kind === "Attached" ? `HEAD → ${head.value} (${head.commit})` : `detached HEAD (${head.commit})`;
+
+      const sc = scenarios.find(s => s.id === state.scenario_id);
+      const steps = (state.command_log || []).length;
+      const goalBox = document.getElementById("goalBox");
+      goalBox.className = state.goal.passed ? "box goal-pass" : "box";
+      document.getElementById("statusBadge").textContent = state.goal.passed ? `已通关（${steps} 步）` : `进行中（${steps} 步）`;
+      let gHtml = `<h3>${escHtml(sc ? sc.title : "自由沙盒")}</h3>`;
+      if (sc) {
+        gHtml += `<div><b>背景：</b>${escHtml(sc.background)}</div>`;
+        gHtml += `<div style="margin-top:4px"><b>目标：</b>${escHtml(sc.goal)}</div>`;
+      }
+      gHtml += `<div style="margin-top:6px;font-weight:600">${escHtml(state.goal.summary)}</div>`;
+      if (state.goal.passed && challengePar !== null) {
+        const cmp = steps <= challengePar ? `你只用了 ${steps} 步，追平或超越了 ${challengePar} 步挑战！` : `你用了 ${steps} 步通关，挑战目标是 ${challengePar} 步，可以试试更精简的救法。`;
+        gHtml += `<div style="margin-top:4px;color:#86efac">${escHtml(cmp)}</div>`;
+      }
+      if (state.goal.details && state.goal.details.length) {
+        gHtml += `<ul class="clean">${state.goal.details.map(d => `<li>${escHtml(d)}</li>`).join("")}</ul>`;
+      }
+      if (sc && sc.reference_commands.length) {
+        gHtml += `<details style="margin-top:8px"><summary>查看参考解法与教学要点</summary>`;
+        gHtml += `<pre class="file-pre">${escHtml(sc.reference_commands.join("\n"))}</pre>`;
+        gHtml += `<ul class="clean">${sc.teaching_points.map(p => `<li>${escHtml(p)}</li>`).join("")}</ul></details>`;
+      }
+      goalBox.innerHTML = gHtml;
+
+      document.getElementById("explainText").textContent = state.explanation || "";
+      const warnBox = document.getElementById("warnBox");
+      if (state.warnings && state.warnings.length) {
+        warnBox.style.display = "block";
+        warnBox.innerHTML = `<h3>危险与注意事项</h3>` + state.warnings.map(w => `<div>⚠ ${escHtml(w)}</div>`).join("");
+      } else {
+        warnBox.style.display = "none";
+      }
+
+      const conflictBox = document.getElementById("conflictBox");
+      const conflicts = state.repo.conflicts || [];
+      if (conflicts.length) {
+        conflictBox.style.display = "block";
+        conflictBox.innerHTML = `<h3>冲突解决面板</h3>` + conflicts.map(cf => `
+          <div style="margin-top:6px">
+            <b>${escHtml(cf.path)}</b> (${cf.resolved ? "已解决，请 git add" : "待解决"})
+            <pre class="file-pre">&lt;&lt;&lt;&lt;&lt;&lt;&lt; ours (当前)\n${escHtml(cf.ours.join("\n"))}\n=======\n${escHtml(cf.theirs.join("\n"))}\n&gt;&gt;&gt;&gt;&gt;&gt;&gt; theirs (传入)</pre>
+            <div class="conflict-actions">
+              <button data-run="resolve ${escHtml(cf.path)} ours">保留 ours</button>
+              <button data-run="resolve ${escHtml(cf.path)} theirs">保留 theirs</button>
+              <button data-run="resolve ${escHtml(cf.path)} both">两者都保留</button>
+              <button data-run="git add ${escHtml(cf.path)}">git add ${escHtml(cf.path)}</button>
+            </div>
+          </div>
+        `).join("");
+        conflictBox.querySelectorAll("button[data-run]").forEach(btn => {
+          btn.addEventListener("click", () => runCmd(btn.getAttribute("data-run")));
+        });
+      } else {
+        conflictBox.style.display = "none";
+      }
+
+      const wt = state.repo.worktree || {};
+      const filesContent = document.getElementById("filesContent");
+      filesContent.innerHTML = Object.entries(wt).map(([k, lines]) =>
+        `<div style="margin-top:6px"><b>${escHtml(k)}</b><pre class="file-pre">${escHtml(lines.join("\n"))}</pre></div>`
+      ).join("");
+    }
+
+    function runCmd(cmd) {
+      if (!api || !cmd.trim()) return;
+      inputHistory.push(cmd);
+      historyCursor = inputHistory.length;
+      const state = JSON.parse(api.exec_command_json(cmd));
+      renderState(state, { logCmd: true, recordTimeline: true });
+    }
+
+    async function boot() {
+      try {
+        api = await import("./web/lab.js");
+      } catch (err) {
+        banner.style.display = "block";
+        banner.innerHTML = `未检测到 MoonBit 编译产物 <code>web/lab.js</code>。请在项目根目录执行：<code>moon build --target js &amp;&amp; cp _build/js/debug/build/cmd/web/web.js web/lab.js</code>（使用 <code>--release</code> 时路径为 <code>_build/js/release/build/cmd/web/web.js</code>），然后刷新本页。`;
+        return;
+      }
+      scenarios = JSON.parse(api.list_scenarios_json());
+      scenarioSelect.innerHTML = scenarios.map(s => `<option value="${escHtml(s.id)}">${escHtml(s.title)}</option>`).join("");
+
+      const params = new URLSearchParams(location.search);
+      const initId = params.get("scenario") || scenarios[0].id;
+      const parParam = params.get("par");
+      if (parParam && !Number.isNaN(Number(parParam))) {
+        challengePar = Number(parParam);
+        challengeBanner.style.display = "block";
+        challengeBanner.textContent = `步数挑战：分享者用 ${challengePar} 步救回了这个仓库，试试你能几步？`;
+      }
+      scenarioSelect.value = initId;
+      termLog.innerHTML = "";
+      const initState = JSON.parse(api.load_scenario_json(initId));
+      renderState(initState, { logCmd: true, resetTimeline: true });
+
+      const cmdsParam = params.get("cmds");
+      if (cmdsParam) {
+        const replayed = JSON.parse(api.replay_commands_json(cmdsParam));
+        renderState(replayed, { logCmd: true, recordTimeline: true });
+      }
+    }
+
+    timeSlider.addEventListener("input", () => {
+      updateTimelineUI(Number(timeSlider.value));
+    });
+    scenarioSelect.addEventListener("change", () => {
+      if (!api) return;
+      challengePar = null;
+      challengeBanner.style.display = "none";
+      termLog.innerHTML = "";
+      renderState(JSON.parse(api.load_scenario_json(scenarioSelect.value)), { logCmd: true, resetTimeline: true });
+    });
+    undoBtn.addEventListener("click", () => {
+      if (!api) return;
+      if (timeline.length > 1) timeline.pop();
+      renderState(JSON.parse(api.undo_json()), { logCmd: true, recordTimeline: false });
+    });
+    resetBtn.addEventListener("click", () => {
+      if (!api) return;
+      termLog.innerHTML = "";
+      renderState(JSON.parse(api.reset_scenario_json()), { logCmd: true, resetTimeline: true });
+    });
+    shareBtn.addEventListener("click", async () => {
+      if (!currentState) return;
+      const steps = (currentState.command_log || []).length;
+      const url = new URL(location.href);
+      url.searchParams.set("scenario", currentState.scenario_id);
+      if (currentState.goal && currentState.goal.passed && steps > 0) {
+        url.searchParams.delete("cmds");
+        url.searchParams.set("par", String(steps));
+        await navigator.clipboard.writeText(url.toString());
+        appendLog("", `已复制步数挑战链接：「我用 ${steps} 步救回了这个仓库，你能几步？」`, true, []);
+      } else {
+        url.searchParams.delete("par");
+        url.searchParams.set("cmds", (currentState.command_log || []).join("\n"));
+        await navigator.clipboard.writeText(url.toString());
+        appendLog("", "已复制命令回放链接到剪贴板。", true, []);
+      }
+    });
+    termForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const val = cmdInput.value.trim();
+      if (!val) return;
+      cmdInput.value = "";
+      runCmd(val);
+    });
+    cmdInput.addEventListener("keydown", e => {
+      if (e.key === "ArrowUp" && historyCursor > 0) {
+        historyCursor--;
+        cmdInput.value = inputHistory[historyCursor];
+        e.preventDefault();
+      } else if (e.key === "ArrowDown") {
+        historyCursor = Math.min(inputHistory.length, historyCursor + 1);
+        cmdInput.value = inputHistory[historyCursor] || "";
+        e.preventDefault();
+      }
+    });
+    document.querySelectorAll(".quick-bar button").forEach(btn => {
+      btn.addEventListener("click", () => runCmd(btn.getAttribute("data-cmd")));
+    });
+
+    boot();
+  </script>
+</body>
+</html>
