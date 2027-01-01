@@ -1,0 +1,12 @@
+# 场景一：提交到了错误的分支（wrong-branch）
+# 目标：把误提交 C3 保存在 feature 分支，同时让 main 恢复到 C2。
+
+# --- 参考解法（3 步）---
+git branch feature
+git reset --hard HEAD~1
+git checkout feature
+
+# --- 替代解法（3 步）---
+# git checkout -b feature
+# git checkout main
+# git reset --hard HEAD~1

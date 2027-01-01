@@ -1,0 +1,11 @@
+# 场景三：合并冲突看不懂（merge-conflict）
+# 目标：在 main 上合并 feature，解决 app.txt 冲突并完成合并提交。
+
+# --- 参考解法（4 步）---
+git merge feature
+resolve app.txt both
+git add app.txt
+git commit -m "解决合并冲突"
+
+# --- 安全退出重来 ---
+# git merge --abort

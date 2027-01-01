@@ -1,0 +1,9 @@
+# 场景四：detached HEAD 里提交了（detached-head）
+# 目标：新建分支保住游离提交 C3，并回到正常分支状态。
+
+# --- 参考解法（2 步）---
+git branch rescue
+git checkout rescue
+
+# --- 替代解法（1 步）---
+# git checkout -b rescue

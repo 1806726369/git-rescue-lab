@@ -76,6 +76,13 @@ fn edit_distance(a : String, b : String) -> Int {
       if sub < best {
         best = sub
       }
+      // Damerau-Levenshtein：支持相邻字母换位（如 gti -> git、stauts -> status）
+      if i > 1 && j > 1 && ca[i - 1] == cb[j - 2] && ca[i - 2] == cb[j - 1] {
+        let trans = dp[i - 2][j - 2] + 1
+        if trans < best {
+          best = trans
+        }
+      }
       dp[i][j] = best
     }
   }

@@ -1,0 +1,10 @@
+# 场景二：reset --hard 后提交不见了（lost-reset）
+# 目标：通过 git reflog 找回 C4，并让分支重新指向 C4。
+
+# --- 参考解法（2 步）---
+git reflog
+git reset --hard C4
+
+# --- 替代解法（2 步）---
+# git reflog
+# git branch rescue C4

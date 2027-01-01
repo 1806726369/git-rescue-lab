@@ -1,0 +1,10 @@
+# 场景五：rebase 到一半乱了（rebase-abort）
+# 目标：安全中止 rebase 回到原状，或解决冲突后继续完成变基。
+
+# --- 参考解法（1 步，安全中止）---
+git rebase --abort
+
+# --- 进阶解法（3 步，解决冲突并继续）---
+# resolve app.txt both
+# git add app.txt
+# git rebase --continue

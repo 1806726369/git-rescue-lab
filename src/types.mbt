@@ -1,46 +1,52 @@
 ///|
 /// 提交对象：使用 C1、C2 等可读编号
+#derive(Debug, Eq)
 pub struct Commit {
   id : String
   parents : Array[String]
   message : String
   tree : Map[String, Array[String]]
-} derive(Show, Eq)
+}
 
 ///|
 /// HEAD 状态：附着在分支上，或处于游离状态
-pub enum Head {
+#derive(Debug, Eq)
+pub(all) enum Head {
   Attached(String)
   Detached(String)
-} derive(Show, Eq)
+}
 
 ///|
 /// HEAD 移动记录，供 git reflog 使用
+#derive(Debug, Eq)
 pub struct ReflogEntry {
   commit_id : String
   action : String
-} derive(Show, Eq)
+}
 
 ///|
 /// 冲突文件记录
+#derive(Debug, Eq)
 pub struct ConflictFile {
   path : String
   ours : Array[String]
   theirs : Array[String]
   resolved : Bool
-} derive(Show, Eq)
+}
 
 ///|
 /// 合并进行中状态
+#derive(Debug, Eq)
 pub struct MergeState {
   target_branch : String
   merge_head : String
   orig_head : String
   conflicts : Map[String, ConflictFile]
-} derive(Show, Eq)
+}
 
 ///|
 /// Rebase 进行中状态（供 --continue 与 --abort 使用）
+#derive(Debug, Eq)
 pub struct RebaseState {
   orig_branch : String?
   orig_head : String
@@ -48,19 +54,20 @@ pub struct RebaseState {
   todo : Array[String]
   current : String?
   conflicts : Map[String, ConflictFile]
-} derive(Show, Eq)
+}
 
 ///|
 /// 模拟远程状态（仅场景六使用）
-/// 区分远端真实分支与本地追踪分支，确保 fetch / push 教学语义真实
+#derive(Debug, Eq)
 pub struct RemoteState {
   remote_branches : Map[String, String]
   tracking_branches : Map[String, String]
   remote_commits : Map[String, Commit]
-} derive(Show, Eq)
+}
 
 ///|
 /// 虚拟仓库完整状态
+#derive(Debug, Eq)
 pub struct Repo {
   commits : Map[String, Commit]
   mut next_commit_num : Int
@@ -72,27 +79,30 @@ pub struct Repo {
   mut remote : RemoteState?
   mut merging : MergeState?
   mut rebasing : RebaseState?
-} derive(Show, Eq)
+}
 
 ///|
 /// Reset 模式
-pub enum ResetMode {
+#derive(Debug, Eq)
+pub(all) enum ResetMode {
   Soft
   Mixed
   Hard
-} derive(Show, Eq)
+}
 
 ///|
 /// 冲突解决策略（供 CLI 辅助命令使用）
-pub enum ResolveChoice {
+#derive(Debug, Eq)
+pub(all) enum ResolveChoice {
   Ours
   Theirs
   Both
-} derive(Show, Eq)
+}
 
 ///|
 /// 解析后的结构化命令
-pub enum Command {
+#derive(Debug, Eq)
+pub(all) enum Command {
   GitAdd(String)
   GitCommit(String)
   GitBranchList
@@ -115,11 +125,12 @@ pub enum Command {
   LabResolve(String, ResolveChoice)
   Unsupported(String, String)
   ParseError(String)
-} derive(Show, Eq)
+}
 
 ///|
-/// 轨迹事件（供第 3 周网页版 SVG 动画消费）
-pub enum TraceEvent {
+/// 轨迹事件（供网页版 SVG 动画消费）
+#derive(Debug, Eq)
+pub(all) enum TraceEvent {
   CommitCreated(String, Array[String])
   BranchMoved(String, String, String)
   BranchCreated(String, String)
@@ -127,10 +138,11 @@ pub enum TraceEvent {
   ConflictRaised(Array[String])
   ConflictResolved(String)
   RemoteSynced(String, String)
-} derive(Show, Eq)
+}
 
 ///|
 /// 命令执行结果
+#derive(Debug, Eq)
 pub struct CommandResult {
   ok : Bool
   repo : Repo
@@ -138,15 +150,16 @@ pub struct CommandResult {
   explanation : String
   warnings : Array[String]
   events : Array[TraceEvent]
-} derive(Show, Eq)
+}
 
 ///|
 /// 场景目标判定结果
+#derive(Debug, Eq)
 pub struct GoalCheckResult {
   passed : Bool
   summary : String
   details : Array[String]
-} derive(Show, Eq)
+}
 
 ///|
 /// 救援场景定义

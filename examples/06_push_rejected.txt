@@ -1,0 +1,12 @@
+# 场景六：push 被拒绝（push-rejected）
+# 目标：先 fetch 同步远端提交，再整合 origin/main 并成功 push。
+
+# --- 参考解法（3 步，merge 方式）---
+git fetch
+git merge origin/main
+git push
+
+# --- 替代解法（3 步，rebase 方式）---
+# git fetch
+# git rebase origin/main
+# git push

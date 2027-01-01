@@ -1,9 +1,9 @@
 ///|
 /// 辅助函数：顺序执行一组命令并返回最终仓库
-fn run_all(init : Repo, cmds : Array[String]) -> Repo {
+fn run_all(init : @src.Repo, cmds : Array[String]) -> @src.Repo {
   let mut r = init
   for c in cmds {
-    let res = execute(r, c)
+    let res = @src.execute(r, c)
     r = res.repo
   }
   r
@@ -11,7 +11,7 @@ fn run_all(init : Repo, cmds : Array[String]) -> Repo {
 
 ///|
 /// 辅助函数：校验仓库核心不变量
-fn check_invariants(repo : Repo) -> Bool {
+fn check_invariants(repo : @src.Repo) -> Bool {
   for _, cid in repo.branches {
     if !repo.commits.contains(cid) {
       return false
@@ -24,67 +24,479 @@ fn check_invariants(repo : Repo) -> Bool {
 }
 
 ///|
-test "快照不可变：执行命令不会污染历史 Repo" {
-  let r0 = Repo::new_basic()
-  let res1 = execute(r0, "git branch dev")
+/// ==================== 1. 快照不可变与基础状态 ====================
+test "01 快照不可变：创建分支不污染原 Repo" {
+  let r0 = @src.Repo::new_basic()
+  let res1 = @src.execute(r0, "git branch dev")
   assert_eq(r0.branches.contains("dev"), false)
   assert_eq(res1.repo.branches.contains("dev"), true)
 }
 
 ///|
-test "解析与引用：中文拼写纠错与不支持命令说明" {
-  let r0 = Repo::new_basic()
-  let typo = execute(r0, "git comit -m \"typo\"")
-  assert_eq(typo.ok, false)
-  assert_eq(typo.output.contains("git commit"), true)
-  let unsup = execute(r0, "git stash")
-  assert_eq(unsup.ok, false)
-  assert_eq(unsup.explanation.contains("暂不支持"), true)
+test "02 快照不可变：edit 与 add 不污染原 Repo" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = @src.execute(r0, "edit app.txt changed").repo
+  let r2 = @src.execute(r1, "git add app.txt").repo
+  assert_eq(r0.worktree.get("app.txt"), Some(["version = 1", "mode = stable"]))
+  assert_eq(r1.index.get("app.txt"), Some(["version = 1", "mode = stable"]))
+  assert_eq(r2.index.get("app.txt"), Some(["changed"]))
 }
 
 ///|
-test "解析与引用：HEAD~n 与 分支^ 相对引用" {
-  let sc = scenario_wrong_branch()
+test "03 快照不可变：reset --hard 不污染历史快照" {
+  let sc = @src.scenario_wrong_branch()
   let r0 = (sc.init_repo)()
-  assert_eq(resolve_ref(r0, "HEAD"), Some("C3"))
-  assert_eq(resolve_ref(r0, "HEAD~1"), Some("C2"))
-  assert_eq(resolve_ref(r0, "HEAD~2"), Some("C1"))
-  assert_eq(resolve_ref(r0, "main^"), Some("C2"))
-  assert_eq(resolve_ref(r0, "main^^"), Some("C1"))
+  let r1 = @src.execute(r0, "git reset --hard HEAD~1").repo
+  assert_eq(r0.branches.get("main"), Some("C3"))
+  assert_eq(r1.branches.get("main"), Some("C2"))
 }
 
 ///|
-test "命令语义：reset --soft / --mixed / --hard 对三区的不同影响" {
-  let r0 = Repo::new_basic()
+test "04 基础初始化：new_basic 指向 C1 且工作区干净" {
+  let r0 = @src.Repo::new_basic()
+  assert_eq(r0.head_commit_id(), Some("C1"))
+  assert_eq(r0.current_branch(), Some("main"))
+  assert_eq(check_invariants(r0), true)
+}
+
+///|
+/// ==================== 2. 命令解析与引用边界 ====================
+test "05 解析边界：空命令给出中文提示" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "   ")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("语法提示"), true)
+}
+
+///|
+test "06 解析边界：双引号包裹含空格提交信息" {
+  let tokens = @src.tokenize("git commit -m \"fix login bug 100%\"")
+  assert_eq(tokens.length(), 4)
+  assert_eq(tokens[3], "fix login bug 100%")
+}
+
+///|
+test "07 解析边界：单引号包裹含空格提交信息" {
+  let tokens = @src.tokenize("git commit -m 'hello world'")
+  assert_eq(tokens.length(), 4)
+  assert_eq(tokens[3], "hello world")
+}
+
+///|
+test "08 解析边界：commit 缺少 -m 参数报错" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git commit")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("-m"), true)
+}
+
+///|
+test "09 解析边界：git 前缀拼写错误纠错" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "gti status")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("git"), true)
+}
+
+///|
+test "10 解析边界：comit 拼写错误推荐 git commit" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git comit -m \"typo\"")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("git commit"), true)
+}
+
+///|
+test "11 解析边界：stauts 拼写错误推荐 git status" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git stauts")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("git status"), true)
+}
+
+///|
+test "12 解析边界：不支持的 git stash 给出原因" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git stash")
+  assert_eq(res.ok, false)
+  assert_eq(res.explanation.contains("暂不支持"), true)
+}
+
+///|
+test "13 解析边界：不支持交互式 git rebase -i" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git rebase -i HEAD~2")
+  assert_eq(res.ok, false)
+  assert_eq(res.explanation.contains("交互式"), true)
+}
+
+///|
+test "14 解析边界：不支持非 git 外部命令" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "rm -rf /")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("不支持"), true)
+}
+
+///|
+test "15 引用解析：HEAD、HEAD~1、HEAD~2" {
+  let sc = @src.scenario_wrong_branch()
+  let r0 = (sc.init_repo)()
+  assert_eq(@src.resolve_ref(r0, "HEAD"), Some("C3"))
+  assert_eq(@src.resolve_ref(r0, "HEAD~1"), Some("C2"))
+  assert_eq(@src.resolve_ref(r0, "HEAD~2"), Some("C1"))
+}
+
+///|
+test "16 引用解析：HEAD~ 无数字等价于 HEAD~1" {
+  let sc = @src.scenario_wrong_branch()
+  let r0 = (sc.init_repo)()
+  assert_eq(@src.resolve_ref(r0, "HEAD~"), Some("C2"))
+}
+
+///|
+test "17 引用解析：分支^ 与 分支^^" {
+  let sc = @src.scenario_wrong_branch()
+  let r0 = (sc.init_repo)()
+  assert_eq(@src.resolve_ref(r0, "main^"), Some("C2"))
+  assert_eq(@src.resolve_ref(r0, "main^^"), Some("C1"))
+}
+
+///|
+test "18 引用解析：相对引用越界 HEAD~99 返回 None" {
+  let sc = @src.scenario_wrong_branch()
+  let r0 = (sc.init_repo)()
+  assert_eq(@src.resolve_ref(r0, "HEAD~99"), None)
+}
+
+///|
+test "19 引用解析：相对引用越界 main^^^ 返回 None" {
+  let sc = @src.scenario_wrong_branch()
+  let r0 = (sc.init_repo)()
+  assert_eq(@src.resolve_ref(r0, "main^^^"), None)
+}
+
+///|
+test "20 引用解析：非法数字 HEAD~abc 返回 None" {
+  let sc = @src.scenario_wrong_branch()
+  let r0 = (sc.init_repo)()
+  assert_eq(@src.resolve_ref(r0, "HEAD~abc"), None)
+}
+
+///|
+test "21 引用解析：不存在的分支或提交编号返回 None" {
+  let r0 = @src.Repo::new_basic()
+  assert_eq(@src.resolve_ref(r0, "nonexistent"), None)
+  assert_eq(@src.resolve_ref(r0, "C999"), None)
+}
+
+///|
+test "22 引用解析：远程追踪分支 origin/main" {
+  let sc = @src.scenario_push_rejected()
+  let r0 = (sc.init_repo)()
+  assert_eq(@src.resolve_ref(r0, "origin/main"), Some("C1"))
+  let r1 = @src.execute(r0, "git fetch").repo
+  assert_eq(@src.resolve_ref(r1, "origin/main"), Some("C3"))
+}
+
+///|
+/// ==================== 3. add / commit / branch / status ====================
+test "23 基础流转：工作区干净时拒绝空提交" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git commit -m \"empty\"")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("没有需要提交"), true)
+}
+
+///|
+test "24 基础流转：edit 后未 add 不能提交" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = @src.execute(r0, "edit app.txt v2").repo
+  let res = @src.execute(r1, "git commit -m \"forgot add\"")
+  assert_eq(res.ok, false)
+}
+
+///|
+test "25 基础流转：edit -> git add 文件 -> git commit 成功" {
+  let r0 = @src.Repo::new_basic()
   let r1 = run_all(r0, [
     "edit app.txt v2",
     "git add app.txt",
-    "git commit -m \"升级到 v2\"",
+    "git commit -m \"update app\"",
   ])
   assert_eq(r1.head_commit_id(), Some("C2"))
-  // --soft：指针回退到 C1，暂存区和工作区均保留 v2
-  let r_soft = execute(r1, "git reset --soft HEAD~1").repo
-  assert_eq(r_soft.head_commit_id(), Some("C1"))
-  assert_eq(r_soft.index.get("app.txt"), Some(["v2"]))
-  assert_eq(r_soft.worktree.get("app.txt"), Some(["v2"]))
-  // --mixed：指针回退到 C1，暂存区回退到 C1，工作区保留 v2
-  let r_mixed = execute(r1, "git reset --mixed HEAD~1").repo
-  assert_eq(r_mixed.head_commit_id(), Some("C1"))
-  assert_eq(r_mixed.index.get("app.txt"), r0.commits["C1"].tree.get("app.txt"))
-  assert_eq(r_mixed.worktree.get("app.txt"), Some(["v2"]))
-  // --hard：指针、暂存区、工作区全部回退到 C1
-  let r_hard = execute(r1, "git reset --hard HEAD~1").repo
-  assert_eq(r_hard.head_commit_id(), Some("C1"))
-  assert_eq(r_hard.index.get("app.txt"), r0.commits["C1"].tree.get("app.txt"))
-  assert_eq(
-    r_hard.worktree.get("app.txt"),
-    r0.commits["C1"].tree.get("app.txt"),
-  )
+  assert_eq(r1.commits["C2"].message, "update app")
 }
 
 ///|
-test "命令语义：cherry-pick 复制提交生成新编号且不改原分支" {
-  let r0 = Repo::new_basic()
+test "26 基础流转：git add . 暂存全部修改文件" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, [
+    "edit a.txt 1",
+    "edit b.txt 2",
+    "git add .",
+    "git commit -m \"add two\"",
+  ])
+  assert_eq(r1.commits["C2"].tree.get("a.txt"), Some(["1"]))
+  assert_eq(r1.commits["C2"].tree.get("b.txt"), Some(["2"]))
+}
+
+///|
+test "27 基础流转：git add 不存在的文件报错" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git add ghost.txt")
+  assert_eq(res.ok, false)
+}
+
+///|
+test "28 分支管理：重复创建同名分支报错" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git branch main")
+  assert_eq(res.ok, false)
+}
+
+///|
+test "29 分支管理：git branch 不切换 HEAD" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = @src.execute(r0, "git branch feat").repo
+  assert_eq(r1.current_branch(), Some("main"))
+  assert_eq(r1.branches.get("feat"), Some("C1"))
+}
+
+///|
+test "30 分支管理：git switch -c 新建并切换分支" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = @src.execute(r0, "git switch -c dev").repo
+  assert_eq(r1.current_branch(), Some("dev"))
+  assert_eq(r1.branches.get("dev"), Some("C1"))
+}
+
+///|
+test "31 分支管理：git branch 列出当前分支带星号" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git branch")
+  assert_eq(res.ok, true)
+  assert_eq(res.output.contains("* main"), true)
+}
+
+///|
+test "32 状态输出：git status 提示未暂存与待提交改动" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = @src.execute(r0, "edit app.txt v2").repo
+  let st1 = @src.execute(r1, "git status")
+  assert_eq(st1.output.contains("尚未暂存"), true)
+  let r2 = @src.execute(r1, "git add app.txt").repo
+  let st2 = @src.execute(r2, "git status")
+  assert_eq(st2.output.contains("等待提交"), true)
+}
+
+///|
+/// ==================== 4. merge 快进、合并提交与 --abort ====================
+test "33 merge 语义：快进合并（Fast-forward）不产生新提交" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, [
+    "git checkout -b feat",
+    "edit feat.txt ok",
+    "git add feat.txt",
+    "git commit -m \"feat 1\"",
+    "git checkout main",
+  ])
+  let res = @src.execute(r1, "git merge feat")
+  assert_eq(res.ok, true)
+  assert_eq(res.output.contains("Fast-forward"), true)
+  // 指针直接指向 C2，未生成 C3
+  assert_eq(res.repo.branches.get("main"), Some("C2"))
+  assert_eq(res.repo.commits.contains("C3"), false)
+}
+
+///|
+test "34 merge 语义：无冲突分叉合并生成双父提交" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, [
+    "git checkout -b feat",
+    "edit feat.txt f1",
+    "git add feat.txt",
+    "git commit -m \"feat file\"",
+    "git checkout main",
+    "edit main.txt m1",
+    "git add main.txt",
+    "git commit -m \"main file\"",
+  ])
+  let res = @src.execute(r1, "git merge feat")
+  assert_eq(res.ok, true)
+  assert_eq(res.repo.branches.get("main"), Some("C4"))
+  assert_eq(res.repo.commits["C4"].parents, ["C3", "C2"])
+  assert_eq(res.repo.worktree.get("feat.txt"), Some(["f1"]))
+  assert_eq(res.repo.worktree.get("main.txt"), Some(["m1"]))
+}
+
+///|
+test "35 merge 语义：已包含目标提交时提示 Already up to date" {
+  let sc = @src.scenario_wrong_branch()
+  let r0 = (sc.init_repo)()
+  let res = @src.execute(r0, "git merge C2")
+  assert_eq(res.ok, true)
+  assert_eq(res.output.contains("Already up to date"), true)
+}
+
+///|
+test "36 merge 语义：冲突时未解决禁止 commit" {
+  let sc = @src.scenario_merge_conflict()
+  let r1 = @src.execute((sc.init_repo)(), "git merge feature").repo
+  assert_eq(r1.merging is Some(_), true)
+  let blocked = @src.execute(r1, "git commit -m \"force\"")
+  assert_eq(blocked.ok, false)
+  assert_eq(blocked.output.contains("未解决"), true)
+}
+
+///|
+test "37 merge 语义：冲突暂停时禁止 checkout 切换分支" {
+  let sc = @src.scenario_merge_conflict()
+  let r1 = @src.execute((sc.init_repo)(), "git merge feature").repo
+  let blocked = @src.execute(r1, "git checkout feature")
+  assert_eq(blocked.ok, false)
+}
+
+///|
+test "38 merge 语义：merge --abort 完整回滚工作区与合并状态" {
+  let sc = @src.scenario_merge_conflict()
+  let r0 = (sc.init_repo)()
+  let r1 = @src.execute(r0, "git merge feature").repo
+  assert_eq(r1.merging is Some(_), true)
+  let res = @src.execute(r1, "git merge --abort")
+  assert_eq(res.ok, true)
+  assert_eq(res.repo.merging is None, true)
+  assert_eq(res.repo.branches.get("main"), Some("C2"))
+  assert_eq(res.repo.worktree.get("app.txt"), r0.worktree.get("app.txt"))
+}
+
+///|
+test "39 merge 语义：非合并态执行 merge --abort 报错" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git merge --abort")
+  assert_eq(res.ok, false)
+}
+
+///|
+test "40 merge 语义：解决冲突后提交生成双父合并提交" {
+  let sc = @src.scenario_merge_conflict()
+  let r_done = run_all((sc.init_repo)(), [
+    "git merge feature",
+    "resolve app.txt theirs",
+    "git add app.txt",
+    "git commit -m \"采用 feature 端口\"",
+  ])
+  assert_eq(r_done.merging is None, true)
+  assert_eq(r_done.branches.get("main"), Some("C4"))
+  assert_eq(r_done.commits["C4"].parents, ["C2", "C3"])
+  assert_eq(r_done.worktree.get("app.txt"), Some(["port = 9090 (feature 修改)"]))
+}
+
+///|
+/// ==================== 5. reset 三模式 ====================
+test "41 reset 语义：--soft 仅回退指针，暂存区和工作区保留" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, [
+    "edit app.txt v2",
+    "git add app.txt",
+    "git commit -m \"v2\"",
+  ])
+  let r_soft = @src.execute(r1, "git reset --soft HEAD~1").repo
+  assert_eq(r_soft.head_commit_id(), Some("C1"))
+  assert_eq(r_soft.index.get("app.txt"), Some(["v2"]))
+  assert_eq(r_soft.worktree.get("app.txt"), Some(["v2"]))
+}
+
+///|
+test "42 reset 语义：--mixed 回退指针和暂存区，工作区保留" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, [
+    "edit app.txt v2",
+    "git add app.txt",
+    "git commit -m \"v2\"",
+  ])
+  let r_mixed = @src.execute(r1, "git reset --mixed HEAD~1").repo
+  assert_eq(r_mixed.head_commit_id(), Some("C1"))
+  assert_eq(r_mixed.index.get("app.txt"), r0.commits["C1"].tree.get("app.txt"))
+  assert_eq(r_mixed.worktree.get("app.txt"), Some(["v2"]))
+}
+
+///|
+test "43 reset 语义：默认模式（无参数）等价于 --mixed" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, [
+    "edit app.txt v2",
+    "git add app.txt",
+    "git commit -m \"v2\"",
+  ])
+  let r_def = @src.execute(r1, "git reset HEAD~1").repo
+  assert_eq(r_def.head_commit_id(), Some("C1"))
+  assert_eq(r_def.index.get("app.txt"), r0.commits["C1"].tree.get("app.txt"))
+  assert_eq(r_def.worktree.get("app.txt"), Some(["v2"]))
+}
+
+///|
+test "44 reset 语义：--hard 同时重置指针、暂存区和工作区并给警告" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, [
+    "edit app.txt v2",
+    "git add app.txt",
+    "git commit -m \"v2\"",
+  ])
+  let res = @src.execute(r1, "git reset --hard HEAD~1")
+  assert_eq(res.ok, true)
+  assert_eq(res.warnings.length() > 0, true)
+  assert_eq(res.repo.head_commit_id(), Some("C1"))
+  assert_eq(res.repo.worktree.get("app.txt"), r0.commits["C1"].tree.get("app.txt"))
+}
+
+///|
+/// ==================== 6. detached HEAD 语义与归属 ====================
+test "45 detached HEAD：checkout 到具体提交进入游离态并警告" {
+  let sc = @src.scenario_wrong_branch()
+  let r0 = (sc.init_repo)()
+  let res = @src.execute(r0, "git checkout C1")
+  assert_eq(res.ok, true)
+  assert_eq(res.repo.current_branch(), None)
+  assert_eq(res.repo.head_commit_id(), Some("C1"))
+  assert_eq(res.warnings.length() > 0, true)
+}
+
+///|
+test "46 detached HEAD：游离态提交不移动 main 分支指针" {
+  let sc = @src.scenario_wrong_branch()
+  let r0 = (sc.init_repo)()
+  let r1 = @src.execute(r0, "git checkout C1").repo
+  let r2 = run_all(r1, ["edit hot.txt 1", "git add hot.txt"])
+  let res = @src.execute(r2, "git commit -m \"orphan commit\"")
+  assert_eq(res.ok, true)
+  // main 仍指向 C3，HEAD 游离指向新提交 C4
+  assert_eq(res.repo.branches.get("main"), Some("C3"))
+  assert_eq(res.repo.head, @src.Detached("C4"))
+  assert_eq(res.warnings.length() > 0, true)
+}
+
+///|
+test "47 detached HEAD：先建分支再切回 main 不会丢失游离提交" {
+  let sc = @src.scenario_detached_head()
+  let r1 = run_all((sc.init_repo)(), ["git branch saved", "git checkout main"])
+  assert_eq(r1.branches.get("saved"), Some("C3"))
+  assert_eq(r1.current_branch(), Some("main"))
+}
+
+///|
+test "48 detached HEAD：游离态直接 push 被拒绝" {
+  let sc = @src.scenario_push_rejected()
+  let r1 = @src.execute((sc.init_repo)(), "git checkout C1").repo
+  let res = @src.execute(r1, "git push")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("detached HEAD"), true)
+}
+
+///|
+/// ==================== 7. cherry-pick 与 revert ====================
+test "49 cherry-pick：复制提交生成新编号且不改原分支" {
+  let r0 = @src.Repo::new_basic()
   let r1 = run_all(r0, [
     "git checkout -b feat",
     "edit hotfix.txt fix1",
@@ -92,36 +504,82 @@ test "命令语义：cherry-pick 复制提交生成新编号且不改原分支" 
     "git commit -m \"修复补丁\"",
     "git checkout main",
   ])
-  let res = execute(r1, "git cherry-pick C2")
+  let res = @src.execute(r1, "git cherry-pick C2")
   assert_eq(res.ok, true)
-  // main 上生成了新编号 C3，而 feat 仍指向 C2
   assert_eq(res.repo.branches.get("main"), Some("C3"))
   assert_eq(res.repo.branches.get("feat"), Some("C2"))
   assert_eq(res.repo.worktree.get("hotfix.txt"), Some(["fix1"]))
-  assert_eq(check_invariants(res.repo), true)
 }
 
 ///|
-test "命令语义：revert 生成反向提交且不改写历史" {
-  let r0 = Repo::new_basic()
+test "50 cherry-pick：遇到同行冲突时报错并保持仓库原状" {
+  let sc = @src.scenario_merge_conflict()
+  let r0 = (sc.init_repo)()
+  let res = @src.execute(r0, "git cherry-pick C3")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("冲突"), true)
+  assert_eq(res.repo.branches.get("main"), Some("C2"))
+}
+
+///|
+test "51 cherry-pick：不存在的提交编号报错" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git cherry-pick C99")
+  assert_eq(res.ok, false)
+}
+
+///|
+test "52 revert：撤销新增文件提交且不改写既有历史" {
+  let r0 = @src.Repo::new_basic()
   let r1 = run_all(r0, [
     "edit extra.txt temp",
     "git add extra.txt",
     "git commit -m \"临时文件\"",
   ])
-  let res = execute(r1, "git revert C2")
+  let res = @src.execute(r1, "git revert C2")
   assert_eq(res.ok, true)
-  // 历史追加了 C3，父提交仍是 C2，且 extra.txt 被撤销删除
   assert_eq(res.repo.branches.get("main"), Some("C3"))
   assert_eq(res.repo.commits["C3"].parents, ["C2"])
   assert_eq(res.repo.commits.contains("C2"), true)
   assert_eq(res.repo.worktree.contains("extra.txt"), false)
-  assert_eq(check_invariants(res.repo), true)
 }
 
 ///|
-test "命令语义：rebase 正常重放生成新提交编号并线性化历史" {
-  let r0 = Repo::new_basic()
+test "53 revert：撤销修改文件提交后内容恢复为父提交快照" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, [
+    "edit app.txt broken",
+    "git add app.txt",
+    "git commit -m \"破坏配置\"",
+  ])
+  let res = @src.execute(r1, "git revert C2")
+  assert_eq(res.ok, true)
+  assert_eq(
+    res.repo.worktree.get("app.txt"),
+    r0.commits["C1"].tree.get("app.txt"),
+  )
+}
+
+///|
+test "54 revert：后续提交覆盖同一文件时触发冲突保护" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, [
+    "edit app.txt v2",
+    "git add app.txt",
+    "git commit -m \"v2\"",
+    "edit app.txt v3",
+    "git add app.txt",
+    "git commit -m \"v3\"",
+  ])
+  let res = @src.execute(r1, "git revert C2")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("冲突"), true)
+}
+
+///|
+/// ==================== 8. rebase 完整语义 ====================
+test "55 rebase：单提交正常重放生成新提交编号" {
+  let r0 = @src.Repo::new_basic()
   let r1 = run_all(r0, [
     "git checkout -b feat",
     "edit feat.txt f1",
@@ -133,137 +591,319 @@ test "命令语义：rebase 正常重放生成新提交编号并线性化历史"
     "git commit -m \"main 改动\"",
     "git checkout feat",
   ])
-  // 此时 feat -> C2(parent C1), main -> C3(parent C1)
-  let res = execute(r1, "git rebase main")
+  let res = @src.execute(r1, "git rebase main")
   assert_eq(res.ok, true)
-  // feat 应指向新重放提交 C4，其父提交是 C3，且同时包含 main.txt 与 feat.txt
   assert_eq(res.repo.branches.get("feat"), Some("C4"))
   assert_eq(res.repo.commits["C4"].parents, ["C3"])
   assert_eq(res.repo.worktree.get("feat.txt"), Some(["f1"]))
   assert_eq(res.repo.worktree.get("main.txt"), Some(["m1"]))
-  assert_eq(check_invariants(res.repo), true)
 }
 
 ///|
-test "命令语义：rebase 冲突暂停并支持 resolve + add + --continue" {
-  let sc = scenario_merge_conflict()
+test "56 rebase：多提交顺序重放保持时间先后" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, [
+    "git checkout -b feat",
+    "edit f1.txt a",
+    "git add f1.txt",
+    "git commit -m \"f1\"",
+    "edit f2.txt b",
+    "git add f2.txt",
+    "git commit -m \"f2\"",
+    "git checkout main",
+    "edit m1.txt m",
+    "git add m1.txt",
+    "git commit -m \"m1\"",
+    "git checkout feat",
+  ])
+  // feat: C1 -> C2(f1) -> C3(f2); main: C1 -> C4(m1)
+  let res = @src.execute(r1, "git rebase main")
+  assert_eq(res.ok, true)
+  // 重放后应为 C4 -> C5(f1) -> C6(f2)
+  assert_eq(res.repo.branches.get("feat"), Some("C6"))
+  assert_eq(res.repo.commits["C5"].parents, ["C4"])
+  assert_eq(res.repo.commits["C6"].parents, ["C5"])
+  assert_eq(res.repo.commits["C6"].message, "f2")
+}
+
+///|
+test "57 rebase：快进变基直接移动指针" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, [
+    "git checkout -b feat",
+    "edit f.txt 1",
+    "git add f.txt",
+    "git commit -m \"f\"",
+    "git checkout main",
+  ])
+  let res = @src.execute(r1, "git rebase feat")
+  assert_eq(res.ok, true)
+  assert_eq(res.repo.branches.get("main"), Some("C2"))
+}
+
+///|
+test "58 rebase：已包含基底时提示 up to date" {
+  let sc = @src.scenario_wrong_branch()
   let r0 = (sc.init_repo)()
-  let r1 = execute(r0, "git checkout feature").repo
-  let conflict_res = execute(r1, "git rebase main")
-  assert_eq(conflict_res.ok, false)
-  assert_eq(conflict_res.repo.rebasing is Some(_), true)
-  // 未解决冲突直接 continue 必须被拦截
-  let blocked = execute(conflict_res.repo, "git rebase --continue")
+  let res = @src.execute(r0, "git rebase C1")
+  assert_eq(res.ok, true)
+  assert_eq(res.output.contains("up to date"), true)
+}
+
+///|
+test "59 rebase：冲突暂停后未解决禁止 --continue" {
+  let sc = @src.scenario_merge_conflict()
+  let r1 = @src.execute((sc.init_repo)(), "git checkout feature").repo
+  let r2 = @src.execute(r1, "git rebase main").repo
+  assert_eq(r2.rebasing is Some(_), true)
+  let blocked = @src.execute(r2, "git rebase --continue")
   assert_eq(blocked.ok, false)
-  // 解决冲突并 add 后继续
+}
+
+///|
+test "60 rebase：resolve 后忘记 git add 禁止 --continue" {
+  let sc = @src.scenario_rebase_abort()
+  let r1 = @src.execute((sc.init_repo)(), "resolve app.txt both").repo
+  let blocked = @src.execute(r1, "git rebase --continue")
+  assert_eq(blocked.ok, false)
+  assert_eq(blocked.output.contains("尚未加入暂存区"), true)
+}
+
+///|
+test "61 rebase：冲突 resolve + add + --continue 完整通关" {
+  let sc = @src.scenario_merge_conflict()
+  let r1 = @src.execute((sc.init_repo)(), "git checkout feature").repo
+  let conflict_res = @src.execute(r1, "git rebase main")
+  assert_eq(conflict_res.ok, false)
   let done = run_all(conflict_res.repo, [
     "resolve app.txt both",
     "git add app.txt",
     "git rebase --continue",
   ])
   assert_eq(done.rebasing is None, true)
-  assert_eq(match done.head { Attached(b) => b == "feature"; Detached(_) => false }, true)
-  assert_eq(is_ancestor(done, "C2", done.branches["feature"]), true)
-  assert_eq(check_invariants(done), true)
+  assert_eq(
+    match done.head {
+      Attached(b) => b == "feature"
+      Detached(_) => false
+    },
+    true,
+  )
+  assert_eq(@src.is_ancestor(done, "C2", done.branches["feature"]), true)
 }
 
 ///|
-test "场景一：参考解法通过、替代解法通过、错误解法不通过" {
-  let sc = scenario_wrong_branch()
-  // 参考解法
-  let r_ref = run_all((sc.init_repo)(), sc.reference_commands)
-  assert_eq((sc.check_goal)(r_ref).passed, true)
-  // 替代解法：先 checkout -b feature 再回 main 重置
-  let r_alt = run_all((sc.init_repo)(), [
+test "62 rebase：非 rebase 态执行 --abort 与 --continue 报错" {
+  let r0 = @src.Repo::new_basic()
+  assert_eq(@src.execute(r0, "git rebase --abort").ok, false)
+  assert_eq(@src.execute(r0, "git rebase --continue").ok, false)
+}
+
+///|
+/// ==================== 9. reflog / fetch / push / log ====================
+test "63 reflog：按倒序记录 HEAD 移动历史" {
+  let sc = @src.scenario_lost_reset()
+  let res = @src.execute((sc.init_repo)(), "git reflog")
+  assert_eq(res.ok, true)
+  assert_eq(res.output.contains("HEAD@{0}"), true)
+  assert_eq(res.output.contains("C4"), true)
+}
+
+///|
+test "64 fetch：更新 origin/main 但不改动本地 main" {
+  let sc = @src.scenario_push_rejected()
+  let r0 = (sc.init_repo)()
+  let res = @src.execute(r0, "git fetch")
+  assert_eq(res.ok, true)
+  assert_eq(res.repo.branches.get("main"), Some("C2"))
+  assert_eq(@src.resolve_ref(res.repo, "origin/main"), Some("C3"))
+}
+
+///|
+test "65 fetch/push：无远程仓库场景下提示未配置远程" {
+  let r0 = @src.Repo::new_basic()
+  assert_eq(@src.execute(r0, "git fetch").ok, false)
+  assert_eq(@src.execute(r0, "git push").ok, false)
+}
+
+///|
+test "66 log：输出包含 HEAD 标记与父提交信息" {
+  let sc = @src.scenario_wrong_branch()
+  let res = @src.execute((sc.init_repo)(), "git log")
+  assert_eq(res.ok, true)
+  assert_eq(res.output.contains("HEAD -> main"), true)
+  assert_eq(res.output.contains("C3"), true)
+}
+
+///|
+/// ==================== 10. 六大救援场景（正解 / 替代解 / 错解） ====================
+test "67 场景一：参考解法通关" {
+  let sc = @src.scenario_wrong_branch()
+  let r = run_all((sc.init_repo)(), sc.reference_commands)
+  assert_eq((sc.check_goal)(r).passed, true)
+}
+
+///|
+test "68 场景一：替代解法（checkout -b 后切回 reset）通关" {
+  let sc = @src.scenario_wrong_branch()
+  let r = run_all((sc.init_repo)(), [
     "git checkout -b feature",
     "git checkout main",
     "git reset --hard HEAD~1",
   ])
-  assert_eq((sc.check_goal)(r_alt).passed, true)
-  // 错误解法：忘了把 main 回退到 C2
-  let r_bad = run_all((sc.init_repo)(), ["git branch feature"])
-  assert_eq((sc.check_goal)(r_bad).passed, false)
+  assert_eq((sc.check_goal)(r).passed, true)
 }
 
 ///|
-test "场景二：参考解法通过、替代解法(branch rescue)通过、错误解法不通过" {
-  let sc = scenario_lost_reset()
-  let r_ref = run_all((sc.init_repo)(), sc.reference_commands)
-  assert_eq((sc.check_goal)(r_ref).passed, true)
-  let r_alt = run_all((sc.init_repo)(), ["git reflog", "git branch rescue C4"])
-  assert_eq((sc.check_goal)(r_alt).passed, true)
-  // 错误解法：只 reset 到 C3，丢失了 C4
-  let r_bad = run_all((sc.init_repo)(), ["git reset --hard C3"])
-  assert_eq((sc.check_goal)(r_bad).passed, false)
+test "69 场景一：错误解法（只建分支未恢复 main）不通过" {
+  let sc = @src.scenario_wrong_branch()
+  let r = run_all((sc.init_repo)(), ["git branch feature"])
+  assert_eq((sc.check_goal)(r).passed, false)
 }
 
 ///|
-test "场景三：参考解法通过、替代解法(选 ours)通过、未解决冲突不通过" {
-  let sc = scenario_merge_conflict()
-  let r_ref = run_all((sc.init_repo)(), sc.reference_commands)
-  assert_eq((sc.check_goal)(r_ref).passed, true)
-  // 替代解法：选择保留 ours
-  let r_alt = run_all((sc.init_repo)(), [
+test "70 场景二：参考解法（reflog + reset --hard C4）通关" {
+  let sc = @src.scenario_lost_reset()
+  let r = run_all((sc.init_repo)(), sc.reference_commands)
+  assert_eq((sc.check_goal)(r).passed, true)
+}
+
+///|
+test "71 场景二：替代解法（branch rescue C4）通关" {
+  let sc = @src.scenario_lost_reset()
+  let r = run_all((sc.init_repo)(), ["git reflog", "git branch rescue C4"])
+  assert_eq((sc.check_goal)(r).passed, true)
+}
+
+///|
+test "72 场景二：错误解法（只恢复到 C3）不通过" {
+  let sc = @src.scenario_lost_reset()
+  let r = run_all((sc.init_repo)(), ["git reset --hard C3"])
+  assert_eq((sc.check_goal)(r).passed, false)
+}
+
+///|
+test "73 场景三：参考解法（both）通关" {
+  let sc = @src.scenario_merge_conflict()
+  let r = run_all((sc.init_repo)(), sc.reference_commands)
+  assert_eq((sc.check_goal)(r).passed, true)
+}
+
+///|
+test "74 场景三：替代解法（ours）通关" {
+  let sc = @src.scenario_merge_conflict()
+  let r = run_all((sc.init_repo)(), [
     "git merge feature",
     "resolve app.txt ours",
     "git add app.txt",
-    "git commit -m \"保留 main 配置\"",
+    "git commit -m \"保留 main\"",
   ])
-  assert_eq((sc.check_goal)(r_alt).passed, true)
-  // 错误解法：触发冲突后直接 merge --abort（安全回退但尚未完成合并目标）
-  let r_abort = run_all((sc.init_repo)(), [
-    "git merge feature",
-    "git merge --abort",
-  ])
-  assert_eq(r_abort.merging is None, true)
-  assert_eq((sc.check_goal)(r_abort).passed, false)
+  assert_eq((sc.check_goal)(r).passed, true)
 }
 
 ///|
-test "场景四：参考解法通过、替代解法(checkout -b)通过、直接切走不通过" {
-  let sc = scenario_detached_head()
-  let r_ref = run_all((sc.init_repo)(), sc.reference_commands)
-  assert_eq((sc.check_goal)(r_ref).passed, true)
-  let r_alt = run_all((sc.init_repo)(), ["git checkout -b rescue"])
-  assert_eq((sc.check_goal)(r_alt).passed, true)
-  // 错误解法：没建分支直接切回 main，游离提交 C3 丢了
-  let r_bad = run_all((sc.init_repo)(), ["git checkout main"])
-  assert_eq((sc.check_goal)(r_bad).passed, false)
+test "75 场景三：错误解法（merge --abort 未完成合并）不通过" {
+  let sc = @src.scenario_merge_conflict()
+  let r = run_all((sc.init_repo)(), ["git merge feature", "git merge --abort"])
+  assert_eq((sc.check_goal)(r).passed, false)
 }
 
 ///|
-test "场景五：--abort 通过、进阶 --continue 通过、停在冲突态不通过" {
-  let sc = scenario_rebase_abort()
-  // 参考解法：rebase --abort
-  let r_ref = run_all((sc.init_repo)(), sc.reference_commands)
-  assert_eq((sc.check_goal)(r_ref).passed, true)
-  // 进阶替代解法：解决冲突 + add + rebase --continue
-  let r_alt = run_all((sc.init_repo)(), [
+test "76 场景四：参考解法（branch + checkout）通关" {
+  let sc = @src.scenario_detached_head()
+  let r = run_all((sc.init_repo)(), sc.reference_commands)
+  assert_eq((sc.check_goal)(r).passed, true)
+}
+
+///|
+test "77 场景四：替代解法（checkout -b rescue）通关" {
+  let sc = @src.scenario_detached_head()
+  let r = run_all((sc.init_repo)(), ["git checkout -b rescue"])
+  assert_eq((sc.check_goal)(r).passed, true)
+}
+
+///|
+test "78 场景四：错误解法（直接 checkout main 丢弃 C3）不通过" {
+  let sc = @src.scenario_detached_head()
+  let r = run_all((sc.init_repo)(), ["git checkout main"])
+  assert_eq((sc.check_goal)(r).passed, false)
+}
+
+///|
+test "79 场景五：参考解法（--abort）与进阶解法（--continue）均通关，停在冲突态不通过" {
+  let sc = @src.scenario_rebase_abort()
+  assert_eq((sc.check_goal)((sc.init_repo)()).passed, false)
+  let r_abort = run_all((sc.init_repo)(), sc.reference_commands)
+  assert_eq((sc.check_goal)(r_abort).passed, true)
+  let r_cont = run_all((sc.init_repo)(), [
     "resolve app.txt both",
     "git add app.txt",
     "git rebase --continue",
   ])
-  assert_eq((sc.check_goal)(r_alt).passed, true)
-  // 错误解法：什么都没做仍卡在冲突态
-  assert_eq((sc.check_goal)((sc.init_repo)()).passed, false)
+  assert_eq((sc.check_goal)(r_cont).passed, true)
 }
 
 ///|
-test "场景六：merge 解法通过、rebase 解法通过、直接 push/强推不通过" {
-  let sc = scenario_push_rejected()
+test "80 场景六：merge 解法与 rebase 解法均通关，直接 push 与强推不通过" {
+  let sc = @src.scenario_push_rejected()
   let init = (sc.init_repo)()
-  // 错误操作：直接 push 被拒绝，强推被拦截
-  assert_eq(execute(init, "git push").ok, false)
-  assert_eq(execute(init, "git push --force").ok, false)
+  assert_eq(@src.execute(init, "git push").ok, false)
+  assert_eq(@src.execute(init, "git push --force").ok, false)
   assert_eq((sc.check_goal)(init).passed, false)
-  // 参考解法：fetch + merge + push
-  let r_ref = run_all((sc.init_repo)(), sc.reference_commands)
-  assert_eq((sc.check_goal)(r_ref).passed, true)
-  // 替代解法：fetch + rebase origin/main + push
-  let r_alt = run_all((sc.init_repo)(), [
+  let r_merge = run_all((sc.init_repo)(), sc.reference_commands)
+  assert_eq((sc.check_goal)(r_merge).passed, true)
+  let r_rebase = run_all((sc.init_repo)(), [
     "git fetch",
     "git rebase origin/main",
     "git push",
   ])
-  assert_eq((sc.check_goal)(r_alt).passed, true)
+  assert_eq((sc.check_goal)(r_rebase).passed, true)
+}
+
+///|
+/// ==================== 11. 全局不变量测试 ====================
+test "81 全局不变量：全部 6 个场景初始状态合法且尚未通关" {
+  let list = @src.all_scenarios()
+  assert_eq(list.length(), 6)
+  for sc in list {
+    let r = (sc.init_repo)()
+    assert_eq(check_invariants(r), true)
+    assert_eq((sc.check_goal)(r).passed, false)
+  }
+}
+
+///|
+test "82 全局不变量：复杂多步操作序列后仓库指针始终有效" {
+  let r0 = @src.Repo::new_basic()
+  let r = run_all(r0, [
+    "git checkout -b dev",
+    "edit a.txt 1",
+    "git add a.txt",
+    "git commit -m \"dev1\"",
+    "git checkout main",
+    "edit b.txt 2",
+    "git add b.txt",
+    "git commit -m \"main1\"",
+    "git cherry-pick C2",
+    "git revert C4",
+    "git merge dev",
+  ])
+  assert_eq(check_invariants(r), true)
+  assert_eq(r.merging is None, true)
+  assert_eq(r.rebasing is None, true)
+}
+
+///|
+test "83 拼写纠错：brnach 换位拼写推荐 git branch" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git brnach")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("git branch"), true)
+}
+
+///|
+test "84 拼写纠错：mrege 换位拼写推荐 git merge" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git mrege main")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("git merge"), true)
 }

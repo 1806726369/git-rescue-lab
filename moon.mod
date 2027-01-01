@@ -1,5 +1,5 @@
 name = "1806726369/git_rescue_lab"
-version = "0.2.0"
+version = "0.4.0"
 readme = "README.md"
 repository = "https://github.com/1806726369/git-rescue-lab"
 license = "MIT"
