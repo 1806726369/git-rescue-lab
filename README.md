@@ -14,6 +14,8 @@
 
 ## 网页版预览
 
+在线演示（零安装，打开即玩）：https://1806726369.github.io/git-rescue-lab/
+
 > 将本地运行的网页版三栏界面截图保存至 `docs/screenshot.png` 后即可在此展示：
 >
 > `![Git 事故救援实验室网页版](docs/screenshot.png)`
