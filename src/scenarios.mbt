@@ -385,7 +385,158 @@ pub fn scenario_push_rejected() -> Scenario {
 }
 
 ///|
-/// 返回全部 6 个首期救援场景
+/// 场景七：提交漏加文件 / 写错提交信息（git commit --amend）
+pub fn scenario_amend_forgot() -> Scenario {
+  {
+    id: "amend-forgot",
+    title: "场景七：提交漏加文件还写错说明",
+    background: "刚在 main 提交了 C2（提交信息随手写了「修了个bug」），提交完才发现新写的 config.txt 根本忘了 git add。",
+    goal: "把漏掉的 config.txt 补进最近一次提交并修正提交信息，不额外堆出 C3 补丁提交（用 git commit --amend 替代 C2）。",
+    reference_commands: [
+      "git add config.txt",
+      "git commit --amend -m \"修复支付超时配置\"",
+    ],
+    teaching_points: [
+      "git commit --amend 会用全新提交替换当前 HEAD，旧提交进入平行宇宙而非直接消失。",
+      "本地尚未 push 的提交非常适合用 --amend 保持历史整洁；已推送的公共提交慎用。",
+    ],
+    init_repo: fn() {
+      let r = Repo::new_basic()
+      let t2 = clone_tree(r.index)
+      t2["app.txt"] = ["version = 2", "payment_retry = true"]
+      r.commits["C2"] = {
+        id: "C2",
+        parents: ["C1"],
+        message: "修了个bug",
+        tree: clone_tree(t2),
+      }
+      r.next_commit_num = 3
+      r.branches["main"] = "C2"
+      sync_index_and_worktree(r, t2)
+      r.worktree["config.txt"] = ["timeout = 30s"]
+      r.reflog.push({ commit_id: "C2", action: "commit: 修了个bug" })
+      r
+    },
+    check_goal: fn(repo) {
+      let details : Array[String] = []
+      let main_cid = match repo.branches.get("main") {
+        Some(cid) => cid
+        None => ""
+      }
+      let (amended_ok, file_ok, msg_ok, clean_ok) = match repo.commits.get(main_cid) {
+        Some(c) => {
+          let is_replaced = main_cid != "C2" && c.parents == ["C1"]
+          let has_cfg = c.tree.get("config.txt") == Some(["timeout = 30s"])
+          let good_msg = c.message != "修了个bug" && c.message.length() >= 4
+          let clean = trees_equal(c.tree, repo.index) && trees_equal(c.tree, repo.worktree)
+          (is_replaced, has_cfg, good_msg, clean)
+        }
+        None => (false, false, false, false)
+      }
+      let no_conflict = repo.merging is None && repo.rebasing is None && !repo.has_unresolved_conflicts()
+      details.push(
+        if amended_ok { "[达成] 已用 --amend 替代原提交 C2（父提交仍直接为 C1）" } else { "[未达成] main 尚未通过 --amend 替换 C2" },
+      )
+      details.push(
+        if file_ok { "[达成] 漏掉的 config.txt 已纳入提交" } else { "[未达成] 提交中尚未包含 config.txt（请先 git add config.txt）" },
+      )
+      details.push(
+        if msg_ok { "[达成] 提交说明已修正" } else { "[未达成] 提交说明仍是「修了个bug」或过短（请加 -m \"新说明\"）" },
+      )
+      let passed = amended_ok && file_ok && msg_ok && clean_ok && no_conflict
+      {
+        passed,
+        summary: if passed { "救援成功！已用 --amend 无痕补入 config.txt 并修正提交说明。" } else { "尚未完成 --amend 修正，请查看分项提示。" },
+        details,
+      }
+    },
+  }
+}
+
+///|
+/// 场景八：写到一半被叫去紧急修线上 Bug（git stash / git stash pop 含冲突处理）
+pub fn scenario_stash_hotfix() -> Scenario {
+  {
+    id: "stash-hotfix",
+    title: "场景八：写到一半紧急整合线上热修复",
+    background: "你正在 main 上改半成品功能（工作区有未提交的 app.txt 与 draft.txt），突然要求立刻把 hotfix 分支（C3）合进 main，且不能丢掉半成品。",
+    goal: "先 git stash 收起半成品，合并 hotfix，再 git stash pop 恢复半成品并解决 app.txt 冲突完成提交。",
+    reference_commands: [
+      "git stash",
+      "git merge hotfix",
+      "git stash pop",
+      "resolve app.txt both",
+      "git add .",
+      "git commit -m \"整合热修复并恢复功能开发\"",
+    ],
+    teaching_points: [
+      "半成品不想生成脏提交时，git stash 是最稳妥的临时储物柜。",
+      "git stash pop 遇到冲突时会保留 stash 条目；解决冲突后 git add + git commit 即可安全收尾。",
+    ],
+    init_repo: fn() {
+      let r = Repo::new_basic()
+      let t2 = clone_tree(r.index)
+      t2["app.txt"] = ["port = 8080", "debug = false"]
+      r.commits["C2"] = {
+        id: "C2",
+        parents: ["C1"],
+        message: "线上稳定版 v1.0",
+        tree: clone_tree(t2),
+      }
+      let t3 = clone_tree(t2)
+      t3["app.txt"] = ["port = 8080", "hotfix = urgent_patch"]
+      r.commits["C3"] = {
+        id: "C3",
+        parents: ["C2"],
+        message: "紧急修复线上超时",
+        tree: clone_tree(t3),
+      }
+      r.next_commit_num = 4
+      r.branches["main"] = "C2"
+      r.branches["hotfix"] = "C3"
+      sync_index_and_worktree(r, t2)
+      r.worktree["app.txt"] = ["port = 8080", "feature = wip_draft"]
+      r.worktree["draft.txt"] = ["半成品功能代码"]
+      r.reflog.push({ commit_id: "C2", action: "commit: 线上稳定版 v1.0" })
+      r
+    },
+    check_goal: fn(repo) {
+      let details : Array[String] = []
+      let main_cid = match repo.branches.get("main") {
+        Some(cid) => cid
+        None => ""
+      }
+      let has_hotfix = main_cid != "" && is_ancestor(repo, "C3", main_cid)
+      let (has_draft, clean_ok) = match repo.commits.get(main_cid) {
+        Some(c) => (
+          c.tree.contains("draft.txt"),
+          trees_equal(c.tree, repo.index) && trees_equal(c.tree, repo.worktree),
+        )
+        None => (false, false)
+      }
+      let stash_empty = repo.stash.length() == 0
+      let no_conflict = repo.merging is None && repo.rebasing is None && !repo.has_unresolved_conflicts()
+      details.push(
+        if has_hotfix { "[达成] main 已包含紧急热修复 C3" } else { "[未达成] main 尚未整合 hotfix(C3)" },
+      )
+      details.push(
+        if has_draft { "[达成] 半成品 draft.txt 已恢复并安全提交" } else { "[未达成] 半成品 draft.txt 尚未恢复并提交到 main" },
+      )
+      details.push(
+        if no_conflict && stash_empty && clean_ok { "[达成] 冲突已解决、stash 已清空且工作区干净" } else { "[未达成] 请完成 stash pop 冲突解决并提交" },
+      )
+      let passed = has_hotfix && has_draft && stash_empty && clean_ok && no_conflict
+      {
+        passed,
+        summary: if passed { "救援成功！已无缝合入热修复并完整救回半成品开发进度。" } else { "尚未完成热修复整合与 stash 恢复，请查看分项提示。" },
+        details,
+      }
+    },
+  }
+}
+
+///|
+/// 返回全部 8 个救援场景
 pub fn all_scenarios() -> Array[Scenario] {
   [
     scenario_wrong_branch(),
@@ -394,5 +545,7 @@ pub fn all_scenarios() -> Array[Scenario] {
     scenario_detached_head(),
     scenario_rebase_abort(),
     scenario_push_rejected(),
+    scenario_amend_forgot(),
+    scenario_stash_hotfix(),
   ]
 }

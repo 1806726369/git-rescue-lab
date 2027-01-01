@@ -1,0 +1,7 @@
+git status
+git stash
+git merge hotfix
+git stash pop
+resolve app.txt both
+git add .
+git commit -m "整合热修复并恢复功能开发"

@@ -115,11 +115,11 @@ test "11 解析边界：stauts 拼写错误推荐 git status" {
 }
 
 ///|
-test "12 解析边界：不支持的 git stash 给出原因" {
+test "12 解析边界：干净工作区 git stash 给出原因" {
   let r0 = @src.Repo::new_basic()
   let res = @src.execute(r0, "git stash")
   assert_eq(res.ok, false)
-  assert_eq(res.explanation.contains("暂不支持"), true)
+  assert_eq(res.output.contains("没有需要 stash"), true)
 }
 
 ///|
@@ -861,9 +861,9 @@ test "80 场景六：merge 解法与 rebase 解法均通关，直接 push 与强
 
 ///|
 /// ==================== 11. 全局不变量测试 ====================
-test "81 全局不变量：全部 6 个场景初始状态合法且尚未通关" {
+test "81 全局不变量：全部 8 个场景初始状态合法且尚未通关" {
   let list = @src.all_scenarios()
-  assert_eq(list.length(), 6)
+  assert_eq(list.length(), 8)
   for sc in list {
     let r = (sc.init_repo)()
     assert_eq(check_invariants(r), true)
@@ -1083,4 +1083,159 @@ test "100 场景二端到端：通过 git checkout -b rescue HEAD@{1} 一键救�
   let sc = @src.scenario_lost_reset()
   let r = run_all((sc.init_repo)(), ["git reflog", "git checkout -b rescue HEAD@{1}"])
   assert_eq((sc.check_goal)(r).passed, true)
+}
+
+///|
+/// ==================== 13. v0.9 新命令与新场景专项测试（101-114） ====================
+test "101 git commit --amend：补加漏掉的文件并替换原提交（父提交不变）" {
+  let sc = @src.scenario_amend_forgot()
+  let r = run_all((sc.init_repo)(), sc.reference_commands)
+  assert_eq((sc.check_goal)(r).passed, true)
+  let main_cid = match r.branches.get("main") {
+    Some(id) => id
+    None => ""
+  }
+  assert_eq(main_cid != "C2", true)
+  match r.commits.get(main_cid) {
+    Some(c) => assert_eq(c.parents, ["C1"])
+    None => assert_eq(true, false)
+  }
+}
+
+///|
+test "102 git commit --amend：仅改提交说明（不改文件）生效" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, ["edit app.txt v2", "git add app.txt", "git commit -m \"typo\""])
+  let res = @src.execute(r1, "git commit --amend -m \"正式说明\"")
+  assert_eq(res.ok, true)
+  let cid = match res.repo.head_commit_id() {
+    Some(id) => id
+    None => ""
+  }
+  match res.repo.commits.get(cid) {
+    Some(c) => {
+      assert_eq(c.message, "正式说明")
+      assert_eq(c.parents, ["C1"])
+    }
+    None => assert_eq(true, false)
+  }
+}
+
+///|
+test "103 git commit --amend：无新暂存改动且未传 -m 时拒绝空操作" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git commit --amend")
+  assert_eq(res.ok, false)
+}
+
+///|
+test "104 场景七：错误解法（直接再堆一个普通 commit 而非 --amend）不通过" {
+  let sc = @src.scenario_amend_forgot()
+  let r = run_all((sc.init_repo)(), [
+    "git add config.txt",
+    "git commit -m \"补加 config\"",
+  ])
+  assert_eq((sc.check_goal)(r).passed, false)
+}
+
+///|
+test "105 场景七：错误解法（忘了 git add config.txt 只改说明）不通过" {
+  let sc = @src.scenario_amend_forgot()
+  let r = run_all((sc.init_repo)(), ["git commit --amend -m \"修复支付超时配置\""])
+  assert_eq((sc.check_goal)(r).passed, false)
+}
+
+///|
+test "106 git stash / list / pop：无冲突完整闭环" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, ["edit app.txt \"wip\"", "git stash push -m \"半成品\""])
+  assert_eq(r1.stash.length(), 1)
+  assert_eq(r1.worktree.get("app.txt"), Some(["version = 1", "mode = stable"]))
+  let list_res = @src.execute(r1, "git stash list")
+  assert_eq(list_res.ok, true)
+  assert_eq(list_res.output.contains("stash@{0}"), true)
+  let pop_res = @src.execute(r1, "git stash pop")
+  assert_eq(pop_res.ok, true)
+  assert_eq(pop_res.repo.stash.length(), 0)
+  assert_eq(pop_res.repo.worktree.get("app.txt"), Some(["wip"]))
+}
+
+///|
+test "107 git stash：干净工作区执行 stash 失败，空栈执行 pop 失败" {
+  let r0 = @src.Repo::new_basic()
+  assert_eq(@src.execute(r0, "git stash").ok, false)
+  assert_eq(@src.execute(r0, "git stash pop").ok, false)
+}
+
+///|
+test "108 场景八：参考解法（stash -> merge hotfix -> stash pop 冲突 -> resolve -> add -> commit）通关" {
+  let sc = @src.scenario_stash_hotfix()
+  let r = run_all((sc.init_repo)(), sc.reference_commands)
+  assert_eq((sc.check_goal)(r).passed, true)
+  assert_eq(check_invariants(r), true)
+}
+
+///|
+test "109 场景八：替代解法（resolve ours 或手动 edit）通关" {
+  let sc = @src.scenario_stash_hotfix()
+  let r = run_all((sc.init_repo)(), [
+    "git stash",
+    "git merge hotfix",
+    "git stash pop",
+    "resolve app.txt ours",
+    "git add .",
+    "git commit -m \"保留热修复并提交半成品\"",
+  ])
+  assert_eq((sc.check_goal)(r).passed, true)
+}
+
+///|
+test "110 场景八：未 stash 直接 merge hotfix 必须被脏工作区保护拦截" {
+  let sc = @src.scenario_stash_hotfix()
+  let r0 = (sc.init_repo)()
+  let res = @src.execute(r0, "git merge hotfix")
+  assert_eq(res.ok, false)
+}
+
+///|
+test "111 场景八：stash pop 冲突后未解决直接 commit 必须被拒绝" {
+  let sc = @src.scenario_stash_hotfix()
+  let r1 = run_all((sc.init_repo)(), ["git stash", "git merge hotfix", "git stash pop"])
+  assert_eq(r1.has_unresolved_conflicts(), true)
+  let bad = @src.execute(r1, "git commit -m \"force commit\"")
+  assert_eq(bad.ok, false)
+}
+
+///|
+test "112 场景八：stash pop 冲突后 resolve 跳过 git add 直接 commit 必须被拒绝" {
+  let sc = @src.scenario_stash_hotfix()
+  let r1 = run_all((sc.init_repo)(), [
+    "git stash",
+    "git merge hotfix",
+    "git stash pop",
+    "resolve app.txt both",
+  ])
+  let bad = @src.execute(r1, "git commit -m \"skip add\"")
+  assert_eq(bad.ok, false)
+}
+
+///|
+test "113 场景八：只合入 hotfix 忘了 stash pop 不得通关" {
+  let sc = @src.scenario_stash_hotfix()
+  let r = run_all((sc.init_repo)(), ["git stash", "git merge hotfix"])
+  assert_eq((sc.check_goal)(r).passed, false)
+}
+
+///|
+test "114 git stash pop 冲突时保留 stash@{0}，提交解决后自动清空" {
+  let sc = @src.scenario_stash_hotfix()
+  let r_conflict = run_all((sc.init_repo)(), ["git stash", "git merge hotfix", "git stash pop"])
+  assert_eq(r_conflict.stash.length(), 1)
+  let r_done = run_all(r_conflict, [
+    "resolve app.txt both",
+    "git add .",
+    "git commit -m \"完成\"",
+  ])
+  assert_eq(r_done.stash.length(), 0)
+  assert_eq(r_done.stash_conflicts.length(), 0)
 }

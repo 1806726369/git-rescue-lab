@@ -178,6 +178,23 @@ fn json_conflicts(repo : @lab.Repo) -> String {
       }
     None => ()
   }
+  for _, cf in repo.stash_conflicts {
+    if !first {
+      buf.write_char(',')
+    }
+    first = false
+    buf.write_string(
+      "{\"path\":" +
+      json_str(cf.path) +
+      ",\"ours\":" +
+      json_str_array(cf.ours) +
+      ",\"theirs\":" +
+      json_str_array(cf.theirs) +
+      ",\"resolved\":" +
+      (if cf.resolved { "true" } else { "false" }) +
+      "}",
+    )
+  }
   buf.write_char(']')
   buf.to_string()
 }
@@ -354,6 +371,8 @@ fn json_repo(repo : @lab.Repo) -> String {
   unstaged_count.to_string() +
   ",\"staged_count\":" +
   staged_count.to_string() +
+  ",\"stash_count\":" +
+  repo.stash.length().to_string() +
   ",\"conflicts\":" +
   json_conflicts(repo) +
   ",\"merging\":" +
@@ -379,6 +398,10 @@ fn scenario_forensics_json(id : String) -> String {
       "{\"sender\":\"实习生 · 小吴\",\"distress_msg\":\"听同事说 rebase 能让提交记录更好看，结果我一敲完就开始弹冲突，手忙脚乱改了一半现在彻底乱套了，连自己在哪个分支都看不清了……能先把仓库安全退回变基之前（或者帮我彻底收拾完）吗？\",\"clues\":[\"一级线索（排查方向）：先用 git status 确认当前是不是正卡在 rebase 暂停状态，以及原来所在的分支是哪一个。\",\"二级线索（关键证据）：rebase 到一半随时有逃生舱：直接 git rebase --abort 可以一秒无损回到变基前；想进阶修完则先 resolve 冲突，再 git add 和 git rebase --continue。\",\"三级线索（完整目标）：安全中止 rebase 回到 feature -> C3，或解决冲突并完成 rebase --continue（目标清单已解锁）。\"],\"debrief\":\"rebase 本质是把旧提交逐个复制到新基底上重放，中途遇冲突会暂停在游离态。越改越乱时，git rebase --abort 永远能完整回滚到变基前；若选择解决冲突并 --continue，被替换的旧提交也仍会留在平行宇宙里可供对照。\"}"
     "push-rejected" =>
       "{\"sender\":\"同组队友 · 阿明\",\"distress_msg\":\"下班前想把今天的代码 push 上去，结果终端直接报 [rejected] (fetch first) 把我拒了！组长刚说千万别手贱加 --force，不然明天我就得请全组喝奶茶……现在到底该怎么把代码安全推上去？\",\"clues\":[\"一级线索（排查方向）：先别强推！试试 git fetch 把远端最新情况拉到本地追踪分支，再用 git log 看看本地 main 和 origin/main 是怎么分叉的。\",\"二级线索（关键证据）：远端已经有队友的新提交 C3，你本地有 C2。先用 git merge origin/main 或 git rebase origin/main 把队友提交整合进来，再正常 git push。\",\"三级线索（完整目标）：先 git fetch 同步远程追踪分支，整合 origin/main 且不丢本地提交后成功 git push（目标清单已解锁）。\"],\"debrief\":\"push 被拒绝不是 Git 故障，而是保护机制防止你覆盖远端队友的新提交 C3。先 git fetch 更新 origin/main，再用 merge 或 rebase 整合双方改动，最后正常 git push，就能既保住本地提交又保护团队历史。\"}"
+    "amend-forgot" =>
+      "{\"sender\":\"后端队友 · 阿凯\",\"distress_msg\":\"社死了……刚才急着提 PR 顺手敲了个 git commit -m '修了个bug'，敲完才发现关键的 config.txt 压根忘了 git add！组长最烦提交记录里多出一堆 '补漏文件' 垃圾提交，能不能把这次提交原地改漂亮？\",\"clues\":[\"一级线索（排查方向）：先敲 git status 和 git log 看看，工作区里躺着没暂存的 config.txt，而 C2 的提交信息也不规范。\",\"二级线索（关键证据）：先把漏掉的文件 git add config.txt，然后用 git commit --amend -m \\\"修复支付超时配置\\\" 原地替换 C2，而不是再堆一个 C3。\",\"三级线索（完整目标）：把 config.txt 补进最近一次提交并修正提交信息，确保新提交的父提交仍直接是 C1（目标清单已解锁）。\"],\"debrief\":\"git commit --amend 本质不是原地篡改旧对象，而是基于相同父提交 C1 和新暂存区生成全新提交 C3，旧的 C2 优雅退居平行宇宙。本地未 push 的提交用 --amend 是保持历史整洁的利器。\"}"
+    "stash-hotfix" =>
+      "{\"sender\":\"运维值班 · 老林\",\"distress_msg\":\"线上支付超时告警炸了！我已经把紧急修复推到 hotfix 分支了，你快把 hotfix 合进 main！啥？你本地还有写到一半的半成品不能提交，merge 也被拦住了？别把半成品删了，赶紧找个地方先存起来！\",\"clues\":[\"一级线索（排查方向）：先敲 git status 看看工作区里有哪些未提交的半成品文件，以及为什么直接 git merge hotfix 会被拦截。\",\"二级线索（关键证据）：用 git stash 把半成品先收进储物柜，工作区干净后立刻 git merge hotfix，再用 git stash pop 把半成品取回来。\",\"三级线索（完整目标）：stash 收起半成品 -> 合并 hotfix(C3) -> stash pop 恢复并解决 app.txt 冲突 -> git add 与 git commit 收尾（目标清单已解锁）。\"],\"debrief\":\"开发到一半遇到紧急热修复是高频真实场景：git stash 把未提交改动安全收进栈里，腾出干净工作区合入 hotfix；随后 git stash pop 恢复进度，哪怕与热修复撞车触发冲突，也能按 resolve -> git add -> git commit 稳妥闭环。\"}"
     _ => "null"
   }
 }

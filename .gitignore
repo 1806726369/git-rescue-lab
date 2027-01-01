@@ -1,2 +1,6 @@
 _build/
-pkg.generated.mbti
+target/
+_site/
+web/lab.js
+web/lab.min.js
+.DS_Store

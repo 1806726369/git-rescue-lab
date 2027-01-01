@@ -95,7 +95,7 @@ fn suggest_subcommand(sub : String) -> String? {
   let supported = [
     "add", "commit", "branch", "checkout", "switch", "merge", "rebase",
     "cherry-pick", "reset", "revert", "status", "log", "reflog", "fetch",
-    "push",
+    "push", "stash",
   ]
   let mut best_cmd : String? = None
   let mut best_dist = 3
@@ -163,18 +163,26 @@ pub fn parse_command(input : String) -> Command {
       }
     "commit" => {
       let mut msg : String? = None
+      let mut amend = false
       let mut i = 2
       while i < tokens.length() {
         if tokens[i] == "-m" && i + 1 < tokens.length() {
           msg = Some(tokens[i + 1])
           i = i + 2
+        } else if tokens[i] == "--amend" {
+          amend = true
+          i = i + 1
         } else {
           i = i + 1
         }
       }
-      match msg {
-        Some(m) => GitCommit(m)
-        None => ParseError("请使用 -m 指定提交信息，例如 git commit -m \"修复问题\"。")
+      if amend {
+        GitCommitAmend(msg)
+      } else {
+        match msg {
+          Some(m) => GitCommit(m)
+          None => ParseError("请使用 -m 指定提交信息，例如 git commit -m \"修复问题\"。")
+        }
       }
     }
     "branch" =>
@@ -298,7 +306,29 @@ pub fn parse_command(input : String) -> Command {
       }
       GitPush(force)
     }
-    "stash" | "submodule" | "worktree" | "bisect" =>
+    "stash" =>
+      if tokens.length() == 2 {
+        GitStashPush(None)
+      } else if tokens[2] == "pop" {
+        GitStashPop
+      } else if tokens[2] == "list" {
+        GitStashList
+      } else if tokens[2] == "push" {
+        let mut msg : String? = None
+        let mut i = 3
+        while i < tokens.length() {
+          if tokens[i] == "-m" && i + 1 < tokens.length() {
+            msg = Some(tokens[i + 1])
+            i = i + 2
+          } else {
+            i = i + 1
+          }
+        }
+        GitStashPush(msg)
+      } else {
+        ParseError("支持的 stash 用法：git stash、git stash push -m \"说明\"、git stash pop、git stash list。")
+      }
+    "submodule" | "worktree" | "bisect" =>
       Unsupported(
         "git " + sub,
         "本实验室首期暂不支持 git " + sub + "，专注于核心分支、重置、合并与远程冲突救援。",

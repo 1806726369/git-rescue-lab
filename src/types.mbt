@@ -66,6 +66,17 @@ pub struct RemoteState {
 }
 
 ///|
+/// Stash 暂存条目（保存工作区、暂存区与基线提交树，供 git stash pop 三方合并使用）
+#derive(Debug, Eq)
+pub struct StashEntry {
+  base_commit : String
+  base_tree : Map[String, Array[String]]
+  worktree : Map[String, Array[String]]
+  index : Map[String, Array[String]]
+  message : String
+}
+
+///|
 /// 虚拟仓库完整状态
 #derive(Debug, Eq)
 pub struct Repo {
@@ -76,6 +87,8 @@ pub struct Repo {
   index : Map[String, Array[String]]
   worktree : Map[String, Array[String]]
   reflog : Array[ReflogEntry]
+  stash : Array[StashEntry]
+  stash_conflicts : Map[String, ConflictFile]
   mut remote : RemoteState?
   mut merging : MergeState?
   mut rebasing : RebaseState?
@@ -105,6 +118,10 @@ pub(all) enum ResolveChoice {
 pub(all) enum Command {
   GitAdd(String)
   GitCommit(String)
+  GitCommitAmend(String?)
+  GitStashPush(String?)
+  GitStashPop
+  GitStashList
   GitBranchList(Bool)
   GitBranchCreate(String, String?)
   GitBranchDelete(String, Bool)
@@ -240,6 +257,17 @@ pub fn Repo::clone(self : Repo) -> Repo {
   for entry in self.reflog {
     reflog.push({ commit_id: entry.commit_id, action: entry.action })
   }
+  let stash : Array[StashEntry] = []
+  for s in self.stash {
+    stash.push({
+      base_commit: s.base_commit,
+      base_tree: clone_tree(s.base_tree),
+      worktree: clone_tree(s.worktree),
+      index: clone_tree(s.index),
+      message: s.message,
+    })
+  }
+  let stash_conflicts = clone_conflicts(self.stash_conflicts)
   let remote = match self.remote {
     None => None
     Some(r) => {
@@ -288,6 +316,8 @@ pub fn Repo::clone(self : Repo) -> Repo {
     index: clone_tree(self.index),
     worktree: clone_tree(self.worktree),
     reflog,
+    stash,
+    stash_conflicts,
     remote,
     merging,
     rebasing,
@@ -351,6 +381,11 @@ pub fn Repo::has_unresolved_conflicts(self : Repo) -> Bool {
       }
     None => ()
   }
+  for _, c in self.stash_conflicts {
+    if !c.resolved {
+      return true
+    }
+  }
   false
 }
 
@@ -378,6 +413,8 @@ pub fn Repo::new_basic() -> Repo {
     index: clone_tree(root_tree),
     worktree: clone_tree(root_tree),
     reflog: [{ commit_id: "C1", action: "commit (initial): 初始提交" }],
+    stash: [],
+    stash_conflicts: Map([]),
     remote: None,
     merging: None,
     rebasing: None,

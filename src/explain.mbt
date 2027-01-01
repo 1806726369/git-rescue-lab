@@ -15,6 +15,10 @@ pub fn collect_warnings(repo : Repo, cmd : Command) -> Array[String] {
       warnings.push(
         "提示：rebase 会生成新的提交编号并改写当前分支历史，请勿对已推送给队友的公共分支执行 rebase。",
       )
+    GitCommitAmend(_) =>
+      warnings.push(
+        "提示：git commit --amend 会用全新提交替代当前提交（旧提交进入平行宇宙），请勿对已推送的公共提交使用。",
+      )
     GitCommit(_) =>
       match repo.head {
         Detached(_) =>

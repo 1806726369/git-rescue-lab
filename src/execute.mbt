@@ -183,6 +183,19 @@ fn mark_conflict_resolved_on_add(
       }
     None => ()
   }
+  match repo.stash_conflicts.get(path) {
+    Some(cf) =>
+      if !cf.resolved {
+        repo.stash_conflicts[path] = {
+          path: cf.path,
+          ours: cf.ours,
+          theirs: cf.theirs,
+          resolved: true,
+        }
+        events.push(ConflictResolved(path))
+      }
+    None => ()
+  }
 }
 
 ///|
@@ -360,12 +373,33 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
               )
           }
         None =>
-          fail_result(
-            orig_repo,
-            "当前没有进行中的合并或 rebase 冲突。",
-            "只有在发生冲突暂停时才需要使用 resolve 命令。",
-            [],
-          )
+          match repo.stash_conflicts.get(path) {
+            Some(cf) => {
+              repo.worktree[path] = pick_resolved_lines(cf, choice)
+              repo.stash_conflicts[path] = {
+                path: cf.path,
+                ours: cf.ours,
+                theirs: cf.theirs,
+                resolved: true,
+              }
+              events.push(ConflictResolved(path))
+              {
+                ok: true,
+                repo,
+                output: "已解决 " + path + " 的 stash pop 冲突标记。",
+                explanation: "冲突文件 " + path + " 已写入工作区。接下来请执行 git add " + path + " 与 git commit 完成保存。",
+                warnings,
+                events,
+              }
+            }
+            None =>
+              fail_result(
+                orig_repo,
+                "当前没有进行中的合并、rebase 或 stash 冲突。",
+                "只有在发生冲突暂停时才需要使用 resolve 命令。",
+                [],
+              )
+          }
       }
     }
     GitAdd(target) => {
@@ -421,6 +455,22 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
           return fail_result(orig_repo, "错误：HEAD 指向无效。", "仓库状态异常。", [])
       }
       let parents : Array[String] = [head_cid]
+      if repo.stash_conflicts.length() > 0 {
+        for path, _ in repo.stash_conflicts {
+          if repo.index.get(path) != repo.worktree.get(path) {
+            return fail_result(
+              orig_repo,
+              "错误：stash 冲突文件 " + path + " 尚未加入暂存区，无法提交。",
+              "请先执行 git add " + path + "（或 git add .），再运行 git commit。",
+              [],
+            )
+          }
+        }
+        repo.stash_conflicts.clear()
+        if repo.stash.length() > 0 {
+          let _ = repo.stash.pop()
+        }
+      }
       let mut is_merge_commit = false
       match repo.merging {
         Some(m) => {
@@ -487,6 +537,212 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
         repo,
         output: "[" + new_id + "] " + msg,
         explanation: expl,
+        warnings,
+        events,
+      }
+    }
+    GitCommitAmend(msg_opt) => {
+      if repo.merging is Some(_) || repo.rebasing is Some(_) || repo.has_unresolved_conflicts() {
+        return fail_result(
+          orig_repo,
+          "错误：当前存在未解决的冲突或进行中的合并/变基，不能执行 --amend。",
+          "请先解决冲突完成当前流程，再修改提交。",
+          [],
+        )
+      }
+      let head_cid = match repo.head_commit_id() {
+        Some(id) => id
+        None => return fail_result(orig_repo, "错误：HEAD 指向无效。", "仓库状态异常。", [])
+      }
+      let head_commit = match repo.commits.get(head_cid) {
+        Some(c) => c
+        None => return fail_result(orig_repo, "错误：当前提交不存在。", "仓库状态异常。", [])
+      }
+      let new_msg = match msg_opt {
+        Some(m) => m
+        None => head_commit.message
+      }
+      if msg_opt is None && trees_equal(head_commit.tree, repo.index) {
+        return fail_result(
+          orig_repo,
+          "没有新的暂存改动，也未提供新的提交信息，无需执行 --amend。",
+          "如需补加漏掉的文件请先 git add <文件>；如需修改提交说明请加上 -m \"新说明\"。",
+          [],
+        )
+      }
+      let new_id = alloc_commit_id(repo)
+      let new_parents = clone_lines(head_commit.parents)
+      let amended : Commit = {
+        id: new_id,
+        parents: new_parents,
+        message: new_msg,
+        tree: clone_tree(repo.index),
+      }
+      repo.commits[new_id] = amended
+      match repo.head {
+        Attached(b) => {
+          repo.branches[b] = new_id
+          events.push(BranchMoved(b, head_cid, new_id))
+        }
+        Detached(_) => {
+          repo.head = Detached(new_id)
+          events.push(HeadChanged(new_id))
+        }
+      }
+      events.push(CommitCreated(new_id, new_parents))
+      push_reflog(repo, new_id, "commit (amend): " + new_msg)
+      {
+        ok: true,
+        repo,
+        output: "[" + new_id + " (amended)] " + new_msg,
+        explanation: "已用新提交 " + new_id + " 替代原提交 " + head_cid + "；旧提交 " + head_cid + " 已移入平行宇宙，仍可通过 reflog 查看。",
+        warnings,
+        events,
+      }
+    }
+    GitStashPush(msg_opt) => {
+      if repo.merging is Some(_) || repo.rebasing is Some(_) || repo.stash_conflicts.length() > 0 {
+        return fail_result(
+          orig_repo,
+          "错误：当前存在冲突状态，无法执行 git stash。",
+          "请先解决或中止当前冲突。",
+          [],
+        )
+      }
+      if !has_uncommitted_changes(repo) {
+        return fail_result(
+          orig_repo,
+          "工作区和暂存区均干净，没有需要 stash 暂存的改动。",
+          "只有存在未提交的本地修改时才需要使用 git stash。",
+          [],
+        )
+      }
+      let head_cid = match repo.head_commit_id() {
+        Some(id) => id
+        None => "C1"
+      }
+      let head_tree = current_head_tree(repo)
+      let label = match msg_opt {
+        Some(m) => m
+        None => "WIP on " + head_cid
+      }
+      repo.stash.push({
+        base_commit: head_cid,
+        base_tree: clone_tree(head_tree),
+        worktree: clone_tree(repo.worktree),
+        index: clone_tree(repo.index),
+        message: label,
+      })
+      sync_index_and_worktree(repo, head_tree)
+      {
+        ok: true,
+        repo,
+        output: "已将工作区与暂存区改动存入 stash@{0}（" + label + "），工作区已恢复干净。",
+        explanation: "半成品改动已安全收进临时储物柜（stash 栈），现在可以放心切换分支、合并热修复或拉取代码，稍后用 git stash pop 取出。",
+        warnings,
+        events,
+      }
+    }
+    GitStashList => {
+      if repo.stash.length() == 0 {
+        return {
+          ok: true,
+          repo,
+          output: "当前 stash 栈为空。",
+          explanation: "没有暂存的半成品记录。",
+          warnings,
+          events,
+        }
+      }
+      let buf = StringBuilder()
+      let mut idx = repo.stash.length() - 1
+      let mut step = 0
+      while idx >= 0 {
+        let s = repo.stash[idx]
+        buf.write_string("stash@{" + step.to_string() + "}: " + s.message + " (基于 " + s.base_commit + ")\n")
+        idx = idx - 1
+        step = step + 1
+      }
+      {
+        ok: true,
+        repo,
+        output: buf.to_string(),
+        explanation: "列出了当前储物柜（stash 栈）中保存的全部半成品记录，stash@{0} 为最新一条。",
+        warnings,
+        events,
+      }
+    }
+    GitStashPop => {
+      if repo.merging is Some(_) || repo.rebasing is Some(_) || repo.stash_conflicts.length() > 0 {
+        return fail_result(
+          orig_repo,
+          "错误：当前已有未解决的冲突，无法执行 git stash pop。",
+          "请先解决冲突并提交，再恢复 stash。",
+          [],
+        )
+      }
+      if repo.stash.length() == 0 {
+        return fail_result(
+          orig_repo,
+          "错误：stash 栈为空，没有可恢复的暂存改动。",
+          "可先运行 git stash list 确认栈状态。",
+          [],
+        )
+      }
+      if has_uncommitted_changes(repo) {
+        return fail_result(
+          orig_repo,
+          "错误：当前工作区或暂存区有未提交改动，无法执行 git stash pop。",
+          "请先提交或清理当前改动后再取出 stash。",
+          [],
+        )
+      }
+      let top_idx = repo.stash.length() - 1
+      let entry = repo.stash[top_idx]
+      let cur_tree = current_head_tree(repo)
+      let (merged, conflicts, conflict_names) = apply_three_way(
+        entry.base_tree,
+        cur_tree,
+        entry.worktree,
+        "stash@{0}",
+      )
+      if conflict_names.length() > 0 {
+        repo.worktree.clear()
+        for k, v in merged {
+          repo.worktree[k] = clone_lines(v)
+        }
+        repo.stash_conflicts.clear()
+        for k, cf in conflicts {
+          repo.stash_conflicts[k] = cf
+        }
+        events.push(ConflictRaised(conflict_names))
+        return {
+          ok: false,
+          repo,
+          output: "git stash pop 发生冲突：stash 中的改动与当前代码修改了同一文件（stash 条目已保留以防丢失）。",
+          explanation: "请使用 resolve <文件> ours|theirs|both（或手动 edit）解决冲突，再执行 git add 与 git commit 完成保存。",
+          warnings: [
+            "提示：stash pop 冲突时 Git 会保留 stash@{0}，解决冲突并 git add + git commit 后会自动清理。",
+          ],
+          events,
+        }
+      }
+      let _ = repo.stash.pop()
+      repo.worktree.clear()
+      for k, v in merged {
+        repo.worktree[k] = clone_lines(v)
+      }
+      if trees_equal(entry.base_tree, cur_tree) {
+        repo.index.clear()
+        for k, v in entry.index {
+          repo.index[k] = clone_lines(v)
+        }
+      }
+      {
+        ok: true,
+        repo,
+        output: "已成功恢复 stash@{0}（" + entry.message + "）到当前工作区，并从 stash 栈移除。",
+        explanation: "你的半成品修改已完整回到工作区，可以继续编辑、git add 并提交。",
         warnings,
         events,
       }
@@ -1050,6 +1306,18 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
           }
         }
         None => ()
+      }
+      if repo.stash_conflicts.length() > 0 {
+        buf.write_string("状态：stash pop 恢复冲突中\n")
+        for p, cf in repo.stash_conflicts {
+          let st = if cf.resolved { "已解决（待 git add）" } else { "存在冲突" }
+          buf.write_string("  冲突文件：" + p + " [" + st + "]\n")
+        }
+      }
+      if repo.stash.length() > 0 {
+        buf.write_string(
+          "stash 储物柜：当前存有 " + repo.stash.length().to_string() + " 条记录（可用 git stash list / git stash pop 查看或取出）。\n",
+        )
       }
       if !trees_equal(repo.index, repo.worktree) {
         buf.write_string("工作区有尚未暂存的改动（可用 git add 加入暂存区）。\n")
