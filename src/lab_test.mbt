@@ -115,11 +115,11 @@ test "11 解析边界：stauts 拼写错误推荐 git status" {
 }
 
 ///|
-test "12 解析边界：干净工作区 git stash 给出原因" {
+test "12 解析边界：不支持的 git submodule 给出原因" {
   let r0 = @src.Repo::new_basic()
-  let res = @src.execute(r0, "git stash")
+  let res = @src.execute(r0, "git submodule")
   assert_eq(res.ok, false)
-  assert_eq(res.output.contains("没有需要 stash"), true)
+  assert_eq(res.explanation.contains("暂不支持"), true)
 }
 
 ///|
@@ -863,7 +863,7 @@ test "80 场景六：merge 解法与 rebase 解法均通关，直接 push 与强
 /// ==================== 11. 全局不变量测试 ====================
 test "81 全局不变量：全部 8 个场景初始状态合法且尚未通关" {
   let list = @src.all_scenarios()
-  assert_eq(list.length(), 8)
+  assert_eq(list.length(), 9)
   for sc in list {
     let r = (sc.init_repo)()
     assert_eq(check_invariants(r), true)
@@ -1238,4 +1238,243 @@ test "114 git stash pop 冲突时保留 stash@{0}，提交解决后自动清空"
   ])
   assert_eq(r_done.stash.length(), 0)
   assert_eq(r_done.stash_conflicts.length(), 0)
+}
+
+///|
+/// 简易 RFC 8259 JSON 字符串反转义校验器（用于 json_str 往返回归测试）
+fn unescape_json_str(encoded : String) -> String? {
+  let chars : Array[Char] = []
+  for ch in encoded {
+    chars.push(ch)
+  }
+  if chars.length() < 2 || chars[0] != '"' || chars[chars.length() - 1] != '"' {
+    return None
+  }
+  let buf = StringBuilder()
+  let mut i = 1
+  while i < chars.length() - 1 {
+    let ch = chars[i]
+    if ch.to_int() < 32 {
+      return None
+    }
+    if ch == '\\' {
+      if i + 1 >= chars.length() - 1 {
+        return None
+      }
+      let nxt = chars[i + 1]
+      match nxt {
+        '"' => { buf.write_char('"'); i = i + 2 }
+        '\\' => { buf.write_char('\\'); i = i + 2 }
+        'b' => { buf.write_char('\u{0008}'); i = i + 2 }
+        'f' => { buf.write_char('\u{000c}'); i = i + 2 }
+        'n' => { buf.write_char('\n'); i = i + 2 }
+        'r' => { buf.write_char('\r'); i = i + 2 }
+        't' => { buf.write_char('\t'); i = i + 2 }
+        'u' => {
+          if i + 5 >= chars.length() - 1 {
+            return None
+          }
+          let mut val = 0
+          for k = 0; k < 4; k = k + 1 {
+            let hc = chars[i + 2 + k]
+            let d = if hc >= '0' && hc <= '9' {
+              hc.to_int() - '0'.to_int()
+            } else if hc >= 'a' && hc <= 'f' {
+              10 + hc.to_int() - 'a'.to_int()
+            } else if hc >= 'A' && hc <= 'F' {
+              10 + hc.to_int() - 'A'.to_int()
+            } else {
+              return None
+            }
+            val = val * 16 + d
+          }
+          match val {
+            0 => buf.write_char('\u{0000}')
+            1 => buf.write_char('\u{0001}')
+            7 => buf.write_char('\u{0007}')
+            8 => buf.write_char('\u{0008}')
+            12 => buf.write_char('\u{000c}')
+            27 => buf.write_char('\u{001b}')
+            31 => buf.write_char('\u{001f}')
+            _ => return None
+          }
+          i = i + 6
+        }
+        _ => return None
+      }
+    } else {
+      buf.write_char(ch)
+      i = i + 1
+    }
+  }
+  Some(buf.to_string())
+}
+
+///|
+/// ==================== v0.10 回归与新增测试 ====================
+test "115 JSON 转义：控制字符、引号、反斜杠、中文与空串往返一致" {
+  let samples = [
+    "",
+    "中文场景与 Unicode 保留",
+    "\"quoted\"\\path\n\r\t",
+    "\u{0000}\u{0001}\u{0007}\u{0008}\u{000c}\u{001b}\u{001f}",
+  ]
+  for s in samples {
+    let encoded = @src.json_str(s)
+    // 编码结果不得含原始 U+0000–U+001F 控制字符
+    for ch in encoded {
+      assert_eq(ch.to_int() >= 32, true)
+    }
+    assert_eq(unescape_json_str(encoded), Some(s))
+  }
+  assert_eq(@src.json_str("\u{0000}\u{0008}\u{000c}\u{001f}"), "\"\\u0000\\b\\f\\u001f\"")
+}
+
+///|
+test "116 解析严格化：未闭合双引号报错且仓库状态不变" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git commit -m \"unclosed message")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("双引号"), true)
+  assert_eq(res.repo, r0)
+}
+
+///|
+test "117 解析严格化：未闭合单引号报错且仓库状态不变" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "edit app.txt 'unclosed")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("单引号"), true)
+  assert_eq(res.repo, r0)
+}
+
+///|
+test "118 解析严格化：未知选项明确报错且仓库状态不变" {
+  let r0 = @src.Repo::new_basic()
+  let cmds = [
+    "git commit --unknown -m \"x\"",
+    "git reset --bogus HEAD",
+    "git log --unknown",
+    "git status --bad",
+    "git merge --squash feature",
+  ]
+  for cmd in cmds {
+    let res = @src.execute(r0, cmd)
+    assert_eq(res.ok, false)
+    assert_eq(res.output.contains("不支持"), true)
+    assert_eq(res.repo, r0)
+  }
+}
+
+///|
+test "119 解析严格化：缺参与多余参数明确报错且仓库状态不变" {
+  let r0 = @src.Repo::new_basic()
+  let cmds = [
+    "git commit -m",
+    "git branch -d",
+    "git add a.txt b.txt",
+    "git merge feature extra",
+    "git stash push -m",
+  ]
+  for cmd in cmds {
+    let res = @src.execute(r0, cmd)
+    assert_eq(res.ok, false)
+    assert_eq(res.repo, r0)
+  }
+}
+
+///|
+test "120 解析兼容性：含空格与转义引号的合法路径正常执行" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = @src.execute(r0, "edit \"my file.txt\" \"hello world\"")
+  assert_eq(r1.ok, true)
+  assert_eq(r1.repo.worktree.get("my file.txt"), Some(["hello world"]))
+  let r2 = @src.execute(r1.repo, "git add \"my file.txt\"")
+  assert_eq(r2.ok, true)
+  let r3 = @src.execute(r2.repo, "edit \"a\\\"b<c>&d.txt\" \"v1\"")
+  assert_eq(r3.ok, true)
+  assert_eq(r3.repo.worktree.get("a\"b<c>&d.txt"), Some(["v1"]))
+}
+
+///|
+test "121 高风险提示：脏工作区拦截优先建议 status/stash/commit 并标注 reset --hard 风险" {
+  let sc = @src.scenario_stash_hotfix()
+  let r0 = (sc.init_repo)()
+  let res = @src.execute(r0, "git merge hotfix")
+  assert_eq(res.ok, false)
+  assert_eq(res.explanation.contains("git status"), true)
+  assert_eq(res.explanation.contains("git stash"), true)
+  assert_eq(res.explanation.contains("丢弃"), true)
+}
+
+///|
+test "122 场景九：初始状态 feature/search 分支已不存在，C4 留在对象库且未通关" {
+  let sc = @src.scenario_deleted_branch()
+  let r0 = (sc.init_repo)()
+  assert_eq(r0.branches.contains("feature/search"), false)
+  assert_eq(r0.branches.get("main"), Some("C2"))
+  assert_eq(r0.commits.contains("C4"), true)
+  assert_eq((sc.check_goal)(r0).passed, false)
+}
+
+///|
+test "123 场景九：参考解法（branch -> reflog -> git branch recover C4）通关" {
+  let sc = @src.scenario_deleted_branch()
+  let r0 = (sc.init_repo)()
+  let r_done = run_all(r0, sc.reference_commands)
+  assert_eq(r_done.branches.get("recover"), Some("C4"))
+  assert_eq(r_done.branches.get("main"), Some("C2"))
+  assert_eq((sc.check_goal)(r_done).passed, true)
+}
+
+///|
+test "124 场景九：替代解法（git checkout -b feature/search HEAD@{1}）通关" {
+  let sc = @src.scenario_deleted_branch()
+  let r0 = (sc.init_repo)()
+  let r_done = run_all(r0, ["git reflog", "git checkout -b feature/search HEAD@{1}"])
+  assert_eq(r_done.branches.get("feature/search"), Some("C4"))
+  assert_eq(r_done.branches.get("main"), Some("C2"))
+  assert_eq((sc.check_goal)(r_done).passed, true)
+}
+
+///|
+test "125 场景九：错误恢复到相邻提交 C3 或 C2 不得通关" {
+  let sc = @src.scenario_deleted_branch()
+  let r0 = (sc.init_repo)()
+  let r_wrong1 = run_all(r0, ["git branch recover C3"])
+  assert_eq((sc.check_goal)(r_wrong1).passed, false)
+  let r_wrong2 = run_all(r0, ["git branch recover C2"])
+  assert_eq((sc.check_goal)(r_wrong2).passed, false)
+}
+
+///|
+test "126 git fsck：检测不可达提交并给出原因、恢复命令与教学边界" {
+  let sc = @src.scenario_deleted_branch()
+  let r0 = (sc.init_repo)()
+  let res = @src.execute(r0, "git fsck")
+  assert_eq(res.ok, true)
+  assert_eq(res.output.contains("dangling commit C4"), true)
+  assert_eq(res.output.contains("dangling commit C3"), true)
+  assert_eq(res.output.contains("git branch recover C4"), true)
+  assert_eq(res.output.contains("GC"), true)
+  assert_eq(res.repo, r0)
+}
+
+///|
+test "127 git fsck：无不可达提交时输出清晰结论且不修改状态" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git fsck")
+  assert_eq(res.ok, true)
+  assert_eq(res.output.contains("未发现不可达"), true)
+  assert_eq(res.output.contains("GC"), true)
+  assert_eq(res.repo, r0)
+}
+
+///|
+test "128 git fsck：拒绝不支持的选项且不改变仓库状态" {
+  let r0 = @src.Repo::new_basic()
+  let res = @src.execute(r0, "git fsck --full")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("不支持"), true)
+  assert_eq(res.repo, r0)
 }

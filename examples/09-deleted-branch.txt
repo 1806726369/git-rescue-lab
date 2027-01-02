@@ -1,0 +1,11 @@
+# 场景九：误删本地分支（deleted-branch）
+# 目标：确认分支丢失 -> 用 reflog 找到删除前提交 C4 -> 新建分支指向 C4（保持 main 在 C2）。
+
+# --- 参考解法（3 步）---
+git branch
+git reflog
+git branch recover C4
+
+# --- 替代解法（直接用 HEAD@{1} 并切换过去）---
+# git reflog
+# git checkout -b feature/search HEAD@{1}

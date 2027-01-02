@@ -909,7 +909,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
                 return fail_result(
                   orig_repo,
                   "错误：本地未提交的改动（" + conflict_file + "）将被切换到 " + cid + " 覆盖。",
-                  "请先 git commit 提交本地改动，或用 git reset --hard 放弃改动后再切换。",
+                  "建议先用 git status 查看改动，再通过 git stash 暂存或 git commit 保存检查点；仅在明确要放弃未提交改动时，才使用 git reset --hard（会丢弃工作区与暂存区的未提交改动）。",
                   [],
                 )
               None => ()
@@ -943,7 +943,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
                   return fail_result(
                     orig_repo,
                     "错误：本地未提交的改动（" + conflict_file + "）将被切换分支覆盖。",
-                    "请先 git commit 提交改动，或用 git reset --hard 放弃修改后再切换。",
+                    "建议先用 git status 查看改动，再通过 git stash 暂存或 git commit 保存检查点；仅在明确要放弃未提交改动时，才使用 git reset --hard（会丢弃工作区与暂存区的未提交改动）。",
                     [],
                   )
                 None => ()
@@ -975,7 +975,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
                   return fail_result(
                     orig_repo,
                     "错误：本地未提交的改动（" + conflict_file + "）将被切换覆盖。",
-                    "请先 git commit 提交改动，或用 git reset --hard 放弃修改后再切换。",
+                    "建议先用 git status 查看改动，再通过 git stash 暂存或 git commit 保存检查点；仅在明确要放弃未提交改动时，才使用 git reset --hard（会丢弃工作区与暂存区的未提交改动）。",
                     [],
                   )
                 None => ()
@@ -1107,7 +1107,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
         return fail_result(
           orig_repo,
           "错误：工作区或暂存区存在未提交改动，无法执行合并。",
-          "请先 git commit 提交本地改动，或用 git reset --hard 清理后再合并。",
+          "建议先用 git status 查看改动，再通过 git stash 暂存或 git commit 保存检查点后再合并；仅在明确要放弃未提交改动时，才使用 git reset --hard（会丢弃工作区与暂存区的未提交改动）。",
           [],
         )
       }
@@ -1354,6 +1354,77 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
           "按时间倒序展示了所有分支及追踪分支可达的提交历史（不可达的平行宇宙提交仍需通过 git reflog 查找）。"
         } else {
           "按时间倒序展示了从当前 HEAD 出发可达的提交历史（被 reset/rebase 丢弃的提交不会出现在这里，需用 git reflog 找回）。"
+        },
+        warnings,
+        events,
+      }
+    }
+    GitFsck => {
+      let reachable : Map[String, Bool] = Map([])
+      let queue : Array[String] = []
+      match repo.head_commit_id() {
+        Some(hcid) => queue.push(hcid)
+        None => ()
+      }
+      for _, bcid in repo.branches {
+        queue.push(bcid)
+      }
+      match repo.remote {
+        Some(rem) =>
+          for _, tcid in rem.tracking_branches {
+            queue.push(tcid)
+          }
+        None => ()
+      }
+      for st in repo.stash {
+        if st.base_commit.length() > 0 {
+          queue.push(st.base_commit)
+        }
+      }
+      let mut qidx = 0
+      while qidx < queue.length() {
+        let cur = queue[qidx]
+        qidx = qidx + 1
+        if !reachable.contains(cur) {
+          reachable[cur] = true
+          match repo.commits.get(cur) {
+            Some(c) =>
+              for p in c.parents {
+                if !reachable.contains(p) {
+                  queue.push(p)
+                }
+              }
+            None => ()
+          }
+        }
+      }
+      let dangling : Array[Commit] = []
+      for cid, c in repo.commits {
+        if !reachable.contains(cid) {
+          dangling.push(c)
+        }
+      }
+      let buf = StringBuilder()
+      if dangling.length() == 0 {
+        buf.write_string("检查完成：未发现不可达（dangling）提交，当前所有提交均被分支或引用覆盖。\n")
+        buf.write_string("（教学模拟边界：本实验室提供只读教学版 git fsck，仅检测不可达提交，不模拟对象校验和与 GC 自动回收。）")
+      } else {
+        buf.write_string("发现 " + dangling.length().to_string() + " 个不可达（dangling）提交：\n")
+        for c in dangling {
+          buf.write_string("dangling commit " + c.id + "  " + c.message + "\n")
+          buf.write_string("  原因：当前没有任何本地分支、HEAD 或远程追踪引用指向该提交及其后代。\n")
+          buf.write_string("  恢复方式：git branch recover " + c.id + " 或 git checkout -b recover " + c.id + "\n")
+        }
+        buf.write_string("（教学模拟边界：本实验室不模拟 Git GC 垃圾回收，不可达提交会一直保留以便练习救援。）")
+      }
+      {
+        ok: true,
+        repo: orig_repo,
+        output: buf.to_string(),
+        explanation: if dangling.length() == 0 {
+          "git fsck 只读扫描了对象库，所有提交均处于可达状态，仓库状态未发生任何改变。"
+        } else {
+          "git fsck 找出了隐藏在平行宇宙中的不可达提交；你可以直接用 git branch recover <ID> 重新挂载分支指针。"
         },
         warnings,
         events,

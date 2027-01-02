@@ -536,7 +536,96 @@ pub fn scenario_stash_hotfix() -> Scenario {
 }
 
 ///|
-/// 返回全部 8 个救援场景
+/// 场景九：误删本地分支（deleted-branch）
+pub fn scenario_deleted_branch() -> Scenario {
+  {
+    id: "deleted-branch",
+    title: "场景九：误删本地分支",
+    background: "本地 feature/search 分支包含尚未合并的搜索功能提交 C3、C4，刚才切回 main 时被误执行了 git branch -D feature/search，分支指针已消失。",
+    goal: "用 git branch 确认分支丢失，通过 git reflog 定位删除前的提交 C4，再新建分支（如 git branch recover C4）恢复该提交，同时保持 main 不变。",
+    reference_commands: ["git branch", "git reflog", "git branch recover C4"],
+    teaching_points: [
+      "git branch -D 只删除分支指针，提交对象仍完整留在仓库对象库里。",
+      "通过 git reflog（或 git fsck）找到删除前最后提交的 ID，再用 git branch <新分支> <提交ID> 即可无损恢复。",
+    ],
+    init_repo: fn() {
+      let r = Repo::new_basic()
+      let t2 = clone_tree(r.index)
+      t2["app.txt"] = ["version = 1", "health = ok"]
+      let t3 = clone_tree(r.index)
+      t3["search.txt"] = ["index = v1"]
+      let t4 = clone_tree(r.index)
+      t4["search.txt"] = ["index = v1", "fuzzy = true", "rank = bm25"]
+      r.commits["C2"] = {
+        id: "C2",
+        parents: ["C1"],
+        message: "main：常规维护提交",
+        tree: clone_tree(t2),
+      }
+      r.commits["C3"] = {
+        id: "C3",
+        parents: ["C1"],
+        message: "feat：搭建全文搜索索引",
+        tree: clone_tree(t3),
+      }
+      r.commits["C4"] = {
+        id: "C4",
+        parents: ["C3"],
+        message: "feat：补齐模糊匹配与排序",
+        tree: clone_tree(t4),
+      }
+      r.branches["main"] = "C2"
+      r.head = Attached("main")
+      r.next_commit_num = 5
+      sync_index_and_worktree(r, t2)
+      r.reflog.push({ commit_id: "C3", action: "commit: feat：搭建全文搜索索引" })
+      r.reflog.push({ commit_id: "C4", action: "commit: feat：补齐模糊匹配与排序" })
+      r.reflog.push({ commit_id: "C2", action: "checkout: moving from feature/search to main" })
+      r
+    },
+    check_goal: fn(repo) {
+      let mut recovered_name : String? = None
+      for b, cid in repo.branches {
+        if b != "main" && cid == "C4" {
+          recovered_name = Some(b)
+        }
+      }
+      let recovered_ok = !(recovered_name is None)
+      let main_ok = repo.branches.get("main") == Some("C2")
+      let no_conflict = !repo.has_unresolved_conflicts() && repo.merging is None && repo.rebasing is None
+      let details : Array[String] = []
+      details.push(
+        match recovered_name {
+          Some(b) => "[达成] 已新建恢复分支 " + b + " 并准确指向目标提交 C4"
+          None => "[未达成] 尚未创建指向 C4 的非 main 恢复分支（恢复到相邻提交 C3 或 C2 不算完成）"
+        },
+      )
+      details.push(
+        if main_ok {
+          "[达成] main 分支保持在 C2 未被误改"
+        } else {
+          "[未达成] main 分支偏离了 C2（请另建分支恢复 C4，不要覆盖 main）"
+        },
+      )
+      details.push(
+        if no_conflict {
+          "[达成] 仓库无进行中的冲突或变基状态"
+        } else {
+          "[未达成] 存在未解决的冲突或进行中的合并/变基"
+        },
+      )
+      let passed = recovered_ok && main_ok && no_conflict
+      {
+        passed,
+        summary: if passed { "救援成功！误删分支的最新提交 C4 已通过新分支完整找回。" } else { "尚未把 C4 挂回恢复分支，试试 git branch 与 git reflog。" },
+        details,
+      }
+    },
+  }
+}
+
+///|
+/// 返回全部 9 个救援场景
 pub fn all_scenarios() -> Array[Scenario] {
   [
     scenario_wrong_branch(),
@@ -547,5 +636,6 @@ pub fn all_scenarios() -> Array[Scenario] {
     scenario_push_rejected(),
     scenario_amend_forgot(),
     scenario_stash_hotfix(),
+    scenario_deleted_branch(),
   ]
 }

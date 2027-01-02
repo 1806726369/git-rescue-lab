@@ -30,19 +30,21 @@
 | 命令 | 模拟范围 |
 | --- | --- |
 | `git add <文件\|.>` | 将工作区改动或已解决的冲突文件加入暂存区 |
-| `git commit -m "信息"` | 从暂存区创建新提交；合并态自动生成双父合并提交 |
-| `git branch [名称] [起点]` | 列出分支或基于指定提交新建分支 |
+| `git commit -m "信息"` / `--amend` | 从暂存区创建新提交；`--amend` 原地替换最近一次提交（旧提交进入平行宇宙）；合并态生成双父提交 |
+| `git stash` / `push` / `pop` / `list` | 暂存未提交的工作区与暂存区改动；`pop` 支持三方合并与冲突解决闭环 |
+| `git branch [名称] [起点]` / `-a` / `-d` / `-D` | 列出本地/远程分支、基于指定提交新建分支、安全或强制删除分支 |
 | `git checkout / git switch` | 切分支、切提交（进入 detached HEAD）、`-b` / `-c` 新建并切换 |
 | `git reset --soft/--mixed/--hard <目标>` | 三种模式对指针、暂存区和工作区的不同影响 |
 | `git merge <分支>` / `--abort` | 快进合并、双父合并提交、同行冲突检测与安全中止 |
 | `git rebase <分支>` / `--continue` / `--abort` | 提交重放、冲突暂停、解决后续跑与完整回滚 |
 | `git cherry-pick <提交>` | 复制单个提交到当前分支 |
 | `git revert <提交>` | 生成反向提交撤销改动，不改写既有历史 |
-| `git status` / `git log` / `git reflog` | 中文状态汇总、文字提交图、HEAD 移动历史 |
+| `git status` / `git log [--all]` / `git reflog` | 中文状态汇总、当前或全分支提交图、HEAD 移动历史 |
+| `git fsck` | 只读教学版对象检查：列出不可达（dangling）提交、原因与恢复命令（不模拟 GC 回收） |
 | `git fetch` / `git push` | 场景六内置模拟远程（区分远端分支与 `origin/main` 追踪分支） |
 | `edit <文件> <内容>` / `resolve <文件> ours\|theirs\|both` | 实验室虚拟文件编辑与 CLI 冲突解决辅助命令 |
 
-引用解析支持：分支名、`origin/main`、提交编号（`C1`、`C2`）、`HEAD`、`HEAD~n`、`分支^n`。
+引用解析支持：分支名、`origin/main`、提交编号（`C1`、`C2`）、`HEAD`、`HEAD~n`、`HEAD@{n}`、`分支^n`。
 
 ## 快速开始
 
@@ -52,7 +54,7 @@
 # 类型与警告检查（适配 moonc 1.0.0-rc3+）
 moon check
 
-# 运行全部 84 个单元测试与场景测试
+# 运行全部 128 个单元测试与场景测试
 moon test
 
 # 运行 CLI 演示（自动演练场景一并打印文字提交图）
@@ -62,17 +64,13 @@ moon run cmd/cli
 ### 2. 构建并运行零安装网页版
 
 ```bash
-# 编译 cmd/web 为 JS ES Module（默认 debug 产物）
-moon build --target js
-cp _build/js/debug/build/cmd/web/web.js web/lab.js
+# 编译 cmd/web 为 JS ES Module（web/lab.js 已加入 .gitignore，本地预览生成即可，不要提交入仓）
+moon build --target js --release
+cp _build/js/release/build/cmd/web/web.js web/lab.js
 
-# 若需生产压缩版，可加 --release：
-# moon build --target js --release
-# cp _build/js/release/build/cmd/web/web.js web/lab.js
-
-# 启动静态服务器（ES Module 需通过 HTTP 访问）
+# 启动静态服务器（ES Module 需通过 HTTP 访问；线上演示由 GitHub Actions 自动构建并压缩 web/lab.js）
 python3 -m http.server 8000
-# 浏览器打开 http://localhost:8000（根目录 index.html）或 http://localhost:8000/web/
+# 浏览器打开 http://localhost:8000（根目录 index.html；访问 /web/ 会自动重定向回根目录）
 ```
 
 ### 3. 发布到 mooncakes.io
@@ -88,7 +86,8 @@ moon publish
 ```
 git-rescue-lab/
   moon.mod
-  index.html         // GitHub Pages 根入口（加载 ./web/lab.js）
+  .gitignore         // 忽略 web/lab.js、_build/、_site/ 等构建产物
+  index.html         // 唯一前端入口（加载 ./web/styles.css 与 ./web/app.js）
   README.md
   LICENSE
   docs/
@@ -100,6 +99,9 @@ git-rescue-lab/
     04_detached_head.txt
     05_rebase_abort.txt
     06_push_rejected.txt
+    07-amend-forgot.txt
+    08-stash-hotfix.txt
+    09-deleted-branch.txt
   src/
     moon.pkg
     types.mbt
@@ -118,11 +120,14 @@ git-rescue-lab/
       moon.pkg
       main.mbt
   web/
-    index.html       // 独立 web/ 入口（加载 ./lab.js，与根目录 index.html 同步）
+    index.html       // 重定向页（自动跳转至 ../ 并保留查询参数与 hash）
+    styles.css       // 终末地风格双主题样式表
+    app.js           // 网页版主交互与平行宇宙 SVG 提交图
+    tutorial.js      // 6 节交互式新手教程（web/lab.js 由 Actions 构建压缩，不入仓）
 ```
 
 ## 设计文档与 AI 辅助开发说明
 
 - 详细架构、平行宇宙透视原理与取舍请见 [docs/设计说明.md](docs/设计说明.md)。
-- 6 个救援场景的完整参考解法与替代解法命令序列见 `examples/` 目录。
-- **AI 辅助范围说明**：本项目在项目规划评审、MoonBit 状态机实现、84 个自动化测试用例编写与网页版三栏 SVG 界面开发中借助了 AI 辅助编程；所有版本均通过 `moonc 1.0.0-rc3` 本地实跑 `moon check`、`moon test`、`moon build --target js` 与浏览器全流程交互验收，所有核心语义和架构取舍均可在 [docs/设计说明.md](docs/设计说明.md) 中追溯。
+- 9 个救援场景的完整参考解法与替代解法命令序列见 `examples/` 目录。
+- **AI 辅助范围说明**：本项目在项目规划评审、MoonBit 状态机实现、128 个自动化测试用例编写与网页版三栏 SVG 界面开发中借助了 AI 辅助编程；所有版本均通过 `moonc 1.0.0-rc3` 本地实跑 `moon check`、`moon test`、`moon build --target js` 与浏览器全流程交互验收，所有核心语义和架构取舍均可在 [docs/设计说明.md](docs/设计说明.md) 中追溯。

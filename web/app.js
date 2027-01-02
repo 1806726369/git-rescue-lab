@@ -31,7 +31,7 @@ const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const GIT_SUBCMDS = [
   "status", "log", "reflog", "branch", "checkout", "switch",
   "add", "commit", "merge", "rebase", "reset", "cherry-pick",
-  "revert", "fetch", "push", "stash"
+  "revert", "fetch", "push", "stash", "fsck"
 ];
 
 let api = null;
@@ -103,7 +103,18 @@ themeToggleBtn.addEventListener("click", toggleTheme);
 
 /* ==================== 工具函数 ==================== */
 function escHtml(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function quoteArg(arg) {
+  const s = String(arg ?? "");
+  if (s.length > 0 && !/[\s"'\\]/.test(s)) return s;
+  return `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
 async function copyTextSafe(text) {
@@ -644,20 +655,42 @@ function renderState(state, { logCmd = true, recordTimeline = true, resetTimelin
   const conflicts = state.repo.conflicts || [];
   if (conflicts.length) {
     conflictBox.style.display = "block";
-    conflictBox.innerHTML = `<div class="card-kicker"><span class="micro-label">CONFLICT RESOLVER</span><h3>冲突解决面板</h3></div>` + conflicts.map(cf => `
-      <div style="margin-top:6px">
-        <b>${escHtml(cf.path)}</b> (${cf.resolved ? "已解决，请 git add" : "待解决"})
-        <pre class="file-pre">&lt;&lt;&lt;&lt;&lt;&lt;&lt; ours (当前)\n${escHtml(cf.ours.join("\n"))}\n=======\n${escHtml(cf.theirs.join("\n"))}\n&gt;&gt;&gt;&gt;&gt;&gt;&gt; theirs (传入)</pre>
-        <div class="conflict-actions">
-          <button type="button" data-run="resolve ${escHtml(cf.path)} ours">保留 ours</button>
-          <button type="button" data-run="resolve ${escHtml(cf.path)} theirs">保留 theirs</button>
-          <button type="button" data-run="resolve ${escHtml(cf.path)} both">两者都保留</button>
-          <button type="button" class="btn-signal" data-run="git add ${escHtml(cf.path)}">git add ${escHtml(cf.path)}</button>
-        </div>
-      </div>
-    `).join("");
-    conflictBox.querySelectorAll("button[data-run]").forEach(btn => {
-      btn.addEventListener("click", () => runCmd(btn.getAttribute("data-run")));
+    conflictBox.innerHTML = `<div class="card-kicker"><span class="micro-label">CONFLICT RESOLVER</span><h3>冲突解决面板</h3></div>`;
+    conflicts.forEach(cf => {
+      const wrap = document.createElement("div");
+      wrap.style.marginTop = "6px";
+
+      const titleLine = document.createElement("div");
+      const b = document.createElement("b");
+      b.textContent = cf.path;
+      titleLine.appendChild(b);
+      titleLine.appendChild(document.createTextNode(` (${cf.resolved ? "已解决，请 git add" : "待解决"})`));
+      wrap.appendChild(titleLine);
+
+      const pre = document.createElement("pre");
+      pre.className = "file-pre";
+      pre.textContent = `<<<<<<< ours (当前)\n${(cf.ours || []).join("\n")}\n=======\n${(cf.theirs || []).join("\n")}\n>>>>>>> theirs (传入)`;
+      wrap.appendChild(pre);
+
+      const actions = document.createElement("div");
+      actions.className = "conflict-actions";
+      const safePath = quoteArg(cf.path);
+      const defs = [
+        { label: "保留 ours", cmd: `resolve ${safePath} ours`, cls: "" },
+        { label: "保留 theirs", cmd: `resolve ${safePath} theirs`, cls: "" },
+        { label: "两者都保留", cmd: `resolve ${safePath} both`, cls: "" },
+        { label: `git add ${cf.path}`, cmd: `git add ${safePath}`, cls: "btn-signal" },
+      ];
+      defs.forEach(d => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        if (d.cls) btn.className = d.cls;
+        btn.textContent = d.label;
+        btn.addEventListener("click", () => runCmd(d.cmd));
+        actions.appendChild(btn);
+      });
+      wrap.appendChild(actions);
+      conflictBox.appendChild(wrap);
     });
   } else {
     conflictBox.style.display = "none";

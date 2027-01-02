@@ -39,22 +39,9 @@ fn current_repo() -> @lab.Repo {
 }
 
 ///|
-/// JSON 字符串转义
+/// JSON 字符串转义（复用 src/ 的完整 RFC 8259 转义实现，覆盖全部 U+0000–U+001F 控制字符）
 fn json_str(s : String) -> String {
-  let buf = StringBuilder()
-  buf.write_char('"')
-  for ch in s {
-    match ch {
-      '"' => buf.write_string("\\\"")
-      '\\' => buf.write_string("\\\\")
-      '\n' => buf.write_string("\\n")
-      '\r' => buf.write_string("\\r")
-      '\t' => buf.write_string("\\t")
-      _ => buf.write_char(ch)
-    }
-  }
-  buf.write_char('"')
-  buf.to_string()
+  @lab.json_str(s)
 }
 
 ///|
@@ -383,7 +370,7 @@ fn json_repo(repo : @lab.Repo) -> String {
 }
 
 ///|
-/// 为 6 个场景提供「案发现场推理模式」的求助消息、三级线索与真相复盘（纯导出层扩展，不触碰 src/）
+/// 为 9 个场景提供「案发现场推理模式」的求助消息、三级线索与真相复盘（纯导出层扩展，不触碰 src/）
 fn scenario_forensics_json(id : String) -> String {
   match id {
     "wrong-branch" =>
@@ -402,6 +389,8 @@ fn scenario_forensics_json(id : String) -> String {
       "{\"sender\":\"后端队友 · 阿凯\",\"distress_msg\":\"社死了……刚才急着提 PR 顺手敲了个 git commit -m '修了个bug'，敲完才发现关键的 config.txt 压根忘了 git add！组长最烦提交记录里多出一堆 '补漏文件' 垃圾提交，能不能把这次提交原地改漂亮？\",\"clues\":[\"一级线索（排查方向）：先敲 git status 和 git log 看看，工作区里躺着没暂存的 config.txt，而 C2 的提交信息也不规范。\",\"二级线索（关键证据）：先把漏掉的文件 git add config.txt，然后用 git commit --amend -m \\\"修复支付超时配置\\\" 原地替换 C2，而不是再堆一个 C3。\",\"三级线索（完整目标）：把 config.txt 补进最近一次提交并修正提交信息，确保新提交的父提交仍直接是 C1（目标清单已解锁）。\"],\"debrief\":\"git commit --amend 本质不是原地篡改旧对象，而是基于相同父提交 C1 和新暂存区生成全新提交 C3，旧的 C2 优雅退居平行宇宙。本地未 push 的提交用 --amend 是保持历史整洁的利器。\"}"
     "stash-hotfix" =>
       "{\"sender\":\"运维值班 · 老林\",\"distress_msg\":\"线上支付超时告警炸了！我已经把紧急修复推到 hotfix 分支了，你快把 hotfix 合进 main！啥？你本地还有写到一半的半成品不能提交，merge 也被拦住了？别把半成品删了，赶紧找个地方先存起来！\",\"clues\":[\"一级线索（排查方向）：先敲 git status 看看工作区里有哪些未提交的半成品文件，以及为什么直接 git merge hotfix 会被拦截。\",\"二级线索（关键证据）：用 git stash 把半成品先收进储物柜，工作区干净后立刻 git merge hotfix，再用 git stash pop 把半成品取回来。\",\"三级线索（完整目标）：stash 收起半成品 -> 合并 hotfix(C3) -> stash pop 恢复并解决 app.txt 冲突 -> git add 与 git commit 收尾（目标清单已解锁）。\"],\"debrief\":\"开发到一半遇到紧急热修复是高频真实场景：git stash 把未提交改动安全收进栈里，腾出干净工作区合入 hotfix；随后 git stash pop 恢复进度，哪怕与热修复撞车触发冲突，也能按 resolve -> git add -> git commit 稳妥闭环。\"}"
+    "deleted-branch" =>
+      "{\"sender\":\"搜索组 · 阿凯\",\"distress_msg\":\"手滑了！我切回 main 准备清理旧分支，结果顺手把还没合的 feature/search 给 git branch -D 删掉了！两天写的模糊搜索代码全在里面，明天一早就要提测，救命！！\",\"clues\":[\"一级线索（排查方向）：先运行 git branch 确认本地还剩哪些分支，再跑 git reflog 翻看 HEAD 切回 main 之前停在哪条提交。\",\"二级线索（关键证据）：reflog 里 checkout 离开 feature/search 之前的最后一条提交就是最新进度（对应 HEAD@{1}），也可以用 git fsck 看到不可达提交。\",\"三级线索（完整目标）：新建一个指向 C4 的分支（如 git branch recover C4 或 git branch feature/search HEAD@{1}），同时保持 main 指向 C2 不变（目标清单已解锁）。\"],\"debrief\":\"git branch -D 只删掉了指向 C4 的标签，提交对象 C3、C4 仍完整留在对象库里。通过 reflog 定位到切出前的最后提交 C4 并重新挂上分支指针，两天的工作毫发无损地回来了。\"}"
     _ => "null"
   }
 }

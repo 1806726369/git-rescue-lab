@@ -196,7 +196,7 @@ export const TUTORIAL_LESSONS = [
       "git add .",
       "git commit -m \"写歪的一步\""
     ],
-    analogy: "git reset 就是把分支书签往回拨：--soft 只拨书签、改动还稳稳留在暂存区；--hard 连书桌和纸箱一起还原，但被跳过的提交不会灰飞烟灭，而是进入「平行宇宙」！",
+    analogy: "git reset 就是把分支书签往回拨：--soft 只拨书签、改动还稳稳留在暂存区；--hard 连书桌和纸箱一起还原，但被跳过的提交不会灰飞烟灭，而是进入「平行宇宙」！注意：reset 适合本地尚未推送的历史，已经推给队友的公共提交应改用 git revert 新增反向提交来安全撤销。",
     steps: [
       {
         title: "第一步：先看看现在的三个存档",

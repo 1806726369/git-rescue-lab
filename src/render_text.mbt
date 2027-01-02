@@ -129,3 +129,58 @@ pub fn render_log_graph_with_opts(repo : Repo, include_all : Bool) -> String {
 pub fn render_log_graph(repo : Repo) -> String {
   render_log_graph_with_opts(repo, false)
 }
+
+///|
+/// 将 0..15 转为小写十六进制字符
+fn hex_nibble(n : Int) -> Char {
+  match n {
+    0 => '0'
+    1 => '1'
+    2 => '2'
+    3 => '3'
+    4 => '4'
+    5 => '5'
+    6 => '6'
+    7 => '7'
+    8 => '8'
+    9 => '9'
+    10 => 'a'
+    11 => 'b'
+    12 => 'c'
+    13 => 'd'
+    14 => 'e'
+    _ => 'f'
+  }
+}
+
+///|
+/// RFC 8259 JSON 字符串转义：完整转义引号、反斜杠及全部 U+0000–U+001F 控制字符，原样保留中文与 Unicode
+pub fn json_str(s : String) -> String {
+  let buf = StringBuilder()
+  buf.write_char('"')
+  for ch in s {
+    match ch {
+      '"' => buf.write_string("\\\"")
+      '\\' => buf.write_string("\\\\")
+      '\n' => buf.write_string("\\n")
+      '\r' => buf.write_string("\\r")
+      '\t' => buf.write_string("\\t")
+      _ => {
+        let code = ch.to_int()
+        if code == 8 {
+          buf.write_string("\\b")
+        } else if code == 12 {
+          buf.write_string("\\f")
+        } else if code >= 0 && code < 32 {
+          buf.write_string("\\u00")
+          buf.write_char(hex_nibble(code / 16))
+          buf.write_char(hex_nibble(code % 16))
+        } else {
+          buf.write_char(ch)
+        }
+      }
+    }
+  }
+  buf.write_char('"')
+  buf.to_string()
+}

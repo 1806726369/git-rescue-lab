@@ -122,6 +122,7 @@ pub(all) enum Command {
   GitStashPush(String?)
   GitStashPop
   GitStashList
+  GitFsck
   GitBranchList(Bool)
   GitBranchCreate(String, String?)
   GitBranchDelete(String, Bool)
