@@ -37,8 +37,8 @@
 | `git reset --soft/--mixed/--hard <目标>` | 三种模式对指针、暂存区和工作区的不同影响 |
 | `git merge <分支>` / `--abort` | 快进合并、双父合并提交、同行冲突检测与安全中止 |
 | `git rebase <分支>` / `--continue` / `--abort` | 提交重放、冲突暂停、解决后续跑与完整回滚 |
-| `git cherry-pick <提交>` | 复制单个提交到当前分支 |
-| `git revert <提交>` | 生成反向提交撤销改动，不改写既有历史 |
+| `git cherry-pick [-m <n>] <提交>` | 复制单个提交到当前分支；合并提交需用 `-m 1/2` 指定主线父提交 |
+| `git revert [-m <n>] <提交>` | 生成反向提交撤销改动，不改写既有历史；合并提交需用 `-m 1/2` 指定主线 |
 | `git status` / `git log [--all]` / `git reflog` | 中文状态汇总、当前或全分支提交图、HEAD 移动历史 |
 | `git fsck` | 只读教学版对象检查：列出不可达（dangling）提交、原因与恢复命令（不模拟 GC 回收） |
 | `git fetch` / `git push` | 场景六内置模拟远程（区分远端分支与 `origin/main` 追踪分支） |
@@ -54,7 +54,7 @@
 # 类型与警告检查（适配 moonc 1.0.0-rc3+）
 moon check
 
-# 运行全部 128 个单元测试与场景测试
+# 运行全部 138 个单元测试与场景测试
 moon test
 
 # 运行 CLI 演示（自动演练场景一并打印文字提交图）
@@ -102,6 +102,7 @@ git-rescue-lab/
     07-amend-forgot.txt
     08-stash-hotfix.txt
     09-deleted-branch.txt
+    10-gc-purged.txt
   src/
     moon.pkg
     types.mbt
@@ -128,6 +129,6 @@ git-rescue-lab/
 
 ## 设计文档与 AI 辅助开发说明
 
-- 详细架构、平行宇宙透视原理与取舍请见 [docs/设计说明.md](docs/设计说明.md)。
-- 9 个救援场景的完整参考解法与替代解法命令序列见 `examples/` 目录。
-- **AI 辅助范围说明**：本项目在项目规划评审、MoonBit 状态机实现、128 个自动化测试用例编写与网页版三栏 SVG 界面开发中借助了 AI 辅助编程；所有版本均通过 `moonc 1.0.0-rc3` 本地实跑 `moon check`、`moon test`、`moon build --target js` 与浏览器全流程交互验收，所有核心语义和架构取舍均可在 [docs/设计说明.md](docs/设计说明.md) 中追溯。
+- 详细架构、平行宇宙透视原理与取舍请见 [docs/设计说明.md](docs/设计说明.md)，版本演进记录见 [CHANGELOG.md](CHANGELOG.md)。
+- 10 个救援场景的完整参考解法与替代解法命令序列见 `examples/` 目录。
+- **AI 辅助范围说明**：本项目在项目规划评审、MoonBit 状态机实现、138 个自动化测试用例编写与网页版三栏 SVG 界面开发中借助了 AI 辅助编程；所有版本均通过 `moonc 1.0.0-rc3` 本地实跑 `moon check`、`moon test`、`moon build --target js` 与浏览器全流程交互验收，所有核心语义和架构取舍均可在 [docs/设计说明.md](docs/设计说明.md) 中追溯。

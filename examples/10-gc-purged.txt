@@ -1,0 +1,14 @@
+# 场景十：对象已被 GC 回收（gc-purged）
+# 目标：确认本地 reflog 与 fsck 均已查无此物（模拟 GC 回收后本地不可恢复）-> git fetch 拉取远端备份 -> 新建本地分支恢复。
+
+# --- 参考解法（3 步）---
+git fsck
+git fetch
+git branch recover origin/backup/billing
+
+# --- 替代解法（检查远端分支并直接切到恢复分支）---
+# git reflog
+# git fsck
+# git fetch
+# git branch -a
+# git checkout -b billing-recover origin/backup/billing

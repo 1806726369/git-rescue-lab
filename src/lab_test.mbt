@@ -863,7 +863,7 @@ test "80 场景六：merge 解法与 rebase 解法均通关，直接 push 与强
 /// ==================== 11. 全局不变量测试 ====================
 test "81 全局不变量：全部 8 个场景初始状态合法且尚未通关" {
   let list = @src.all_scenarios()
-  assert_eq(list.length(), 9)
+  assert_eq(list.length(), 10)
   for sc in list {
     let r = (sc.init_repo)()
     assert_eq(check_invariants(r), true)
@@ -1477,4 +1477,184 @@ test "128 git fsck：拒绝不支持的选项且不改变仓库状态" {
   assert_eq(res.ok, false)
   assert_eq(res.output.contains("不支持"), true)
   assert_eq(res.repo, r0)
+}
+
+///|
+/// 辅助函数：构造含双父 merge commit (C4) 的仓库
+/// C1(base) -> C2(main: m.txt="from-main") & C3(feat: f.txt="from-feat")
+/// C4 = merge feat into main (parents = [C2, C3], 含 m.txt 与 f.txt)
+/// 目标分支 target 位于 C1，用于对比 cherry-pick -m 1 与 -m 2 的结果差异
+fn build_merge_commit_repo() -> @src.Repo {
+  let r0 = @src.Repo::new_basic()
+  run_all(r0, [
+    "git branch target",
+    "git branch feat",
+    "edit m.txt from-main",
+    "git add m.txt",
+    "git commit -m \"main change\"",
+    "git checkout feat",
+    "edit f.txt from-feat",
+    "git add f.txt",
+    "git commit -m \"feat change\"",
+    "git checkout main",
+    "git merge feat",
+  ])
+}
+
+///|
+/// ==================== v0.11 回归与新增测试 ====================
+test "129 merge commit cherry-pick：未指定 -m 必须报错且仓库状态不变" {
+  let r = run_all(build_merge_commit_repo(), ["git checkout target"])
+  let res = @src.execute(r, "git cherry-pick C4")
+  assert_eq(res.ok, false)
+  assert_eq(res.output.contains("-m"), true)
+  assert_eq(res.output.contains("合并提交"), true)
+  assert_eq(res.repo, r)
+}
+
+///|
+test "130 merge commit cherry-pick：-m 1 与 -m 2 基线不同产出截然不同的文件树" {
+  let r = run_all(build_merge_commit_repo(), ["git checkout target"])
+  // -m 1 以 C2(main) 为基线，因此 C4 相对 C2 引入的是 f.txt="from-feat"（不含 m.txt）
+  let res1 = @src.execute(r, "git cherry-pick -m 1 C4")
+  assert_eq(res1.ok, true)
+  assert_eq(res1.repo.worktree.get("f.txt"), Some(["from-feat"]))
+  assert_eq(res1.repo.worktree.contains("m.txt"), false)
+  // -m 2 以 C3(feat) 为基线，因此 C4 相对 C3 引入的是 m.txt="from-main"（不含 f.txt）
+  let res2 = @src.execute(r, "git cherry-pick -m 2 C4")
+  assert_eq(res2.ok, true)
+  assert_eq(res2.repo.worktree.get("m.txt"), Some(["from-main"]))
+  assert_eq(res2.repo.worktree.contains("f.txt"), false)
+}
+
+///|
+test "131 merge commit revert：未指定 -m 报错，-m 1 撤销 feat 侧，-m 2 撤销 main 侧" {
+  let r = build_merge_commit_repo()
+  // 未指定 -m 必须拒绝且不改状态
+  let err_res = @src.execute(r, "git revert C4")
+  assert_eq(err_res.ok, false)
+  assert_eq(err_res.output.contains("-m"), true)
+  assert_eq(err_res.repo, r)
+  // -m 1 保留第一父提交 C2(main)，撤销第二父提交引入的 f.txt
+  let rev1 = @src.execute(r, "git revert -m 1 C4")
+  assert_eq(rev1.ok, true)
+  assert_eq(rev1.repo.worktree.get("m.txt"), Some(["from-main"]))
+  assert_eq(rev1.repo.worktree.contains("f.txt"), false)
+  // -m 2 保留第二父提交 C3(feat)，撤销第一父提交引入的 m.txt
+  let rev2 = @src.execute(r, "git revert -m 2 C4")
+  assert_eq(rev2.ok, true)
+  assert_eq(rev2.repo.worktree.get("f.txt"), Some(["from-feat"]))
+  assert_eq(rev2.repo.worktree.contains("m.txt"), false)
+}
+
+///|
+test "132 mainline 参数边界：越界、0、缺参、非数字均报错且不改状态" {
+  let r = build_merge_commit_repo()
+  let bad_cmds = [
+    "git cherry-pick -m 3 C4",
+    "git cherry-pick -m 0 C4",
+    "git cherry-pick -m abc C4",
+    "git cherry-pick -m",
+    "git revert -m 3 C4",
+    "git revert -m 0 C4",
+    "git revert -m xyz C4",
+    "git revert -m",
+  ]
+  for cmd in bad_cmds {
+    let res = @src.execute(r, cmd)
+    assert_eq(res.ok, false)
+    assert_eq(res.repo, r)
+  }
+}
+
+///|
+test "133 单父普通提交：-m 1 正常生效，-m 2 报错且不改状态" {
+  let r0 = @src.Repo::new_basic()
+  let r1 = run_all(r0, [
+    "git branch target",
+    "edit extra.txt ok",
+    "git add extra.txt",
+    "git commit -m \"single parent\"",
+    "git checkout target",
+  ])
+  let cp_ok = @src.execute(r1, "git cherry-pick -m 1 C2")
+  assert_eq(cp_ok.ok, true)
+  assert_eq(cp_ok.repo.worktree.get("extra.txt"), Some(["ok"]))
+  let cp_bad = @src.execute(r1, "git cherry-pick -m 2 C2")
+  assert_eq(cp_bad.ok, false)
+  assert_eq(cp_bad.repo, r1)
+  let r_main = @src.execute(r1, "git checkout main").repo
+  let rv_ok = @src.execute(r_main, "git revert -m 1 C2")
+  assert_eq(rv_ok.ok, true)
+  assert_eq(rv_ok.repo.worktree.contains("extra.txt"), false)
+  let rv_bad = @src.execute(r_main, "git revert -m 2 C2")
+  assert_eq(rv_bad.ok, false)
+  assert_eq(rv_bad.repo, r_main)
+}
+
+///|
+test "134 场景元数据：全部 10 个场景均具备非空难度、知识点与预计步数" {
+  let list = @src.all_scenarios()
+  assert_eq(list.length(), 10)
+  for sc in list {
+    assert_eq(
+      sc.difficulty == "入门" ||
+      sc.difficulty == "初级" ||
+      sc.difficulty == "中级" ||
+      sc.difficulty == "高级",
+      true,
+    )
+    assert_eq(sc.topic.length() > 0, true)
+    assert_eq(sc.estimated_steps > 0, true)
+  }
+}
+
+///|
+test "135 场景十（GC 回收）：初始态 reflog 与 fsck 均找不到 C3，且未通关" {
+  let sc = @src.scenario_gc_purged()
+  let r0 = (sc.init_repo)()
+  assert_eq(r0.commits.contains("C3"), false)
+  assert_eq(r0.branches.get("main"), Some("C2"))
+  let fsck_res = @src.execute(r0, "git fsck")
+  assert_eq(fsck_res.ok, true)
+  assert_eq(fsck_res.output.contains("未发现不可达"), true)
+  let reflog_res = @src.execute(r0, "git reflog")
+  assert_eq(reflog_res.ok, true)
+  assert_eq(reflog_res.output.contains("C3"), false)
+  assert_eq((sc.check_goal)(r0).passed, false)
+}
+
+///|
+test "136 场景十（GC 回收）：参考解法（fsck -> fetch -> git branch recover origin/backup/billing）通关" {
+  let sc = @src.scenario_gc_purged()
+  let r0 = (sc.init_repo)()
+  let r_done = run_all(r0, sc.reference_commands)
+  assert_eq(r_done.branches.get("recover"), Some("C3"))
+  assert_eq(r_done.branches.get("main"), Some("C2"))
+  assert_eq((sc.check_goal)(r_done).passed, true)
+}
+
+///|
+test "137 场景十（GC 回收）：替代解法（fetch + checkout -b）通关" {
+  let sc = @src.scenario_gc_purged()
+  let r0 = (sc.init_repo)()
+  let r_done = run_all(r0, [
+    "git fetch",
+    "git checkout -b billing-recover origin/backup/billing",
+  ])
+  assert_eq(r_done.branches.get("billing-recover"), Some("C3"))
+  assert_eq(r_done.branches.get("main"), Some("C2"))
+  assert_eq((sc.check_goal)(r_done).passed, true)
+}
+
+///|
+test "138 场景十（GC 回收）：只 fetch 不建恢复分支、或误改 main 均不得通关" {
+  let sc = @src.scenario_gc_purged()
+  let r0 = (sc.init_repo)()
+  let only_fetch = run_all(r0, ["git fetch"])
+  assert_eq((sc.check_goal)(only_fetch).passed, false)
+  let wrong_branch = run_all(r0, ["git fetch", "git branch recover C2"])
+  assert_eq((sc.check_goal)(wrong_branch).passed, false)
+  let wrong_main = run_all(r0, ["git fetch", "git reset --hard origin/backup/billing"])
+  assert_eq((sc.check_goal)(wrong_main).passed, false)
 }

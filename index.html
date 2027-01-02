@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Git 事故救援实验室 · GIT RESCUE LAB v0.10</title>
+  <title>Git 事故救援实验室 · GIT RESCUE LAB v0.11</title>
   <script>
     (function () {
       try {
@@ -27,7 +27,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">Git 事故救援实验室</h1>
-            <span class="brand-ver">V0.10 // MOONBIT</span>
+            <span class="brand-ver">V0.11 // MOONBIT</span>
           </div>
           <span class="micro-label">INCIDENT RECOVERY SIMULATOR · PURE STATE MACHINE</span>
         </div>
@@ -48,6 +48,7 @@
 
     <div id="loadBanner" class="banner"></div>
     <div id="challengeBanner" class="challenge-banner"></div>
+    <div id="resumeBar" class="resume-bar" style="display:none" aria-live="polite"></div>
     <nav id="stripBar" class="case-strip" aria-label="选择救援案件或教程课时"></nav>
 
     <main class="grid">
@@ -137,6 +138,7 @@
           </div>
           <div id="warnBox" class="report-card warn-card" style="display:none"></div>
           <div id="conflictBox" class="report-card conflict-card" style="display:none"></div>
+          <div id="diffBox" class="report-card diff-card"></div>
           <div id="filesBox" class="report-card">
             <div class="card-kicker"><span class="micro-label">WORKTREE SNAPSHOT</span><h3>虚拟工作区文件</h3></div>
             <div id="filesContent"></div>

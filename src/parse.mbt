@@ -397,26 +397,86 @@ pub fn parse_command(input : String) -> Command {
       } else {
         GitRebase(tokens[2])
       }
-    "cherry-pick" =>
-      if tokens.length() < 3 {
-        ParseError("请指定要复制的提交编号，例如 git cherry-pick C3。")
-      } else if tokens[2].has_prefix("-") {
-        ParseError("不支持的 git cherry-pick 选项 " + tokens[2] + "。用法：git cherry-pick <提交编号>。")
-      } else if tokens.length() > 3 {
-        ParseError("参数过多，用法：git cherry-pick <提交编号>。")
-      } else {
-        GitCherryPick(tokens[2])
+    "cherry-pick" => {
+      let mut mainline : Int? = None
+      let mut target_opt : String? = None
+      let mut i = 2
+      while i < tokens.length() {
+        let tok = tokens[i]
+        if tok == "-m" {
+          if !(mainline is None) {
+            return ParseError("选项 -m 重复指定，用法：git cherry-pick [-m <父提交序号>] <提交编号>。")
+          }
+          if i + 1 >= tokens.length() {
+            return ParseError("选项 -m 后缺少父提交序号（从 1 开始），例如 git cherry-pick -m 1 C4。")
+          }
+          match parse_uint(tokens[i + 1]) {
+            Some(n) =>
+              if n < 1 {
+                return ParseError("选项 -m 的父提交序号必须是大于等于 1 的正整数，例如 -m 1 或 -m 2。")
+              } else {
+                mainline = Some(n)
+              }
+            None =>
+              return ParseError("选项 -m 的参数必须是正整数（收到 " + tokens[i + 1] + "），例如 -m 1 或 -m 2。")
+          }
+          i = i + 2
+        } else if tok.has_prefix("-") {
+          return ParseError("不支持的 git cherry-pick 选项 " + tok + "。用法：git cherry-pick [-m <父提交序号>] <提交编号>。")
+        } else {
+          match target_opt {
+            Some(_) =>
+              return ParseError("参数过多，用法：git cherry-pick [-m <父提交序号>] <提交编号>。")
+            None => target_opt = Some(tok)
+          }
+          i = i + 1
+        }
       }
-    "revert" =>
-      if tokens.length() < 3 {
-        ParseError("请指定要反向撤销的提交编号，例如 git revert C3。")
-      } else if tokens[2].has_prefix("-") {
-        ParseError("不支持的 git revert 选项 " + tokens[2] + "。用法：git revert <提交编号>。")
-      } else if tokens.length() > 3 {
-        ParseError("参数过多，用法：git revert <提交编号>。")
-      } else {
-        GitRevert(tokens[2])
+      match target_opt {
+        Some(t) => GitCherryPick(t, mainline)
+        None => ParseError("请指定要复制的提交编号，例如 git cherry-pick C3 或 git cherry-pick -m 1 C4。")
       }
+    }
+    "revert" => {
+      let mut mainline : Int? = None
+      let mut target_opt : String? = None
+      let mut i = 2
+      while i < tokens.length() {
+        let tok = tokens[i]
+        if tok == "-m" {
+          if !(mainline is None) {
+            return ParseError("选项 -m 重复指定，用法：git revert [-m <父提交序号>] <提交编号>。")
+          }
+          if i + 1 >= tokens.length() {
+            return ParseError("选项 -m 后缺少父提交序号（从 1 开始），例如 git revert -m 1 C4。")
+          }
+          match parse_uint(tokens[i + 1]) {
+            Some(n) =>
+              if n < 1 {
+                return ParseError("选项 -m 的父提交序号必须是大于等于 1 的正整数，例如 -m 1 或 -m 2。")
+              } else {
+                mainline = Some(n)
+              }
+            None =>
+              return ParseError("选项 -m 的参数必须是正整数（收到 " + tokens[i + 1] + "），例如 -m 1 或 -m 2。")
+          }
+          i = i + 2
+        } else if tok.has_prefix("-") {
+          return ParseError("不支持的 git revert 选项 " + tok + "。用法：git revert [-m <父提交序号>] <提交编号>。")
+        } else {
+          match target_opt {
+            Some(_) =>
+              return ParseError("参数过多，用法：git revert [-m <父提交序号>] <提交编号>。")
+            None => target_opt = Some(tok)
+          }
+          i = i + 1
+        }
+      }
+      match target_opt {
+        Some(t) => GitRevert(t, mainline)
+        None => ParseError("请指定要反向撤销的提交编号，例如 git revert C3 或 git revert -m 1 C4。")
+      }
+    }
     "status" =>
       if tokens.length() > 2 {
         ParseError("git status 不支持额外参数或选项 " + tokens[2] + "。用法：git status")

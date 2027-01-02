@@ -380,11 +380,107 @@ fn exec_rebase_continue(
 }
 
 ///|
-/// 执行 git cherry-pick <commit>
+/// 根据 mainline（-m <n>，从 1 起）解析提交的基线父提交树；对 merge commit 未指定 -m 或越界时返回中文错误
+fn resolve_mainline_parent_tree(
+  repo : Repo,
+  commit : Commit,
+  mainline : Int?,
+  cmd_name : String
+) -> (Map[String, Array[String]]?, String?) {
+  let pcount = commit.parents.length()
+  if pcount > 1 {
+    match mainline {
+      None =>
+        (
+          None,
+          Some(
+            "错误：" +
+            commit.id +
+            " 是一个合并提交（有 " +
+            pcount.to_string() +
+            " 个父提交：" +
+            commit.parents[0] +
+            "、" +
+            commit.parents[1] +
+            "），无法自动判断差异基线，必须使用 -m 指定主线父提交（mainline）。用法：git " +
+            cmd_name +
+            " -m 1 " +
+            commit.id +
+            "（1 表示第 1 个父提交 " +
+            commit.parents[0] +
+            "，2 表示第 2 个父提交 " +
+            commit.parents[1] +
+            "）。",
+          ),
+        )
+      Some(m) =>
+        if m < 1 || m > pcount {
+          (
+            None,
+            Some(
+              "错误：-m " +
+              m.to_string() +
+              " 超出父提交范围，合并提交 " +
+              commit.id +
+              " 共有 " +
+              pcount.to_string() +
+              " 个父提交（有效范围 1.." +
+              pcount.to_string() +
+              "）。",
+            ),
+          )
+        } else {
+          let pid = commit.parents[m - 1]
+          match repo.commits.get(pid) {
+            Some(pc) => (Some(pc.tree), None)
+            None => (Some(Map([])), None)
+          }
+        }
+    }
+  } else if pcount == 1 {
+    match mainline {
+      None | Some(1) =>
+        match repo.commits.get(commit.parents[0]) {
+          Some(pc) => (Some(pc.tree), None)
+          None => (Some(Map([])), None)
+        }
+      Some(m) =>
+        (
+          None,
+          Some(
+            "错误：-m " +
+            m.to_string() +
+            " 超出范围，普通单父提交 " +
+            commit.id +
+            " 只有 1 个父提交（可省略 -m 或使用 -m 1）。",
+          ),
+        )
+    }
+  } else {
+    match mainline {
+      None => (Some(Map([])), None)
+      Some(m) =>
+        (
+          None,
+          Some(
+            "错误：根提交 " +
+            commit.id +
+            " 没有父提交，不能指定 -m " +
+            m.to_string() +
+            "。",
+          ),
+        )
+    }
+  }
+}
+
+///|
+/// 执行 git cherry-pick [-m <n>] <commit>
 fn exec_cherry_pick(
   orig_repo : Repo,
   repo : Repo,
   target_expr : String,
+  mainline : Int?,
   warnings : Array[String],
   events : Array[TraceEvent]
 ) -> CommandResult {
@@ -414,14 +510,22 @@ fn exec_cherry_pick(
     Some(c) => c
     None => return fail_result(orig_repo, "错误：目标提交不存在。", "仓库状态异常。", [])
   }
-  let base_tree : Map[String, Array[String]] = if pick_commit.parents.length() >
-    0 {
-    match repo.commits.get(pick_commit.parents[0]) {
-      Some(pc) => pc.tree
-      None => Map([])
-    }
-  } else {
-    Map([])
+  let (base_opt, ml_err) = resolve_mainline_parent_tree(
+    repo,
+    pick_commit,
+    mainline,
+    "cherry-pick",
+  )
+  let base_tree : Map[String, Array[String]] = match (base_opt, ml_err) {
+    (Some(t), None) => t
+    (_, Some(msg)) =>
+      return fail_result(
+        orig_repo,
+        msg,
+        "merge commit 有多个父提交，必须用 -m 1 或 -m 2 明确以哪条主线为基线计算改动；仓库状态未发生变化。",
+        [],
+      )
+    _ => Map([])
   }
   let ours_tree : Map[String, Array[String]] = match
     repo.commits.get(head_cid) {
@@ -474,11 +578,12 @@ fn exec_cherry_pick(
 }
 
 ///|
-/// 执行 git revert <commit>（生成反向提交，不改写已有历史）
+/// 执行 git revert [-m <n>] <commit>（生成反向提交，不改写已有历史）
 fn exec_revert(
   orig_repo : Repo,
   repo : Repo,
   target_expr : String,
+  mainline : Int?,
   warnings : Array[String],
   events : Array[TraceEvent]
 ) -> CommandResult {
@@ -508,14 +613,22 @@ fn exec_revert(
     Some(c) => c
     None => return fail_result(orig_repo, "错误：目标提交不存在。", "仓库状态异常。", [])
   }
-  let parent_tree : Map[String, Array[String]] = if rev_commit.parents.length() >
-    0 {
-    match repo.commits.get(rev_commit.parents[0]) {
-      Some(pc) => pc.tree
-      None => Map([])
-    }
-  } else {
-    Map([])
+  let (parent_opt, ml_err) = resolve_mainline_parent_tree(
+    repo,
+    rev_commit,
+    mainline,
+    "revert",
+  )
+  let parent_tree : Map[String, Array[String]] = match (parent_opt, ml_err) {
+    (Some(t), None) => t
+    (_, Some(msg)) =>
+      return fail_result(
+        orig_repo,
+        msg,
+        "回退 merge commit 时需要用 -m 1 或 -m 2 指定保留哪一侧主线；仓库状态未发生变化。",
+        [],
+      )
+    _ => Map([])
   }
   let ours_tree : Map[String, Array[String]] = match
     repo.commits.get(head_cid) {

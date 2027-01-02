@@ -5,6 +5,9 @@ pub fn scenario_wrong_branch() -> Scenario {
   {
     id: "wrong-branch",
     title: "场景一：提交到了错误的分支",
+    difficulty: "入门",
+    topic: "分支指针迁移",
+    estimated_steps: 2,
     background: "本该在 feature 分支开发新功能，结果直接提交到了 main（C3）。",
     goal: "把误提交 C3 保存在 feature 分支，同时让 main 恢复到 C2。",
     reference_commands: [
@@ -91,6 +94,9 @@ pub fn scenario_lost_reset() -> Scenario {
   {
     id: "lost-reset",
     title: "场景二：reset --hard 后提交不见了",
+    difficulty: "初级",
+    topic: "reflog 恢复",
+    estimated_steps: 2,
     background: "误执行了 git reset --hard HEAD~2，原本的 C3、C4 两个提交从 git log 里消失了。",
     goal: "通过 git reflog 找回 C4，并让 main（或新建的 rescue 分支）恢复指向 C4。",
     reference_commands: ["git reflog", "git reset --hard C4"],
@@ -144,6 +150,9 @@ pub fn scenario_merge_conflict() -> Scenario {
   {
     id: "merge-conflict",
     title: "场景三：合并冲突看不懂",
+    difficulty: "中级",
+    topic: "三方合并冲突",
+    estimated_steps: 4,
     background: "main 和 feature 同时修改了 app.txt，准备在 main 上合并 feature 时触发冲突。",
     goal: "执行合并、解决 app.txt 的冲突并完成合并提交（无残留冲突）。",
     reference_commands: [
@@ -196,6 +205,9 @@ pub fn scenario_detached_head() -> Scenario {
   {
     id: "detached-head",
     title: "场景四：detached HEAD 里提交了",
+    difficulty: "初级",
+    topic: "游离提交抢救",
+    estimated_steps: 2,
     background: "checkout 到旧提交 C1 查看代码，顺手改完并提交了 C3，现在 HEAD 处于游离态。",
     goal: "新建分支（如 rescue）保住游离提交 C3，并回到正常分支状态。",
     reference_commands: ["git branch rescue", "git checkout rescue"],
@@ -248,6 +260,9 @@ pub fn scenario_rebase_abort() -> Scenario {
   {
     id: "rebase-abort",
     title: "场景五：rebase 到一半乱了",
+    difficulty: "中级",
+    topic: "变基回滚与续跑",
+    estimated_steps: 1,
     background: "在 feature 分支执行 rebase main 时连续冲突越改越乱。",
     goal: "使用 git rebase --abort 安全中止回到原状（feature -> C3），或解决冲突后 git add + git rebase --continue 完成变基。",
     reference_commands: ["git rebase --abort"],
@@ -323,6 +338,9 @@ pub fn scenario_push_rejected() -> Scenario {
   {
     id: "push-rejected",
     title: "场景六：push 被拒绝",
+    difficulty: "入门",
+    topic: "远端同步整合",
+    estimated_steps: 3,
     background: "远端 main 已经有队友的新提交 C3，你本地在 C1 上提交了 C2，直接 push 会被拒绝。",
     goal: "先 git fetch 同步远程追踪分支，通过 merge 或 rebase 整合 origin/main 后成功 git push。",
     reference_commands: ["git fetch", "git merge origin/main", "git push"],
@@ -390,6 +408,9 @@ pub fn scenario_amend_forgot() -> Scenario {
   {
     id: "amend-forgot",
     title: "场景七：提交漏加文件还写错说明",
+    difficulty: "初级",
+    topic: "amend 原地修正",
+    estimated_steps: 2,
     background: "刚在 main 提交了 C2（提交信息随手写了「修了个bug」），提交完才发现新写的 config.txt 根本忘了 git add。",
     goal: "把漏掉的 config.txt 补进最近一次提交并修正提交信息，不额外堆出 C3 补丁提交（用 git commit --amend 替代 C2）。",
     reference_commands: [
@@ -459,6 +480,9 @@ pub fn scenario_stash_hotfix() -> Scenario {
   {
     id: "stash-hotfix",
     title: "场景八：写到一半紧急整合线上热修复",
+    difficulty: "中级",
+    topic: "stash 暂存与热修复",
+    estimated_steps: 6,
     background: "你正在 main 上改半成品功能（工作区有未提交的 app.txt 与 draft.txt），突然要求立刻把 hotfix 分支（C3）合进 main，且不能丢掉半成品。",
     goal: "先 git stash 收起半成品，合并 hotfix，再 git stash pop 恢复半成品并解决 app.txt 冲突完成提交。",
     reference_commands: [
@@ -541,6 +565,9 @@ pub fn scenario_deleted_branch() -> Scenario {
   {
     id: "deleted-branch",
     title: "场景九：误删本地分支",
+    difficulty: "高级",
+    topic: "误删分支找回",
+    estimated_steps: 3,
     background: "本地 feature/search 分支包含尚未合并的搜索功能提交 C3、C4，刚才切回 main 时被误执行了 git branch -D feature/search，分支指针已消失。",
     goal: "用 git branch 确认分支丢失，通过 git reflog 定位删除前的提交 C4，再新建分支（如 git branch recover C4）恢复该提交，同时保持 main 不变。",
     reference_commands: ["git branch", "git reflog", "git branch recover C4"],
@@ -625,7 +652,109 @@ pub fn scenario_deleted_branch() -> Scenario {
 }
 
 ///|
-/// 返回全部 9 个救援场景
+/// 场景十：对象已被 GC 回收（gc-purged，与场景九形成对照：本地不可恢复，需借助远端备份分支）
+pub fn scenario_gc_purged() -> Scenario {
+  {
+    id: "gc-purged",
+    title: "场景十：对象已被 GC 回收",
+    difficulty: "高级",
+    topic: "GC 边界与备份恢复",
+    estimated_steps: 3,
+    background: "本地分支 feature/billing 早已删除，且（教学模拟规则）reflog 已过期、GC 已将本地不可达提交彻底清理，git reflog 与 git fsck 均已查无此物。幸好远端 origin 上曾保留备份分支 backup/billing。",
+    goal: "先用 git fsck / git reflog 确认本地对象已被回收，再通过 git fetch 从远端拉取 backup/billing 备份提交，并新建本地分支（如 git branch recover origin/backup/billing）恢复对账代码。",
+    reference_commands: ["git fsck", "git fetch", "git branch recover origin/backup/billing"],
+    teaching_points: [
+      "与场景九不同：一旦 reflog 过期且 GC 回收完成，本地对象库中不再存在该提交，reflog 和 fsck 都无法凭空恢复（本场景为教学模拟规则，不复刻真实 Git 的 GC 触发时机）。",
+      "对抗 GC 不可逆丢失的唯一可靠防线是外部/远端备份：通过 git fetch 拉取远端备份分支并重建本地分支。",
+    ],
+    init_repo: fn() {
+      let r = Repo::new_basic()
+      let t2 = clone_tree(r.index)
+      t2["app.txt"] = ["version = 1", "mode = stable", "release = 2027.01"]
+      r.commits["C2"] = {
+        id: "C2",
+        parents: ["C1"],
+        message: "main：月度维护发版",
+        tree: clone_tree(t2),
+      }
+      r.branches["main"] = "C2"
+      r.head = Attached("main")
+      r.next_commit_num = 4
+      sync_index_and_worktree(r, t2)
+      r.reflog.push({ commit_id: "C2", action: "commit: main：月度维护发版（旧 reflog 已过期清理）" })
+      // 本地对象库中没有任何 feature/billing 提交（模拟 GC 已回收）；仅远端 origin 留有备份提交 C3
+      let t3 = clone_tree(r.commits["C1"].tree)
+      t3["billing.txt"] = ["reconcile = v2", "currency = CNY"]
+      let c3 : Commit = {
+        id: "C3",
+        parents: ["C1"],
+        message: "backup：支付对账模块最终版",
+        tree: clone_tree(t3),
+      }
+      let rb : Map[String, String] = Map([])
+      rb["main"] = "C2"
+      rb["backup/billing"] = "C3"
+      let tb : Map[String, String] = Map([])
+      tb["origin/main"] = "C2"
+      let rc : Map[String, Commit] = Map([])
+      rc["C3"] = c3
+      r.remote = Some({
+        remote_branches: rb,
+        tracking_branches: tb,
+        remote_commits: rc,
+      })
+      r
+    },
+    check_goal: fn(repo) {
+      let fetched = repo.commits.contains("C3")
+      let mut recovered_name : String? = None
+      for b, cid in repo.branches {
+        if b != "main" && cid == "C3" {
+          match repo.commits.get(cid) {
+            Some(c) =>
+              if c.tree.get("billing.txt") == Some(["reconcile = v2", "currency = CNY"]) {
+                recovered_name = Some(b)
+              }
+            None => ()
+          }
+        }
+      }
+      let recovered_ok = !(recovered_name is None)
+      let main_ok = repo.branches.get("main") == Some("C2")
+      let no_conflict = !repo.has_unresolved_conflicts() && repo.merging is None && repo.rebasing is None
+      let details : Array[String] = []
+      details.push(
+        if fetched {
+          "[达成] 已通过 git fetch 从远端拉取备份提交 C3（本地 GC 回收后无法靠 reflog/fsck 找回）"
+        } else {
+          "[未达成] 本地对象库中不存在目标提交 C3（已被模拟 GC 回收），请先 git fetch 拉取远端备份"
+        },
+      )
+      details.push(
+        match recovered_name {
+          Some(b) => "[达成] 已新建本地分支 " + b + " 指向远端备份提交 C3（包含 billing.txt）"
+          None => "[未达成] 尚未创建指向远端备份提交 C3 的本地恢复分支（如 git branch recover origin/backup/billing）"
+        },
+      )
+      details.push(
+        if main_ok {
+          "[达成] main 分支保持在 C2 未被误改"
+        } else {
+          "[未达成] main 分支偏离了 C2（请另建分支恢复备份，不要覆盖 main）"
+        },
+      )
+      let passed = fetched && recovered_ok && main_ok && no_conflict
+      {
+        passed,
+        summary: if passed { "救援成功！已确认本地对象被 GC 回收，并通过远端备份分支完整恢复了对账代码。" } else { "本地 reflog 与 fsck 均已找不到目标提交，请先 git fsck 确认并尝试 git fetch 检查远端备份。" },
+        details,
+      }
+    },
+  }
+}
+
+///|
+/// 返回全部 10 个救援场景
 pub fn all_scenarios() -> Array[Scenario] {
   [
     scenario_wrong_branch(),
@@ -637,5 +766,6 @@ pub fn all_scenarios() -> Array[Scenario] {
     scenario_amend_forgot(),
     scenario_stash_hotfix(),
     scenario_deleted_branch(),
+    scenario_gc_purged(),
   ]
 }

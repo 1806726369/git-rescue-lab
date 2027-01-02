@@ -354,6 +354,8 @@ fn json_repo(repo : @lab.Repo) -> String {
   json_tree(repo.worktree) +
   ",\"index\":" +
   json_tree(repo.index) +
+  ",\"head_tree\":" +
+  json_tree(head_tree) +
   ",\"unstaged_count\":" +
   unstaged_count.to_string() +
   ",\"staged_count\":" +
@@ -370,7 +372,7 @@ fn json_repo(repo : @lab.Repo) -> String {
 }
 
 ///|
-/// 为 9 个场景提供「案发现场推理模式」的求助消息、三级线索与真相复盘（纯导出层扩展，不触碰 src/）
+/// 为 10 个场景提供「案发现场推理模式」的求助消息、三级线索与真相复盘（纯导出层扩展，不触碰 src/）
 fn scenario_forensics_json(id : String) -> String {
   match id {
     "wrong-branch" =>
@@ -391,6 +393,8 @@ fn scenario_forensics_json(id : String) -> String {
       "{\"sender\":\"运维值班 · 老林\",\"distress_msg\":\"线上支付超时告警炸了！我已经把紧急修复推到 hotfix 分支了，你快把 hotfix 合进 main！啥？你本地还有写到一半的半成品不能提交，merge 也被拦住了？别把半成品删了，赶紧找个地方先存起来！\",\"clues\":[\"一级线索（排查方向）：先敲 git status 看看工作区里有哪些未提交的半成品文件，以及为什么直接 git merge hotfix 会被拦截。\",\"二级线索（关键证据）：用 git stash 把半成品先收进储物柜，工作区干净后立刻 git merge hotfix，再用 git stash pop 把半成品取回来。\",\"三级线索（完整目标）：stash 收起半成品 -> 合并 hotfix(C3) -> stash pop 恢复并解决 app.txt 冲突 -> git add 与 git commit 收尾（目标清单已解锁）。\"],\"debrief\":\"开发到一半遇到紧急热修复是高频真实场景：git stash 把未提交改动安全收进栈里，腾出干净工作区合入 hotfix；随后 git stash pop 恢复进度，哪怕与热修复撞车触发冲突，也能按 resolve -> git add -> git commit 稳妥闭环。\"}"
     "deleted-branch" =>
       "{\"sender\":\"搜索组 · 阿凯\",\"distress_msg\":\"手滑了！我切回 main 准备清理旧分支，结果顺手把还没合的 feature/search 给 git branch -D 删掉了！两天写的模糊搜索代码全在里面，明天一早就要提测，救命！！\",\"clues\":[\"一级线索（排查方向）：先运行 git branch 确认本地还剩哪些分支，再跑 git reflog 翻看 HEAD 切回 main 之前停在哪条提交。\",\"二级线索（关键证据）：reflog 里 checkout 离开 feature/search 之前的最后一条提交就是最新进度（对应 HEAD@{1}），也可以用 git fsck 看到不可达提交。\",\"三级线索（完整目标）：新建一个指向 C4 的分支（如 git branch recover C4 或 git branch feature/search HEAD@{1}），同时保持 main 指向 C2 不变（目标清单已解锁）。\"],\"debrief\":\"git branch -D 只删掉了指向 C4 的标签，提交对象 C3、C4 仍完整留在对象库里。通过 reflog 定位到切出前的最后提交 C4 并重新挂上分支指针，两天的工作毫发无损地回来了。\"}"
+    "gc-purged" =>
+      "{\"sender\":\"结算组 · 婉清\",\"distress_msg\":\"出大事了……上个月删掉的 feature/billing 对账分支现在财务突然要复用，我照着老经验敲了 git reflog 和 git fsck，里面居然干干净净什么都没有！本地是不是彻底找不回来了？难道只能重写吗？！\",\"clues\":[\"一级线索（排查方向）：先敲 git reflog 和 git fsck 亲自确认——本案模拟了 reflog 过期且 GC 回收后的状态，本地对象库确实已无 dangling 提交。\",\"二级线索（关键证据）：本地彻底无解时，立刻检查外部/远端备份！试试 git fetch 再用 git branch -a 看看远端 origin 有没有留着备份分支。\",\"三级线索（完整目标）：git fetch 拉回远端备份 origin/backup/billing（C3），再新建本地恢复分支（如 git branch recover origin/backup/billing）并保持 main 在 C2（目标清单已解锁）。\"],\"debrief\":\"与场景九形成鲜明对照：reflog 并非永久保险箱，一旦过期并被 GC 清理，本地对象就真的不可逆地消失了（本案以教学模拟规则呈现）。真正能兜底的是远端备份与及时推送——git fetch 拉回 origin/backup/billing 后成功恢复了全部对账代码。\"}"
     _ => "null"
   }
 }
@@ -476,6 +480,12 @@ pub fn list_scenarios_json() -> String {
       json_str(sc.id) +
       ",\"title\":" +
       json_str(sc.title) +
+      ",\"difficulty\":" +
+      json_str(sc.difficulty) +
+      ",\"topic\":" +
+      json_str(sc.topic) +
+      ",\"estimated_steps\":" +
+      sc.estimated_steps.to_string() +
       ",\"background\":" +
       json_str(sc.background) +
       ",\"goal\":" +
@@ -490,7 +500,7 @@ pub fn list_scenarios_json() -> String {
     )
   }
   buf.write_string(
-    ",{\"id\":\"sandbox\",\"title\":\"自由沙盒模式\",\"background\":\"从干净仓库 C1 起步，自由练习分支、合并、重置与变基。\",\"goal\":\"无固定目标，可随时撤销试错。\",\"reference_commands\":[],\"teaching_points\":[\"可搭配 edit 与 git add 体验完整三区流转。\"],\"forensics\":null}]",
+    ",{\"id\":\"sandbox\",\"title\":\"自由沙盒模式\",\"difficulty\":\"自由\",\"topic\":\"自由练习\",\"estimated_steps\":0,\"background\":\"从干净仓库 C1 起步，自由练习分支、合并、重置与变基。\",\"goal\":\"无固定目标，可随时撤销试错。\",\"reference_commands\":[],\"teaching_points\":[\"可搭配 edit 与 git add 体验完整三区流转。\"],\"forensics\":null}]",
   )
   buf.to_string()
 }

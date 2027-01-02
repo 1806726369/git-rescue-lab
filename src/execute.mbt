@@ -1275,10 +1275,10 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
       exec_rebase(orig_repo, repo, target_expr, warnings, events)
     GitRebaseContinue =>
       exec_rebase_continue(orig_repo, repo, warnings, events)
-    GitCherryPick(target_expr) =>
-      exec_cherry_pick(orig_repo, repo, target_expr, warnings, events)
-    GitRevert(target_expr) =>
-      exec_revert(orig_repo, repo, target_expr, warnings, events)
+    GitCherryPick(target_expr, mainline) =>
+      exec_cherry_pick(orig_repo, repo, target_expr, mainline, warnings, events)
+    GitRevert(target_expr, mainline) =>
+      exec_revert(orig_repo, repo, target_expr, mainline, warnings, events)
     GitStatus => {
       let buf = StringBuilder()
       match repo.head {
@@ -1457,7 +1457,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
           fail_result(
             orig_repo,
             "当前场景未配置模拟远程仓库。",
-            "只有在场景六（push 被拒绝）中启用了模拟远程仓库。",
+            "当前仅在含模拟远程的救援场景（如场景六、场景十）中配置了 origin 远端。",
             [],
           )
         Some(r) => {
@@ -1474,7 +1474,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
           {
             ok: true,
             repo,
-            output: "已从模拟远程 origin 拉取最新提交并更新 origin/main。",
+            output: "已从模拟远程 origin 拉取最新提交并更新远程追踪分支（可用 git branch -a 查看）。",
             explanation: "git fetch 只更新了本地的远程追踪分支（如 origin/main），不会直接改动你当前的工作分支，方便你先查看再决定 merge 或 rebase。",
             warnings,
             events,
@@ -1495,7 +1495,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
           fail_result(
             orig_repo,
             "当前场景未配置模拟远程仓库。",
-            "只有在场景六（push 被拒绝）中启用了模拟远程仓库。",
+            "当前仅在含模拟远程的救援场景（如场景六、场景十）中配置了 origin 远端。",
             [],
           )
         Some(r) => {

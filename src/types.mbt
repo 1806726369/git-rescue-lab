@@ -133,8 +133,8 @@ pub(all) enum Command {
   GitRebase(String)
   GitRebaseAbort
   GitRebaseContinue
-  GitCherryPick(String)
-  GitRevert(String)
+  GitCherryPick(String, Int?)
+  GitRevert(String, Int?)
   GitStatus
   GitLog(Bool)
   GitReflog
@@ -185,6 +185,9 @@ pub struct GoalCheckResult {
 pub struct Scenario {
   id : String
   title : String
+  difficulty : String
+  topic : String
+  estimated_steps : Int
   background : String
   goal : String
   reference_commands : Array[String]

@@ -3,9 +3,13 @@ import { TUTORIAL_LESSONS } from "./tutorial.js";
 const LAB_JS_PATH = "./lab.js";
 const THEME_KEY = "git-rescue-lab-theme";
 const TUTORIAL_KEY = "git-rescue-lab-tutorial-v09";
+const PROGRESS_KEY = "git-rescue-lab-progress-v1";
+const PROGRESS_VERSION = 1;
 
 const banner = document.getElementById("loadBanner");
 const challengeBanner = document.getElementById("challengeBanner");
+const resumeBar = document.getElementById("resumeBar");
+const diffBox = document.getElementById("diffBox");
 const stripBar = document.getElementById("stripBar");
 const modeTutorialBtn = document.getElementById("modeTutorial");
 const modeForensicsBtn = document.getElementById("modeForensics");
@@ -41,6 +45,9 @@ let timeline = [];
 let challengePar = null;
 let playMode = "forensics";
 let clueLevel = 0;
+let sessionCmds = [];
+let pendingSavedProgress = null;
+let progressErrorNotice = "";
 const inputHistory = [];
 let historyCursor = -1;
 
@@ -117,6 +124,330 @@ function quoteArg(arg) {
   return `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
+/* ==================== 实验进度持久化（versioned localStorage + 命令重放） ==================== */
+function loadSavedProgress(validScenarioIds) {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(PROGRESS_KEY);
+  } catch (e) {
+    return { data: null, error: "" };
+  }
+  if (!raw) return { data: null, error: "" };
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") {
+      throw new Error("invalid format");
+    }
+    if (parsed.version !== PROGRESS_VERSION) {
+      try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {}
+      return { data: null, error: "检测到旧版实验存档，已自动重置为全新开始。" };
+    }
+    if (typeof parsed.scenarioId !== "string" || !validScenarioIds.has(parsed.scenarioId)) {
+      throw new Error("unknown scenario");
+    }
+    if (!Array.isArray(parsed.commands) || !parsed.commands.every(c => typeof c === "string")) {
+      throw new Error("invalid commands");
+    }
+    const mode = parsed.mode === "normal" ? "normal" : "forensics";
+    const clue = Number.isInteger(parsed.clueLevel) ? Math.max(0, Math.min(3, parsed.clueLevel)) : 0;
+    if (parsed.commands.length === 0 && clue === 0) {
+      return { data: null, error: "" };
+    }
+    return {
+      data: {
+        version: PROGRESS_VERSION,
+        scenarioId: parsed.scenarioId,
+        commands: parsed.commands,
+        clueLevel: clue,
+        mode,
+        updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : Date.now(),
+      },
+      error: "",
+    };
+  } catch (e) {
+    try { localStorage.removeItem(PROGRESS_KEY); } catch (_) {}
+    return { data: null, error: "检测到损坏的实验存档，已安全清理并重新开始。" };
+  }
+}
+
+function saveLabProgress() {
+  if (playMode === "tutorial" || !currentState) return;
+  if (sessionCmds.length === 0 && clueLevel === 0) return;
+  const payload = {
+    version: PROGRESS_VERSION,
+    scenarioId: currentState.scenario_id,
+    commands: sessionCmds.slice(),
+    clueLevel,
+    mode: playMode === "normal" ? "normal" : "forensics",
+    updatedAt: Date.now(),
+  };
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function clearLabProgress() {
+  pendingSavedProgress = null;
+  progressErrorNotice = "";
+  try {
+    localStorage.removeItem(PROGRESS_KEY);
+  } catch (e) {}
+  renderResumeBar();
+}
+
+function resumeSavedProgress() {
+  if (!api || !pendingSavedProgress) return;
+  const saved = pendingSavedProgress;
+  pendingSavedProgress = null;
+  progressErrorNotice = "";
+  playMode = saved.mode;
+  modeTutorialBtn.classList.remove("active");
+  modeForensicsBtn.classList.toggle("active", playMode === "forensics");
+  modeNormalBtn.classList.toggle("active", playMode === "normal");
+  challengePar = null;
+  challengeBanner.style.display = "none";
+  clueLevel = saved.clueLevel;
+  sessionCmds = [];
+  termLog.innerHTML = "";
+  const initState = JSON.parse(api.load_scenario_json(saved.scenarioId));
+  renderState(initState, { logCmd: true, resetTimeline: true });
+  for (const line of saved.commands) {
+    const stepState = JSON.parse(api.exec_command_json(line));
+    sessionCmds.push(line);
+    renderState(stepState, { logCmd: true, recordTimeline: true });
+  }
+  saveLabProgress();
+  renderResumeBar();
+}
+
+function renderResumeBar() {
+  if (!resumeBar) return;
+  resumeBar.innerHTML = "";
+  if (progressErrorNotice) {
+    resumeBar.style.display = "flex";
+    const info = document.createElement("div");
+    info.className = "resume-bar-info resume-warn";
+    info.textContent = progressErrorNotice;
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "知道了";
+    closeBtn.addEventListener("click", () => {
+      progressErrorNotice = "";
+      renderResumeBar();
+    });
+    resumeBar.appendChild(info);
+    resumeBar.appendChild(closeBtn);
+    return;
+  }
+  if (!pendingSavedProgress || playMode === "tutorial") {
+    resumeBar.style.display = "none";
+    return;
+  }
+  const sc = scenarios.find(s => s.id === pendingSavedProgress.scenarioId);
+  const title = sc ? sc.title : pendingSavedProgress.scenarioId;
+  resumeBar.style.display = "flex";
+  const info = document.createElement("div");
+  info.className = "resume-bar-info";
+  const tag = document.createElement("span");
+  tag.className = "micro-label";
+  tag.textContent = "SAVED SESSION";
+  const desc = document.createElement("span");
+  desc.textContent = `${title} · 已记录 ${pendingSavedProgress.commands.length} 条命令 · 线索 ${pendingSavedProgress.clueLevel}/3`;
+  info.appendChild(tag);
+  info.appendChild(desc);
+
+  const actions = document.createElement("div");
+  actions.className = "resume-bar-actions";
+  const contBtn = document.createElement("button");
+  contBtn.type = "button";
+  contBtn.className = "btn-signal";
+  contBtn.textContent = "继续上次实验";
+  contBtn.addEventListener("click", resumeSavedProgress);
+  const clrBtn = document.createElement("button");
+  clrBtn.type = "button";
+  clrBtn.textContent = "清除进度";
+  clrBtn.addEventListener("click", clearLabProgress);
+  actions.appendChild(contBtn);
+  actions.appendChild(clrBtn);
+
+  resumeBar.appendChild(info);
+  resumeBar.appendChild(actions);
+}
+
+/* ==================== 恢复前后 Diff 面板（纯 DOM 安全渲染） ==================== */
+function computeLineDiff(beforeLines, afterLines) {
+  const a = Array.isArray(beforeLines) ? beforeLines : [];
+  const b = Array.isArray(afterLines) ? afterLines : [];
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) {
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const out = [];
+  let i = 0;
+  let j = 0;
+  while (i < m && j < n) {
+    if (a[i] === b[j]) {
+      out.push({ kind: "ctx", text: a[i] });
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      out.push({ kind: "del", text: a[i] });
+      i++;
+    } else {
+      out.push({ kind: "add", text: b[j] });
+      j++;
+    }
+  }
+  while (i < m) { out.push({ kind: "del", text: a[i++] }); }
+  while (j < n) { out.push({ kind: "add", text: b[j++] }); }
+  return out;
+}
+
+function diffTrees(beforeTree, afterTree) {
+  const bt = beforeTree || {};
+  const at = afterTree || {};
+  const allPaths = Array.from(new Set([...Object.keys(bt), ...Object.keys(at)])).sort();
+  const changes = [];
+  for (const p of allPaths) {
+    const hasB = Object.prototype.hasOwnProperty.call(bt, p);
+    const hasA = Object.prototype.hasOwnProperty.call(at, p);
+    const bl = hasB ? bt[p] : [];
+    const al = hasA ? at[p] : [];
+    if (!hasB && hasA) {
+      changes.push({ path: p, status: "add", before: [], after: al });
+    } else if (hasB && !hasA) {
+      changes.push({ path: p, status: "del", before: bl, after: [] });
+    } else if (bl.length !== al.length || bl.some((v, idx) => v !== al[idx])) {
+      changes.push({ path: p, status: "mod", before: bl, after: al });
+    }
+  }
+  return changes;
+}
+
+function formatHeadLabel(head) {
+  if (!head) return "—";
+  return head.kind === "Attached" ? `${head.value} (${head.commit})` : `DETACHED (${head.commit})`;
+}
+
+function renderDiffBox(initRepo, curRepo, passed) {
+  if (!diffBox) return;
+  if (playMode === "tutorial" || !initRepo || !curRepo) {
+    diffBox.style.display = "none";
+    return;
+  }
+  diffBox.style.display = "block";
+  diffBox.innerHTML = "";
+
+  const kicker = document.createElement("div");
+  kicker.className = "card-kicker";
+  const micro = document.createElement("span");
+  micro.className = "micro-label";
+  micro.textContent = "BEFORE / AFTER DIFF";
+  const h3 = document.createElement("h3");
+  h3.textContent = "事故态 vs 当前态对比";
+  kicker.appendChild(micro);
+  kicker.appendChild(h3);
+  diffBox.appendChild(kicker);
+
+  const refChanges = [];
+  const initHeadStr = formatHeadLabel(initRepo.head);
+  const curHeadStr = formatHeadLabel(curRepo.head);
+  if (initHeadStr !== curHeadStr) {
+    refChanges.push(`HEAD: ${initHeadStr}  →  ${curHeadStr}`);
+  }
+  const initBr = new Map((initRepo.branches || []).map(b => [b.name, b.commit]));
+  const curBr = new Map((curRepo.branches || []).map(b => [b.name, b.commit]));
+  const allBr = Array.from(new Set([...initBr.keys(), ...curBr.keys()])).sort();
+  for (const name of allBr) {
+    const b0 = initBr.get(name);
+    const b1 = curBr.get(name);
+    if (!b0 && b1) {
+      refChanges.push(`+ 分支 ${name} → ${b1}`);
+    } else if (b0 && !b1) {
+      refChanges.push(`- 分支 ${name}（原 ${b0}）`);
+    } else if (b0 !== b1) {
+      refChanges.push(`~ 分支 ${name}: ${b0} → ${b1}`);
+    }
+  }
+
+  const wtChanges = diffTrees(initRepo.worktree, curRepo.worktree);
+  const idxChanges = diffTrees(initRepo.index, curRepo.index);
+  const totalChanges = refChanges.length + wtChanges.length + idxChanges.length;
+
+  if (totalChanges === 0) {
+    const empty = document.createElement("div");
+    empty.className = "diff-empty";
+    empty.textContent = "暂无变化 · 当前仓库与事故初始状态完全一致。";
+    diffBox.appendChild(empty);
+    return;
+  }
+
+  if (refChanges.length > 0) {
+    const sec = document.createElement("div");
+    sec.className = "diff-section";
+    const hd = document.createElement("div");
+    hd.className = "diff-section-hd";
+    hd.textContent = `HEAD 与分支指针 (${refChanges.length})`;
+    sec.appendChild(hd);
+    const list = document.createElement("div");
+    list.className = "diff-ref-list";
+    for (const line of refChanges) {
+      const row = document.createElement("div");
+      row.className = "diff-ref-row";
+      row.textContent = line;
+      list.appendChild(row);
+    }
+    sec.appendChild(list);
+    diffBox.appendChild(sec);
+  }
+
+  const renderTreeSection = (title, changes) => {
+    if (!changes.length) return;
+    const sec = document.createElement("div");
+    sec.className = "diff-section";
+    const hd = document.createElement("div");
+    hd.className = "diff-section-hd";
+    hd.textContent = `${title} (${changes.length})`;
+    sec.appendChild(hd);
+    const autoOpen = passed && changes.length <= 2;
+    for (const ch of changes) {
+      const det = document.createElement("details");
+      det.className = "diff-file-item";
+      if (autoOpen) det.open = true;
+      const sum = document.createElement("summary");
+      const badge = document.createElement("span");
+      badge.className = `diff-badge diff-badge-${ch.status}`;
+      badge.textContent = ch.status === "add" ? "新增" : ch.status === "del" ? "删除" : "修改";
+      const fname = document.createElement("span");
+      fname.textContent = ch.path;
+      sum.appendChild(badge);
+      sum.appendChild(fname);
+      det.appendChild(sum);
+
+      const pre = document.createElement("div");
+      pre.className = "diff-lines";
+      const lines = computeLineDiff(ch.before, ch.after);
+      for (const ln of lines) {
+        const div = document.createElement("div");
+        div.className = `diff-line diff-line-${ln.kind}`;
+        const prefix = ln.kind === "add" ? "+ " : ln.kind === "del" ? "- " : "  ";
+        div.textContent = prefix + ln.text;
+        pre.appendChild(div);
+      }
+      det.appendChild(pre);
+      sec.appendChild(det);
+    }
+    diffBox.appendChild(sec);
+  };
+
+  renderTreeSection("工作区文件变化", wtChanges);
+  renderTreeSection("暂存区文件变化", idxChanges);
+}
+
 async function copyTextSafe(text) {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -186,10 +517,12 @@ function renderStrip(activeId) {
   stripBar.innerHTML = scenarios.map((s, idx) => {
     const isActive = s.id === activeId;
     const shortTitle = s.title.replace(/^场景[一二三四五六七八九十]+：/, "");
-    const code = s.id === "sandbox" ? "SANDBOX" : `CASE 0${idx + 1}`;
+    const code = s.id === "sandbox" ? "SANDBOX" : `CASE ${String(idx + 1).padStart(2, "0")}`;
+    const diffTag = s.difficulty ? `<span class="case-diff-tag">${escHtml(s.difficulty)}</span>` : "";
     return `<button type="button" class="case-row-btn${isActive ? " active" : ""}" data-sc="${escHtml(s.id)}">
       <span class="case-code">${code}</span>
       <span>${escHtml(shortTitle)}</span>
+      ${diffTag}
     </button>`;
   }).join("");
 
@@ -200,6 +533,9 @@ function renderStrip(activeId) {
       challengePar = null;
       challengeBanner.style.display = "none";
       clueLevel = 0;
+      sessionCmds = [];
+      pendingSavedProgress = null;
+      renderResumeBar();
       termLog.innerHTML = "";
       renderState(JSON.parse(api.load_scenario_json(nextId)), { logCmd: true, resetTimeline: true });
     });
@@ -545,6 +881,10 @@ function renderGoalBox(state) {
   if (isForensics) {
     const f = sc.forensics;
     let html = `<div class="card-kicker"><span class="micro-label">CASE DISPATCH // CLUE ${clueLevel}/3</span><h3><span>${escHtml(sc.title.replace(/^场景[一二三四五六七八九十]+：/, ""))}</span></h3></div>`;
+    if (sc && (sc.difficulty || sc.topic)) {
+      const est = sc.estimated_steps > 0 ? ` · 参考约 ${sc.estimated_steps} 步` : "";
+      html += `<div class="case-meta-line"><span class="micro-label">META</span><strong>${escHtml(sc.difficulty || "")}</strong><span>知识点：${escHtml(sc.topic || "")}${escHtml(est)}</span></div>`;
+    }
     html += `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
     html += `<div class="incident-msg">
       <div class="incident-meta"><span class="incident-sender">${escHtml(f.sender)}</span><span class="micro-label">PRIORITY // URGENT</span></div>
@@ -587,6 +927,7 @@ function renderGoalBox(state) {
     if (clueBtn) {
       clueBtn.addEventListener("click", () => {
         clueLevel = Math.min(3, clueLevel + 1);
+        saveLabProgress();
         renderGoalBox(currentState);
       });
     }
@@ -594,6 +935,10 @@ function renderGoalBox(state) {
   }
 
   let gHtml = `<div class="card-kicker"><span class="micro-label">OBJECTIVE // ${pct}%</span><h3><span>${escHtml(sc ? sc.title : "自由沙盒")}</span></h3></div>`;
+  if (sc && (sc.difficulty || sc.topic)) {
+    const est = sc.estimated_steps > 0 ? ` · 参考约 ${sc.estimated_steps} 步` : "";
+    gHtml += `<div class="case-meta-line"><span class="micro-label">META</span><strong>${escHtml(sc.difficulty || "")}</strong><span>知识点：${escHtml(sc.topic || "")}${escHtml(est)}</span></div>`;
+  }
   gHtml += `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
   if (sc) {
     gHtml += `<div><b>背景：</b>${escHtml(sc.background)}</div>`;
@@ -697,6 +1042,8 @@ function renderState(state, { logCmd = true, recordTimeline = true, resetTimelin
   }
 
   const wt = state.repo.worktree || {};
+  renderDiffBox(timeline[0] ? timeline[0].repo : null, state.repo, Boolean(state.goal && state.goal.passed));
+
   document.getElementById("filesContent").innerHTML = Object.entries(wt).map(([k, lines]) =>
     `<div style="margin-top:6px"><b>${escHtml(k)}</b><pre class="file-pre">${escHtml(lines.join("\n"))}</pre></div>`
   ).join("");
@@ -781,8 +1128,11 @@ function setMode(mode) {
   if (currentState) {
     renderStrip(currentState.scenario_id);
     renderGoalBox(currentState);
+    renderDiffBox(timeline[0] ? timeline[0].repo : null, currentState.repo, Boolean(currentState.goal && currentState.goal.passed));
     updateTimelineUI(timeline.length - 1);
+    saveLabProgress();
   }
+  renderResumeBar();
 }
 
 function runCmd(cmd) {
@@ -790,7 +1140,15 @@ function runCmd(cmd) {
   inputHistory.push(cmd);
   historyCursor = inputHistory.length;
   const state = JSON.parse(api.exec_command_json(cmd));
+  if (playMode !== "tutorial") {
+    sessionCmds.push(cmd);
+    pendingSavedProgress = null;
+    renderResumeBar();
+  }
   renderState(state, { logCmd: true, recordTimeline: true });
+  if (playMode !== "tutorial") {
+    saveLabProgress();
+  }
   evaluateTutorialStep(cmd, state);
 }
 
@@ -827,6 +1185,7 @@ async function boot() {
 
   clueLevel = 0;
   termLog.innerHTML = "";
+  sessionCmds = [];
   const initState = JSON.parse(api.load_scenario_json(initId));
   renderState(initState, { logCmd: true, resetTimeline: true });
 
@@ -835,8 +1194,15 @@ async function boot() {
     const lines = cmdsParam.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     for (const line of lines) {
       const stepState = JSON.parse(api.exec_command_json(line));
+      sessionCmds.push(line);
       renderState(stepState, { logCmd: true, recordTimeline: true });
     }
+  } else {
+    const validIds = new Set(scenarios.map(s => s.id));
+    const loaded = loadSavedProgress(validIds);
+    pendingSavedProgress = loaded.data;
+    progressErrorNotice = loaded.error;
+    renderResumeBar();
   }
 }
 
@@ -854,6 +1220,10 @@ undoBtn.addEventListener("click", () => {
       timeline[timeline.length - 1] = { cmd: "撤销后状态", repo: undone.repo, events: undone.events || [] };
     } else if (timeline.length > 1) {
       timeline.pop();
+    }
+    if (playMode !== "tutorial" && sessionCmds.length > 0) {
+      sessionCmds.pop();
+      saveLabProgress();
     }
   }
   renderState(undone, { logCmd: true, recordTimeline: false });
