@@ -1227,7 +1227,7 @@ test "113 场景八：只合入 hotfix 忘了 stash pop 不得通关" {
 }
 
 ///|
-test "114 git stash pop 冲突时保留 stash@{0}，提交解决后自动清空" {
+test "114 git stash pop 冲突时保留 stash@{0}，提交解决后清除冲突标记并保留条目待 drop" {
   let sc = @src.scenario_stash_hotfix()
   let r_conflict = run_all((sc.init_repo)(), ["git stash", "git merge hotfix", "git stash pop"])
   assert_eq(r_conflict.stash.length(), 1)
@@ -1236,8 +1236,12 @@ test "114 git stash pop 冲突时保留 stash@{0}，提交解决后自动清空"
     "git add .",
     "git commit -m \"完成\"",
   ])
-  assert_eq(r_done.stash.length(), 0)
+  assert_eq(r_done.stash.length(), 1)
   assert_eq(r_done.stash_conflicts.length(), 0)
+  assert_eq((sc.check_goal)(r_done).passed, true)
+  let drop_res = @src.execute(r_done, "git stash drop")
+  assert_eq(drop_res.ok, true)
+  assert_eq(drop_res.repo.stash.length(), 0)
 }
 
 ///|
@@ -1657,4 +1661,106 @@ test "138 场景十（GC 回收）：只 fetch 不建恢复分支、或误改 ma
   assert_eq((sc.check_goal)(wrong_branch).passed, false)
   let wrong_main = run_all(r0, ["git fetch", "git reset --hard origin/backup/billing"])
   assert_eq((sc.check_goal)(wrong_main).passed, false)
+}
+
+///|
+/// ==================== v0.12 回归与新增测试 ====================
+test "139 git stash drop：支持删除栈顶与指定 stash@{n}，空栈或越界报错且状态不变" {
+  let r0 = @src.Repo::new_basic()
+  let err_empty = @src.execute(r0, "git stash drop")
+  assert_eq(err_empty.ok, false)
+  assert_eq(err_empty.repo, r0)
+  let r2 = run_all(r0, [
+    "edit app.txt v1",
+    "git stash push -m \"first\"",
+    "edit app.txt v2",
+    "git stash push -m \"second\"",
+  ])
+  assert_eq(r2.stash.length(), 2)
+  // 删除指定 stash@{1}（较早的 first）
+  let d1 = @src.execute(r2, "git stash drop stash@{1}")
+  assert_eq(d1.ok, true)
+  assert_eq(d1.repo.stash.length(), 1)
+  assert_eq(d1.repo.stash[0].message, "second")
+  // 越界索引报错且状态不变
+  let d_oob = @src.execute(d1.repo, "git stash drop stash@{5}")
+  assert_eq(d_oob.ok, false)
+  assert_eq(d_oob.repo, d1.repo)
+  // 删除栈顶后归零
+  let d0 = @src.execute(d1.repo, "git stash drop")
+  assert_eq(d0.ok, true)
+  assert_eq(d0.repo.stash.length(), 0)
+}
+
+///|
+test "140 git stash apply：应用改动但不弹出条目，空栈报错且状态不变" {
+  let r0 = @src.Repo::new_basic()
+  let err_empty = @src.execute(r0, "git stash apply")
+  assert_eq(err_empty.ok, false)
+  assert_eq(err_empty.repo, r0)
+  let r1 = run_all(r0, ["edit app.txt \"apply-wip\"", "git stash push -m \"保留条目\""])
+  assert_eq(r1.stash.length(), 1)
+  let app_res = @src.execute(r1, "git stash apply")
+  assert_eq(app_res.ok, true)
+  assert_eq(app_res.repo.worktree.get("app.txt"), Some(["apply-wip"]))
+  assert_eq(app_res.repo.stash.length(), 1)
+}
+
+///|
+test "141 git stash apply：遇冲突时走完整冲突流程并保留 stash@{0}" {
+  let sc = @src.scenario_stash_hotfix()
+  let r1 = run_all((sc.init_repo)(), ["git stash", "git merge hotfix"])
+  let app_res = @src.execute(r1, "git stash apply")
+  assert_eq(app_res.ok, false)
+  assert_eq(app_res.repo.has_unresolved_conflicts(), true)
+  assert_eq(app_res.repo.stash.length(), 1)
+}
+
+///|
+test "142 git commit --amend --no-edit：CASE 07 补加 config.txt 后沿用原说明通关" {
+  let sc = @src.scenario_amend_forgot()
+  let r0 = (sc.init_repo)()
+  let r_done = run_all(r0, ["git add config.txt", "git commit --amend --no-edit"])
+  assert_eq((sc.check_goal)(r_done).passed, true)
+  let cid = match r_done.branches.get("main") {
+    Some(id) => id
+    None => ""
+  }
+  assert_eq(cid != "C2", true)
+  match r_done.commits.get(cid) {
+    Some(c) => {
+      assert_eq(c.parents, ["C1"])
+      assert_eq(c.message, "修了个bug")
+      assert_eq(c.tree.get("config.txt"), Some(["timeout = 30s"]))
+    }
+    None => assert_eq(true, false)
+  }
+}
+
+///|
+test "143 git commit --no-edit 边界：与 -m 互斥报错，单独无 --amend 报错且状态不变" {
+  let sc = @src.scenario_amend_forgot()
+  let r1 = @src.execute((sc.init_repo)(), "git add config.txt").repo
+  let bad1 = @src.execute(r1, "git commit --amend --no-edit -m \"冲突说明\"")
+  assert_eq(bad1.ok, false)
+  assert_eq(bad1.output.contains("互斥"), true)
+  assert_eq(bad1.repo, r1)
+  let bad2 = @src.execute(r1, "git commit --no-edit")
+  assert_eq(bad2.ok, false)
+  assert_eq(bad2.output.contains("--amend"), true)
+  assert_eq(bad2.repo, r1)
+}
+
+///|
+test "144 git fsck 边界文案统一：不再出现与 CASE 10 冲突的「一直保留」绝对表述" {
+  let sc9 = @src.scenario_deleted_branch()
+  let res9 = @src.execute((sc9.init_repo)(), "git fsck")
+  assert_eq(res9.ok, true)
+  assert_eq(res9.output.contains("一直保留"), false)
+  assert_eq(res9.output.contains("CASE 10"), true)
+  let sc10 = @src.scenario_gc_purged()
+  let res10 = @src.execute((sc10.init_repo)(), "git fsck")
+  assert_eq(res10.ok, true)
+  assert_eq(res10.output.contains("一直保留"), false)
+  assert_eq(res10.output.contains("CASE 10"), true)
 }

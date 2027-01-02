@@ -467,9 +467,6 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
           }
         }
         repo.stash_conflicts.clear()
-        if repo.stash.length() > 0 {
-          let _ = repo.stash.pop()
-        }
       }
       let mut is_merge_commit = false
       match repo.merging {
@@ -672,11 +669,16 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
         events,
       }
     }
-    GitStashPop => {
+    GitStashApply | GitStashPop => {
+      let is_pop = match cmd {
+        GitStashPop => true
+        _ => false
+      }
+      let cmd_label = if is_pop { "git stash pop" } else { "git stash apply" }
       if repo.merging is Some(_) || repo.rebasing is Some(_) || repo.stash_conflicts.length() > 0 {
         return fail_result(
           orig_repo,
-          "错误：当前已有未解决的冲突，无法执行 git stash pop。",
+          "错误：当前已有未解决的冲突，无法执行 " + cmd_label + "。",
           "请先解决冲突并提交，再恢复 stash。",
           [],
         )
@@ -692,7 +694,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
       if has_uncommitted_changes(repo) {
         return fail_result(
           orig_repo,
-          "错误：当前工作区或暂存区有未提交改动，无法执行 git stash pop。",
+          "错误：当前工作区或暂存区有未提交改动，无法执行 " + cmd_label + "。",
           "请先提交或清理当前改动后再取出 stash。",
           [],
         )
@@ -719,15 +721,17 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
         return {
           ok: false,
           repo,
-          output: "git stash pop 发生冲突：stash 中的改动与当前代码修改了同一文件（stash 条目已保留以防丢失）。",
-          explanation: "请使用 resolve <文件> ours|theirs|both（或手动 edit）解决冲突，再执行 git add 与 git commit 完成保存。",
+          output: cmd_label + " 发生冲突：stash 中的改动与当前代码修改了同一文件（stash@{0} 已保留以防丢失）。",
+          explanation: "请使用 resolve <文件> ours|theirs|both（或手动 edit）解决冲突，再执行 git add 与 git commit 完成保存；收尾后可用 git stash drop 手动清理 stash@{0}。",
           warnings: [
-            "提示：stash pop 冲突时 Git 会保留 stash@{0}，解决冲突并 git add + git commit 后会自动清理。",
+            "提示：发生冲突时 Git 会保留 stash@{0}（与真实 Git 一致），解决冲突并提交后请按需执行 git stash drop 清理栈顶条目。",
           ],
           events,
         }
       }
-      let _ = repo.stash.pop()
+      if is_pop {
+        let _ = repo.stash.pop()
+      }
       repo.worktree.clear()
       for k, v in merged {
         repo.worktree[k] = clone_lines(v)
@@ -738,11 +742,65 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
           repo.index[k] = clone_lines(v)
         }
       }
+      if is_pop {
+        {
+          ok: true,
+          repo,
+          output: "已弹出并恢复 stash@{0}（" + entry.message + "）。",
+          explanation: "git stash pop 已将暂存的改动合并回当前工作区，并从 stash 栈中移除了该条目。",
+          warnings,
+          events,
+        }
+      } else {
+        {
+          ok: true,
+          repo,
+          output: "已应用 stash@{0}（" + entry.message + "），条目仍保留在 stash 栈中。",
+          explanation: "git stash apply 会把改动应用到当前工作区但不删除条目（便于在多个分支复用）；不再需要时可用 git stash drop 清理。",
+          warnings,
+          events,
+        }
+      }
+    }
+    GitStashDrop(idx_opt) => {
+      if repo.stash.length() == 0 {
+        return fail_result(
+          orig_repo,
+          "错误：stash 栈为空，没有可删除的暂存条目。",
+          "可先运行 git stash list 确认栈状态。",
+          [],
+        )
+      }
+      let n = match idx_opt {
+        Some(v) => v
+        None => 0
+      }
+      let total = repo.stash.length()
+      if n < 0 || n >= total {
+        return fail_result(
+          orig_repo,
+          "错误：找不到 stash@{" + n.to_string() + "}（当前共有 " + total.to_string() + " 条暂存记录）。",
+          "请先运行 git stash list 查看有效编号。",
+          [],
+        )
+      }
+      let target_pos = total - 1 - n
+      let dropped = repo.stash[target_pos]
+      let kept : Array[StashEntry] = []
+      for i = 0; i < total; i = i + 1 {
+        if i != target_pos {
+          kept.push(repo.stash[i])
+        }
+      }
+      repo.stash.clear()
+      for item in kept {
+        repo.stash.push(item)
+      }
       {
         ok: true,
         repo,
-        output: "已成功恢复 stash@{0}（" + entry.message + "）到当前工作区，并从 stash 栈移除。",
-        explanation: "你的半成品修改已完整回到工作区，可以继续编辑、git add 并提交。",
+        output: "已删除 stash@{" + n.to_string() + "}（" + dropped.message + "）。",
+        explanation: "git stash drop 已从 stash 栈中移除指定暂存条目，不会改动当前工作区与暂存区。",
         warnings,
         events,
       }
@@ -1407,7 +1465,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
       let buf = StringBuilder()
       if dangling.length() == 0 {
         buf.write_string("检查完成：未发现不可达（dangling）提交，当前所有提交均被分支或引用覆盖。\n")
-        buf.write_string("（教学模拟边界：本实验室提供只读教学版 git fsck，仅检测不可达提交，不模拟对象校验和与 GC 自动回收。）")
+        buf.write_string("（教学模拟边界：本实验室只读教学版 git fsck 仅扫描不可达提交，不模拟对象校验和；默认场景不会自动触发 GC，不可达提交会暂时保留以便练习救援，GC 回收后的不可逆边界见 CASE 10。）")
       } else {
         buf.write_string("发现 " + dangling.length().to_string() + " 个不可达（dangling）提交：\n")
         for c in dangling {
@@ -1415,7 +1473,7 @@ pub fn execute(orig_repo : Repo, command_text : String) -> CommandResult {
           buf.write_string("  原因：当前没有任何本地分支、HEAD 或远程追踪引用指向该提交及其后代。\n")
           buf.write_string("  恢复方式：git branch recover " + c.id + " 或 git checkout -b recover " + c.id + "\n")
         }
-        buf.write_string("（教学模拟边界：本实验室不模拟 Git GC 垃圾回收，不可达提交会一直保留以便练习救援。）")
+        buf.write_string("（教学模拟边界：本实验室只读教学版 git fsck 仅扫描不可达提交，不模拟对象校验和；默认场景不会自动触发 GC，不可达提交会暂时保留以便练习救援，GC 回收后的不可逆边界见 CASE 10。）")
       }
       {
         ok: true,

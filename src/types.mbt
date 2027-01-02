@@ -120,7 +120,9 @@ pub(all) enum Command {
   GitCommit(String)
   GitCommitAmend(String?)
   GitStashPush(String?)
+  GitStashApply
   GitStashPop
+  GitStashDrop(Int?)
   GitStashList
   GitFsck
   GitBranchList(Bool)

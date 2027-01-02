@@ -497,6 +497,7 @@ function appendLog(cmd, output, ok, warnings) {
 
 /* ==================== 案件列表 / 课时条（纯文本行 + 信号黄左竖条） ==================== */
 function renderStrip(activeId) {
+  stripBar.classList.toggle("tutorial-strip", playMode === "tutorial");
   if (playMode === "tutorial") {
     const doneSet = new Set(tutState.completedLessons);
     const items = TUTORIAL_LESSONS.map((les, idx) => {
@@ -959,6 +960,8 @@ function renderGoalBox(state) {
 }
 
 function renderState(state, { logCmd = true, recordTimeline = true, resetTimeline = false } = {}) {
+  const graphLoading = document.getElementById("graphLoading");
+  if (graphLoading) graphLoading.remove();
   currentState = state;
   if (resetTimeline) {
     timeline = [{ cmd: "初始状态", repo: state.repo, events: [] }];
@@ -1156,6 +1159,8 @@ async function boot() {
   try {
     api = await import(LAB_JS_PATH);
   } catch (err) {
+    const graphLoading = document.getElementById("graphLoading");
+    if (graphLoading) graphLoading.remove();
     banner.style.display = "block";
     banner.innerHTML = `未检测到 MoonBit 编译产物 <code>web/lab.js</code>。本地开发请在根目录执行：<code>moon build --target js --release &amp;&amp; cp _build/js/release/build/cmd/web/web.js web/lab.js</code>，然后刷新本页。`;
     return;
@@ -1278,9 +1283,9 @@ cmdInput.addEventListener("keydown", e => {
     } else if (parts[0] === "git" && parts.length === 2) {
       candidates = GIT_SUBCMDS;
     } else if (parts[0] === "git" && parts[1] === "stash" && parts.length === 3) {
-      candidates = ["push", "pop", "list"];
-    } else if (parts[0] === "git" && parts[1] === "commit" && parts.length === 3) {
-      candidates = ["--amend", "-m"];
+      candidates = ["push", "apply", "pop", "drop", "list"];
+    } else if (parts[0] === "git" && parts[1] === "commit" && (parts.length === 3 || parts.length === 4)) {
+      candidates = ["--amend", "--no-edit", "-m"];
     } else if (parts[0] === "resolve" && parts.length === 3) {
       candidates = ["ours", "theirs", "both"];
     } else if (currentState && currentState.repo) {

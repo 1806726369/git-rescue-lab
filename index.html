@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Git 事故救援实验室 · GIT RESCUE LAB v0.11</title>
+  <title>Git 事故救援实验室 · GIT RESCUE LAB v0.12</title>
   <script>
     (function () {
       try {
@@ -27,7 +27,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">Git 事故救援实验室</h1>
-            <span class="brand-ver">V0.11 // MOONBIT</span>
+            <span class="brand-ver">V0.12 // MOONBIT</span>
           </div>
           <span class="micro-label">INCIDENT RECOVERY SIMULATOR · PURE STATE MACHINE</span>
         </div>
@@ -49,7 +49,7 @@
     <div id="loadBanner" class="banner"></div>
     <div id="challengeBanner" class="challenge-banner"></div>
     <div id="resumeBar" class="resume-bar" style="display:none" aria-live="polite"></div>
-    <nav id="stripBar" class="case-strip" aria-label="选择救援案件或教程课时"></nav>
+    <nav id="stripBar" class="case-strip" aria-label="选择救援案件或教程课时"><div class="loading-placeholder"><span class="micro-label">LOADING // CASES</span><span>正在加载 10 个救援案件与沙盒…</span></div></nav>
 
     <main class="grid">
       <!-- 左栏：终端（黑条 + 信号黄提示符，输入框常驻底部） -->
@@ -64,7 +64,7 @@
             <span id="headBadge" class="status-pill">HEAD</span>
           </div>
         </div>
-        <div id="termLog" class="term-log"></div>
+        <div id="termLog" class="term-log"><div class="loading-placeholder-term">$ INITIALIZING // 正在加载 MoonBit 状态机引擎…</div></div>
         <div id="quickBar" class="quick-bar">
           <button type="button" data-cmd="git status">git status</button>
           <button type="button" data-cmd="git log">git log</button>
@@ -98,6 +98,7 @@
           <span><i class="dot-ghost"></i>平行宇宙（已丢弃 / 被替换，挂 HEAD@{n} 可找回）</span>
         </div>
         <div class="graph-wrap">
+          <div id="graphLoading" class="graph-loading"><span class="micro-label">INITIALIZING // MULTIVERSE DAG</span><span>正在加载平行宇宙提交图…</span></div>
           <svg id="dag" viewBox="0 0 680 420"></svg>
         </div>
         <div id="zonesBar" class="zones-bar" aria-label="Git 三区流转状态">
@@ -131,7 +132,7 @@
           <span id="statusBadge" class="status-pill">调查中</span>
         </div>
         <div class="side-body">
-          <div id="goalBox" class="report-card"></div>
+          <div id="goalBox" class="report-card"><div class="loading-placeholder"><span class="micro-label">LOADING // CASE FILE</span><span>正在初始化事故现场与诊断面板…</span></div></div>
           <div id="explainBox" class="report-card">
             <div class="card-kicker"><span class="micro-label">DIAGNOSTICS</span><h3>实时中文解释</h3></div>
             <div id="explainText" class="report-text">等待输入命令……</div>

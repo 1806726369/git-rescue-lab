@@ -206,6 +206,7 @@ pub fn parse_command(input : String) -> Command {
     "commit" => {
       let mut msg : String? = None
       let mut amend = false
+      let mut no_edit = false
       let mut i = 2
       while i < tokens.length() {
         let tok = tokens[i]
@@ -218,15 +219,28 @@ pub fn parse_command(input : String) -> Command {
         } else if tok == "--amend" {
           amend = true
           i = i + 1
+        } else if tok == "--no-edit" {
+          no_edit = true
+          i = i + 1
         } else if tok.has_prefix("-") {
           return ParseError(
-            "不支持的 git commit 选项 " + tok + "。支持：git commit -m \"说明\" 或 git commit --amend [-m \"说明\"]。",
+            "不支持的 git commit 选项 " + tok + "。支持：git commit -m \"说明\" 或 git commit --amend [--no-edit | -m \"说明\"]。",
           )
         } else {
           return ParseError(
-            "多余的参数 " + tok + "。用法：git commit -m \"说明\" 或 git commit --amend [-m \"说明\"]。",
+            "多余的参数 " + tok + "。用法：git commit -m \"说明\" 或 git commit --amend [--no-edit | -m \"说明\"]。",
           )
         }
+      }
+      if no_edit && !(msg is None) {
+        return ParseError(
+          "选项 --no-edit 与 -m 互斥：--no-edit 表示沿用原提交说明，-m 表示指定新说明，请勿同时使用。",
+        )
+      }
+      if no_edit && !amend {
+        return ParseError(
+          "选项 --no-edit 需配合 --amend 使用，例如 git commit --amend --no-edit（创建新提交请使用 git commit -m \"说明\"）。",
+        )
       }
       if amend {
         GitCommitAmend(msg)
@@ -536,11 +550,50 @@ pub fn parse_command(input : String) -> Command {
     "stash" =>
       if tokens.length() == 2 {
         GitStashPush(None)
+      } else if tokens[2] == "apply" {
+        if tokens.length() > 3 {
+          ParseError("git stash apply 不接受额外参数 " + tokens[3] + "。")
+        } else {
+          GitStashApply
+        }
       } else if tokens[2] == "pop" {
         if tokens.length() > 3 {
           ParseError("git stash pop 不接受额外参数 " + tokens[3] + "。")
         } else {
           GitStashPop
+        }
+      } else if tokens[2] == "drop" {
+        if tokens.length() == 3 {
+          GitStashDrop(None)
+        } else if tokens.length() == 4 {
+          let arg = tokens[3]
+          let chars : Array[Char] = []
+          for ch in arg {
+            chars.push(ch)
+          }
+          if chars.length() >= 9 &&
+            chars[0] == 's' &&
+            chars[1] == 't' &&
+            chars[2] == 'a' &&
+            chars[3] == 's' &&
+            chars[4] == 'h' &&
+            chars[5] == '@' &&
+            chars[6] == '{' &&
+            chars[chars.length() - 1] == '}' {
+            let num_buf = StringBuilder()
+            for j = 7; j < chars.length() - 1; j = j + 1 {
+              num_buf.write_char(chars[j])
+            }
+            match parse_uint(num_buf.to_string()) {
+              Some(n) => GitStashDrop(Some(n))
+              None =>
+                ParseError("无效的 stash 索引 " + arg + "，正确格式如 stash@{0}。")
+            }
+          } else {
+            ParseError("无效的 git stash drop 参数 " + arg + "，用法：git stash drop 或 git stash drop stash@{0}。")
+          }
+        } else {
+          ParseError("参数过多，用法：git stash drop [stash@{n}]。")
         }
       } else if tokens[2] == "list" {
         if tokens.length() > 3 {
@@ -567,7 +620,7 @@ pub fn parse_command(input : String) -> Command {
         }
         GitStashPush(msg)
       } else {
-        ParseError("不支持的 stash 参数或子命令 " + tokens[2] + "。支持：git stash、git stash push -m \"说明\"、git stash pop、git stash list。")
+        ParseError("不支持的 stash 参数或子命令 " + tokens[2] + "。支持：git stash、git stash push -m \"说明\"、git stash apply、git stash pop、git stash drop [stash@{n}]、git stash list。")
       }
     "fsck" =>
       if tokens.length() > 2 {

@@ -462,9 +462,9 @@ pub fn scenario_amend_forgot() -> Scenario {
         if file_ok { "[达成] 漏掉的 config.txt 已纳入提交" } else { "[未达成] 提交中尚未包含 config.txt（请先 git add config.txt）" },
       )
       details.push(
-        if msg_ok { "[达成] 提交说明已修正" } else { "[未达成] 提交说明仍是「修了个bug」或过短（请加 -m \"新说明\"）" },
+        if msg_ok { "[达成] 提交说明已同步优化" } else { "[可选] 沿用了原提交说明（--no-edit 也可通关；建议顺手用 -m 写明改动原因）" },
       )
-      let passed = amended_ok && file_ok && msg_ok && clean_ok && no_conflict
+      let passed = amended_ok && file_ok && clean_ok && no_conflict
       {
         passed,
         summary: if passed { "救援成功！已用 --amend 无痕补入 config.txt 并修正提交说明。" } else { "尚未完成 --amend 修正，请查看分项提示。" },
@@ -547,9 +547,17 @@ pub fn scenario_stash_hotfix() -> Scenario {
         if has_draft { "[达成] 半成品 draft.txt 已恢复并安全提交" } else { "[未达成] 半成品 draft.txt 尚未恢复并提交到 main" },
       )
       details.push(
-        if no_conflict && stash_empty && clean_ok { "[达成] 冲突已解决、stash 已清空且工作区干净" } else { "[未达成] 请完成 stash pop 冲突解决并提交" },
+        if no_conflict && clean_ok {
+          if stash_empty {
+            "[达成] 冲突已解决、工作区干净且 stash 已清空"
+          } else {
+            "[达成] 冲突已解决且工作区干净（stash@{0} 仍保留，可运行 git stash drop 清理）"
+          }
+        } else {
+          "[未达成] 请完成 stash pop 冲突解决并提交"
+        },
       )
-      let passed = has_hotfix && has_draft && stash_empty && clean_ok && no_conflict
+      let passed = has_hotfix && has_draft && clean_ok && no_conflict
       {
         passed,
         summary: if passed { "救援成功！已无缝合入热修复并完整救回半成品开发进度。" } else { "尚未完成热修复整合与 stash 恢复，请查看分项提示。" },

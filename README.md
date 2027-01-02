@@ -30,8 +30,8 @@
 | 命令 | 模拟范围 |
 | --- | --- |
 | `git add <文件\|.>` | 将工作区改动或已解决的冲突文件加入暂存区 |
-| `git commit -m "信息"` / `--amend` | 从暂存区创建新提交；`--amend` 原地替换最近一次提交（旧提交进入平行宇宙）；合并态生成双父提交 |
-| `git stash` / `push` / `pop` / `list` | 暂存未提交的工作区与暂存区改动；`pop` 支持三方合并与冲突解决闭环 |
+| `git commit -m "信息"` / `--amend [--no-edit]` | 从暂存区创建新提交；`--amend` 原地替换最近一次提交（旧提交进入平行宇宙）；合并态生成双父提交 |
+| `git stash` / `push` / `apply` / `pop` / `drop` / `list` | 暂存未提交的工作区与暂存区改动；`pop` 支持三方合并与冲突解决闭环 |
 | `git branch [名称] [起点]` / `-a` / `-d` / `-D` | 列出本地/远程分支、基于指定提交新建分支、安全或强制删除分支 |
 | `git checkout / git switch` | 切分支、切提交（进入 detached HEAD）、`-b` / `-c` 新建并切换 |
 | `git reset --soft/--mixed/--hard <目标>` | 三种模式对指针、暂存区和工作区的不同影响 |
@@ -54,7 +54,7 @@
 # 类型与警告检查（适配 moonc 1.0.0-rc3+）
 moon check
 
-# 运行全部 138 个单元测试与场景测试
+# 运行全部 144 个单元测试与场景测试
 moon test
 
 # 运行 CLI 演示（自动演练场景一并打印文字提交图）
@@ -131,4 +131,4 @@ git-rescue-lab/
 
 - 详细架构、平行宇宙透视原理与取舍请见 [docs/设计说明.md](docs/设计说明.md)，版本演进记录见 [CHANGELOG.md](CHANGELOG.md)。
 - 10 个救援场景的完整参考解法与替代解法命令序列见 `examples/` 目录。
-- **AI 辅助范围说明**：本项目在项目规划评审、MoonBit 状态机实现、138 个自动化测试用例编写与网页版三栏 SVG 界面开发中借助了 AI 辅助编程；所有版本均通过 `moonc 1.0.0-rc3` 本地实跑 `moon check`、`moon test`、`moon build --target js` 与浏览器全流程交互验收，所有核心语义和架构取舍均可在 [docs/设计说明.md](docs/设计说明.md) 中追溯。
+- **AI 辅助范围说明**：本项目在项目规划评审、MoonBit 状态机实现、144 个自动化测试用例编写与网页版三栏 SVG 界面开发中借助了 AI 辅助编程；所有版本均通过 `moonc 1.0.0-rc3` 本地实跑 `moon check`、`moon test`、`moon build --target js` 与浏览器全流程交互验收，所有核心语义和架构取舍均可在 [docs/设计说明.md](docs/设计说明.md) 中追溯。
